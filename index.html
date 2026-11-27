@@ -721,8 +721,17 @@
     // =====================================================================
     const CAMPUS_CLOUD_DEFAULTS = {
       portalId: "main-campus",
-      firebaseConfig: null, // এখানে আপনার Firebase Config অবজেক্ট পেস্ট করুন (অথবা অ্যাডমিন প্যানেল থেকে সেট করুন)
-      driveWebhook: ""      // এখানে Google Apps Script Web App URL পেস্ট করুন
+      masterAdminEmail: "campus.uzverse@gmail.com",
+      firebaseConfig: {
+        apiKey: "AIzaSyCsj50CbGi7iPWmcIVeSYUDh0lIWt6gLp4",
+        authDomain: "campus-portal88.firebaseapp.com",
+        projectId: "campus-portal88",
+        storageBucket: "campus-portal88.firebasestorage.app",
+        messagingSenderId: "944704163442",
+        appId: "1:944704163442:web:93e34316cf62230271bceb",
+        measurementId: "G-V0ZKVRJFGK"
+      },
+      driveWebhook: "https://script.google.com/macros/s/AKfycbxyb_qs2IQ7aftp0YGL9Fa-o2o7yEVsVyCmExPhQvG-cKJF0uTjGIfZbq5YhCc_NzEEAA/exec"
     };
 
     // =====================================================================
@@ -1507,7 +1516,13 @@
       }
     };
 
-    const STORAGE_KEY = "uz_master_edu_clean_v4";
+    const URL_PORTAL_ID = (() => {
+      try {
+        const p = new URLSearchParams(window.location.search).get("portal");
+        return p ? p.trim().replace(/[^a-zA-Z0-9_-]/g, "") : "";
+      } catch (e) { return ""; }
+    })();
+    const STORAGE_KEY = URL_PORTAL_ID ? ("uz_master_edu_clean_v4_" + URL_PORTAL_ID) : "uz_master_edu_clean_v4";
     let state = null;
     let currentLang = localStorage.getItem("campus_lang") || "bn";
     let adminUnlocked = false;
@@ -1793,7 +1808,7 @@
     }
 
     function getActivePortalId() {
-      const raw = String(state?.portalId || CAMPUS_CLOUD_DEFAULTS.portalId || "main-campus").trim();
+      const raw = String(URL_PORTAL_ID || state?.portalId || CAMPUS_CLOUD_DEFAULTS.portalId || "main-campus").trim();
       return raw.replace(/[^a-zA-Z0-9_-]/g, "") || "main-campus";
     }
 
@@ -3103,7 +3118,8 @@
             proceedOnboardingWithEmail(email, pass);
           } else if (context === "admin") {
             const savedEmail = (state.adminEmail || "").toLowerCase();
-            if (!savedEmail || email === savedEmail) {
+            const masterEmail = (CAMPUS_CLOUD_DEFAULTS.masterAdminEmail || "").toLowerCase();
+            if (!savedEmail || email === savedEmail || (masterEmail && email === masterEmail)) {
               adminUnlocked = true;
               closeAdminLogin();
               openAdminPanel();
@@ -7836,8 +7852,15 @@
     // =====================================================================
     window.addEventListener("DOMContentLoaded", async () => {
       loadState();
-      bootApp();
-      await initCloudServices(true);
+      if (!state.isConfigured && getActiveFirebaseConfig()) {
+        applyBrandColor(state.brandColor || "#EA580C");
+        applyLanguageUI();
+        await initCloudServices(true);
+        bootApp();
+      } else {
+        bootApp();
+        await initCloudServices(true);
+      }
     });
   </script>
 </body>
