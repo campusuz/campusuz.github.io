@@ -1812,6 +1812,29 @@
       return raw.replace(/[^a-zA-Z0-9_-]/g, "") || "main-campus";
     }
 
+    function isMasterAdmin() {
+      const master = (CAMPUS_CLOUD_DEFAULTS.masterAdminEmail || "").toLowerCase();
+      if (!master) return false;
+      const loggedFb = (fbUser?.email || "").toLowerCase();
+      return loggedFb === master;
+    }
+
+    function generateNewPortalLink(openNow = false) {
+      const inp = document.getElementById("master-new-portal-id");
+      const raw = (inp?.value || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      if (!raw) {
+        showToast("ইংরেজিতে প্রতিষ্ঠানের ছোট আইডি লিখুন (যেমন: nurani-madrasah)");
+        return;
+      }
+      const base = window.location.origin + window.location.pathname;
+      const fullUrl = `${base}?portal=${raw}`;
+      copyTextSafe(fullUrl);
+      showToast(`নতুন লিংক কপি হয়েছে: ?portal=${raw}`);
+      if (openNow) {
+        window.open(fullUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
     function getStateSizeKB() {
       try {
         const bytes = new TextEncoder().encode(JSON.stringify(state || {})).length;
@@ -1931,6 +1954,8 @@
       }
       try {
         const payload = JSON.parse(JSON.stringify(state));
+        delete payload.firebaseConfig;
+        delete payload.driveWebhook;
         await fbDb.collection("campus_portals").doc(getActivePortalId()).set({
           payload,
           updatedAt: Date.now(),
@@ -2131,6 +2156,7 @@
       const snippet = [
         "    const CAMPUS_CLOUD_DEFAULTS = {",
         "      portalId: " + JSON.stringify(getActivePortalId()) + ",",
+        "      masterAdminEmail: " + JSON.stringify(CAMPUS_CLOUD_DEFAULTS.masterAdminEmail || "") + ",",
         "      firebaseConfig: " + cfgStr + ",",
         "      driveWebhook: " + JSON.stringify(getActiveDriveWebhook()),
         "    };"
@@ -6789,51 +6815,67 @@
 
               <div class="edu-subtle rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h4 class="font-bold brand-text">গুগল ড্রাইভ ও ফায়ারবেস লাইভ সিঙ্ক</h4>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cloudConnected ? 'bg-emerald-500/15 text-emerald-500' : 'edu-card text-zinc-500'}">${cloudStatusMsg}</span>
+                  <h4 class="font-bold brand-text">ক্লাউড লাইভ সিঙ্ক</h4>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${cloudConnected ? 'bg-emerald-500/15 text-emerald-500' : 'edu-card text-zinc-500'}">${cloudConnected ? 'ক্লাউড সংযুক্ত' : cloudStatusMsg}</span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <label class="block text-[11px] text-zinc-500 mb-1">পোর্টাল আইডি (প্রতিষ্ঠানভেদে আলাদা নাম)</label>
-                    <input value="${getActivePortalId()}" oninput="state.portalId=this.value.trim(); saveState(true);" placeholder="main-campus" class="edu-input w-full px-3 py-2 rounded-xl" />
-                  </div>
-                  <div class="flex flex-col justify-end">
-                    <div class="edu-card rounded-xl px-3 py-2 flex items-center justify-between">
-                      <span class="text-zinc-500">ডেটাবেস সাইজ:</span>
-                      <strong class="${getStateSizeKB() > 750 ? 'text-red-500' : 'brand-text'}">${toBnDigits(getStateSizeKB())} KB / ১০০০ KB</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="space-y-1.5">
-                  <label class="block text-[11px] text-zinc-500">গুগল ড্রাইভ Apps Script Web App লিংক (ছবি ও পিডিএফের জন্য)</label>
-                  <div class="flex gap-2">
-                    <input value="${state.driveWebhook || ''}" oninput="state.driveWebhook=this.value.trim(); saveState(true);" placeholder="https://script.google.com/macros/s/.../exec" class="edu-input flex-1 px-3 py-2 rounded-xl text-xs" />
-                    <button type="button" onclick="testDriveWebhook()" class="px-3.5 py-2 rounded-xl edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer shrink-0">টেস্ট</button>
-                  </div>
-                </div>
-
-                <div class="space-y-1.5">
-                  <label class="block text-[11px] text-zinc-500">ফায়ারবেস কনফিগারেশন (Firebase Console থেকে কপি করা JSON বা JS কোড)</label>
-                  <textarea rows="3" oninput="state.firebaseConfig=this.value; saveState(true);" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="edu-input w-full px-3 py-2 rounded-xl text-xs font-mono">${state.firebaseConfig || ''}</textarea>
+                <div class="edu-card rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                  <span class="text-zinc-500">ডেটাবেস ব্যবহার:</span>
+                  <strong class="${getStateSizeKB() > 750 ? 'text-red-500' : 'brand-text'}">${toBnDigits(getStateSizeKB())} KB / ১০০০ KB</strong>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                  <button type="button" onclick="connectCloudFromAdmin()" class="px-4 py-1.5 rounded-full brand-bg text-white text-xs font-semibold cursor-pointer">কানেক্ট করুন</button>
-                  <button type="button" onclick="pushStateToCloud(false)" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">ক্লাউডে সেভ</button>
+                  <button type="button" onclick="pushStateToCloud(false)" class="px-4 py-1.5 rounded-full brand-bg text-white text-xs font-semibold cursor-pointer">ক্লাউডে সেভ</button>
                   <button type="button" onclick="pullStateFromCloud()" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">ক্লাউড থেকে আনুন</button>
                   <button type="button" onclick="syncCloudInboxToState(false)" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">নতুন আবেদন আনুন</button>
-                  <button type="button" onclick="copyGitHubCloudSnippet()" class="px-3.5 py-1.5 rounded-full brand-soft brand-text text-xs font-semibold cursor-pointer">গিটহাব কোড কপি</button>
                 </div>
 
                 ${cloudConnected ? `
                   <div class="pt-2 border-t border-zinc-200 dark:border-[#1F1F24] flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="text-zinc-500">${fbUser ? `ফায়ারবেস লগইন: <strong class="text-emerald-500">${fbUser.email}</strong>` : "নিরাপদ রাইটের জন্য গুগল অ্যাডমিন লগইন করুন"}</span>
+                    <span class="text-zinc-500">${fbUser ? `লগইন: <strong class="text-emerald-500">${fbUser.email}</strong>` : "ক্লাউডে সেভ করতে গুগল অ্যাডমিন লগইন করুন"}</span>
                     ${fbUser
                       ? `<button type="button" onclick="signOutFirebase()" class="px-3 py-1 rounded-full edu-card text-red-500 cursor-pointer">লগআউট</button>`
-                      : `<button type="button" onclick="signInFirebaseGoogle(()=>renderAdminBody())" class="px-3.5 py-1 rounded-full bg-emerald-600 text-white font-semibold cursor-pointer">গুগল অ্যাডমিন লগইন</button>`}
+                      : `<button type="button" onclick="signInFirebaseGoogle(()=>renderAdminBody())" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-semibold cursor-pointer">গুগল অ্যাডমিন লগইন</button>`}
                   </div>
+                ` : ""}
+
+                ${isMasterAdmin() ? `
+                  <details class="pt-2 border-t border-zinc-200 dark:border-[#1F1F24] space-y-3">
+                    <summary class="text-xs font-bold brand-text cursor-pointer select-none">মাস্টার ডেভেলপার সেটিংস ও নতুন প্রতিষ্ঠান তৈরি (শুধু আপনার জন্য)</summary>
+                    <div class="pt-3 space-y-3">
+                      <div class="edu-card rounded-xl p-3 space-y-2 text-xs">
+                        <label class="block font-semibold brand-text">নতুন প্রতিষ্ঠানের লিংক তৈরি করুন</label>
+                        <div class="flex flex-wrap gap-2">
+                          <input id="master-new-portal-id" placeholder="ছোট ইংরেজি আইডি (যেমন: nurani-madrasah)" class="edu-input flex-1 min-w-[160px] px-3 py-2 rounded-xl" />
+                          <button type="button" onclick="generateNewPortalLink(false)" class="px-3.5 py-2 rounded-xl edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">লিংক কপি</button>
+                          <button type="button" onclick="generateNewPortalLink(true)" class="px-3.5 py-2 rounded-xl brand-bg text-white font-semibold cursor-pointer">তৈরি ও ওপেন</button>
+                        </div>
+                      </div>
+
+                      <div class="space-y-1.5 text-xs">
+                        <label class="block text-[11px] text-zinc-500">বর্তমান পোর্টাল আইডি</label>
+                        <input value="${getActivePortalId()}" oninput="state.portalId=this.value.trim(); saveState(true);" placeholder="main-campus" class="edu-input w-full px-3 py-2 rounded-xl" />
+                      </div>
+
+                      <div class="space-y-1.5">
+                        <label class="block text-[11px] text-zinc-500">গুগল ড্রাইভ Apps Script Web App লিংক</label>
+                        <div class="flex gap-2">
+                          <input value="${state.driveWebhook || ''}" oninput="state.driveWebhook=this.value.trim(); saveState(true);" placeholder="https://script.google.com/macros/s/.../exec" class="edu-input flex-1 px-3 py-2 rounded-xl text-xs" />
+                          <button type="button" onclick="testDriveWebhook()" class="px-3.5 py-2 rounded-xl edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer shrink-0">টেস্ট</button>
+                        </div>
+                      </div>
+
+                      <div class="space-y-1.5">
+                        <label class="block text-[11px] text-zinc-500">ফায়ারবেস কনফিগারেশন</label>
+                        <textarea rows="3" oninput="state.firebaseConfig=this.value; saveState(true);" class="edu-input w-full px-3 py-2 rounded-xl text-xs font-mono">${state.firebaseConfig || ''}</textarea>
+                      </div>
+
+                      <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="connectCloudFromAdmin()" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">পুনরায় কানেক্ট</button>
+                        <button type="button" onclick="copyGitHubCloudSnippet()" class="px-3.5 py-1.5 rounded-full brand-soft brand-text text-xs font-semibold cursor-pointer">গিটহাব কোড কপি</button>
+                      </div>
+                    </div>
+                  </details>
                 ` : ""}
               </div>
             </div>
@@ -7815,7 +7857,12 @@
     }
 
     function exportBackupJson() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const cleanCopy = JSON.parse(JSON.stringify(state));
+      if (!isMasterAdmin()) {
+        delete cleanCopy.firebaseConfig;
+        delete cleanCopy.driveWebhook;
+      }
+      const blob = new Blob([JSON.stringify(cleanCopy, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "institute-backup.json";
