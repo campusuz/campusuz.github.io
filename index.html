@@ -41,6 +41,9 @@
     :root {
       --brand: #EA580C;
       --brand-rgb: 234, 88, 12;
+      --brand-2: #F43F5E;
+      --brand-2-rgb: 244, 63, 94;
+      --brand-fill: #EA580C;
       --brand-contrast: #FFFFFF;
       --brand-soft: rgba(234, 88, 12, 0.14);
       --brand-border: rgba(234, 88, 12, 0.34);
@@ -72,8 +75,14 @@
       font-family: 'Noto Naskh Arabic', 'Anek Bangla', sans-serif;
     }
 
-    .brand-bg { background-color: var(--brand); }
+    .brand-bg { background: var(--brand-fill, var(--brand)); }
     .brand-text { color: var(--brand); }
+    html[data-gradient="on"] .uz-grad-text {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     .brand-border { border-color: var(--brand-border); }
     .brand-soft { background-color: var(--brand-soft); }
 
@@ -123,7 +132,7 @@
       width: 5px;
       height: 1.35em;
       border-radius: 9999px;
-      background: linear-gradient(180deg, var(--brand), rgba(var(--brand-rgb), 0.35));
+      background: linear-gradient(180deg, var(--brand), var(--brand-2, rgba(var(--brand-rgb), 0.35)));
       flex-shrink: 0;
     }
 
@@ -163,7 +172,7 @@
       left: 0;
       width: 0;
       border-radius: 9999px;
-      background-color: var(--brand);
+      background: var(--brand-fill, var(--brand));
       box-shadow: 0 4px 16px rgba(var(--brand-rgb), 0.38);
       transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       pointer-events: none;
@@ -246,7 +255,7 @@
       width: 300px;
       height: 300px;
       border-radius: 9999px;
-      background: radial-gradient(circle, rgba(var(--brand-rgb), 0.13) 0%, transparent 72%);
+      background: radial-gradient(circle, rgba(var(--brand-2-rgb, var(--brand-rgb)), 0.16) 0%, transparent 72%);
       filter: blur(42px);
       pointer-events: none;
       animation: uzAuraDrift 17s ease-in-out infinite reverse;
@@ -455,6 +464,97 @@
     html.dark .uz-sub-hero {
       background: linear-gradient(135deg, rgba(255,255,255,0.045), rgba(var(--brand-rgb), 0.07));
       border: 1px solid rgba(255,255,255,0.09);
+    }
+    .uz-sub-hero-premium {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(var(--brand-rgb), 0.24);
+      box-shadow: 0 18px 42px -24px rgba(var(--brand-rgb), 0.28);
+    }
+    html.dark .uz-sub-hero-premium {
+      border-color: rgba(var(--brand-rgb), 0.28);
+      box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* =================================================================
+       4 SITE LAYOUT TEMPLATES (modern | classic | editorial | bento)
+       ================================================================= */
+    /* TEMPLATE 2: CLASSIC ACADEMIC (Formal Crest, Double Border Accent, Dignified Cards) */
+    html[data-template="classic"] .uz-header-pill {
+      border-radius: 1rem !important;
+      border-width: 1.5px;
+      border-top: 3px solid var(--brand);
+    }
+    html[data-template="classic"] #home {
+      border-radius: 1.25rem !important;
+      border-width: 1.5px;
+      border-top: 4px solid var(--brand);
+      background-image: none;
+    }
+    html[data-template="classic"] .edu-card {
+      border-radius: 1.15rem;
+    }
+    html[data-template="classic"] .uz-sec-heading {
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid rgba(var(--brand-rgb), 0.35);
+    }
+    html[data-template="classic"] .uz-sec-heading::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+    }
+    html[data-template="classic"] .uz-watermark { display: none; }
+
+    /* TEMPLATE 3: CLEAN EDITORIAL (Sharp High-Contrast Magazine Portal) */
+    html[data-template="editorial"] .uz-header-pill {
+      border-radius: 0.75rem !important;
+      box-shadow: none !important;
+      border-color: var(--border-color);
+    }
+    html[data-template="editorial"] #home {
+      border-radius: 0.85rem !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      border-width: 1px;
+    }
+    html[data-template="editorial"] .uz-hero-aura-a,
+    html[data-template="editorial"] .uz-hero-aura-b { opacity: 0.25; }
+    html[data-template="editorial"] .edu-card {
+      border-radius: 0.75rem;
+      box-shadow: none;
+    }
+    html[data-template="editorial"] #sections-container > section {
+      padding-top: 1.75rem;
+      border-top: 1px solid var(--border-color);
+    }
+    html[data-template="editorial"] .uz-sec-heading::before {
+      width: 18px;
+      height: 3px;
+      border-radius: 0;
+    }
+    html[data-template="editorial"] .uz-watermark {
+      opacity: 0.035;
+      letter-spacing: 0.04em;
+    }
+
+    /* TEMPLATE 4: SMART BENTO (Compact Dashboard-First Grid) */
+    html[data-template="bento"] #portal-main {
+      row-gap: 2.25rem;
+    }
+    html[data-template="bento"] #home {
+      border-radius: 1.75rem;
+    }
+    html[data-template="bento"] .edu-card {
+      border-radius: 1.5rem;
+    }
+    .uz-bento-tile {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .uz-bento-tile:hover {
+      transform: translateY(-3px);
+      border-color: rgba(var(--brand-rgb), 0.5) !important;
+      box-shadow: 0 14px 30px -14px rgba(var(--brand-rgb), 0.28);
     }
 
     /* 3-Card Focus Auto-Slide Gallery Carousel */
@@ -863,6 +963,9 @@
       <!-- 1. HERO SECTION -->
       <section id="home" class="edu-card uz-dot-grid rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden"></section>
 
+      <!-- SMART BENTO QUICK-HUB (SHOWN IN BENTO TEMPLATE) -->
+      <section id="bento-hub-section" class="hidden"></section>
+
       <!-- MULTI-EVENT SMART COUNTDOWN CLOCK -->
       <section id="countdown-banner-section" class="hidden"></section>
 
@@ -1241,6 +1344,22 @@
       { name: "সোনালি", hex: "#D97706" },
       { name: "লাল", hex: "#E11D48" },
       { name: "টিল", hex: "#0D9488" }
+    ];
+
+    const GRADIENT_PRESETS = [
+      { name: "অগ্নি কমলা", c1: "#EA580C", c2: "#E11D48" },
+      { name: "সবুজ টিল", c1: "#10B981", c2: "#0D9488" },
+      { name: "রয়াল নীল", c1: "#2563EB", c2: "#7C3AED" },
+      { name: "সোনালি সূর্য", c1: "#D97706", c2: "#EA580C" },
+      { name: "বেগুনি গোলাপি", c1: "#7C3AED", c2: "#DB2777" },
+      { name: "সমুদ্র নীল", c1: "#0284C7", c2: "#10B981" }
+    ];
+
+    const SITE_TEMPLATES = [
+      { id: "modern", name: "মডার্ন গ্লাস", desc: "ভাসমান গ্লাস পিল, ডট-গ্রিড ও আভা" },
+      { id: "classic", name: "ক্লাসিক একাডেমিক", desc: "ঐতিহ্যবাহী বর্ডার ও প্রাতিষ্ঠানিক গাম্ভীর্য" },
+      { id: "editorial", name: "ক্লিন এডিটোরিয়াল", desc: "পত্রিকা ধাঁচের স্পষ্ট ও হাই-কন্ট্রাস্ট" },
+      { id: "bento", name: "স্মার্ট বেনটো", desc: "ওপরেই দ্রুত অ্যাকশন ড্যাশবোর্ড গ্রিড" }
     ];
 
     const DAYS_LIST = ["শনিবার", "রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"];
@@ -2272,6 +2391,9 @@
         maintenanceMsg: "সাইটটি সাময়িকভাবে রক্ষণাবেক্ষণের জন্য বন্ধ আছে।",
         type: type || "",
         brandColor: m ? "#10B981" : "#EA580C",
+        brandColor2: m ? "#0D9488" : "#E11D48",
+        brandGradientEnabled: false,
+        siteTemplate: "modern",
         defaultTheme: "system",
         heroStatsStyle: "glass",
         shareImage: "",
@@ -2457,6 +2579,9 @@
       if (!s.langSettings.enabledLangs.includes("bn")) s.langSettings.enabledLangs.unshift("bn");
       if (typeof s.langSettings.autoTranslateMode === "undefined") s.langSettings.autoTranslateMode = true;
       if (!s.defaultTheme) s.defaultTheme = "system";
+      if (!s.brandColor2) s.brandColor2 = isMadrasahType(s.type) ? "#0D9488" : "#E11D48";
+      if (typeof s.brandGradientEnabled === "undefined") s.brandGradientEnabled = false;
+      if (!s.siteTemplate || !["modern","classic","editorial","bento"].includes(s.siteTemplate)) s.siteTemplate = "modern";
       if (!s.heroStatsStyle) s.heroStatsStyle = "glass";
       if (typeof s.shortName === "undefined") s.shortName = "";
       if (typeof s.shareImage === "undefined") s.shareImage = "";
@@ -3531,12 +3656,25 @@
     }
     function confirmDelete(label, fn) { if (window.confirm(`আপনি কি নিশ্চিতভাবে "${label}" মুছে ফেলতে চান?`)) fn(); }
 
-    function applyBrandColor(hex) {
+    function applyBrandColor(hex, hex2 = "", useGrad = null) {
       const color = hex || "#EA580C";
+      const useG = useGrad !== null ? Boolean(useGrad) : Boolean(state?.brandGradientEnabled);
+      const color2 = (hex2 || state?.brandColor2 || color);
       const root = document.documentElement;
       root.style.setProperty("--brand", color);
-      const r = parseInt(color.slice(1, 3), 16) || 234, g = parseInt(color.slice(3, 5), 16) || 88, b = parseInt(color.slice(5, 7), 16) || 12;
+      root.style.setProperty("--brand-2", useG ? color2 : color);
+      root.style.setProperty("--brand-fill", useG ? `linear-gradient(135deg, ${color}, ${color2})` : color);
+      root.setAttribute("data-gradient", useG ? "on" : "off");
+      root.setAttribute("data-template", state?.siteTemplate || "modern");
+      const parseHex = (h, fb) => {
+        const s = String(h || "").replace("#", "");
+        if (s.length !== 6) return fb;
+        return [parseInt(s.slice(0, 2), 16) || fb[0], parseInt(s.slice(2, 4), 16) || fb[1], parseInt(s.slice(4, 6), 16) || fb[2]];
+      };
+      const [r, g, b] = parseHex(color, [234, 88, 12]);
+      const [r2, g2, b2] = parseHex(useG ? color2 : color, [r, g, b]);
       root.style.setProperty("--brand-rgb", `${r}, ${g}, ${b}`);
+      root.style.setProperty("--brand-2-rgb", `${r2}, ${g2}, ${b2}`);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       root.style.setProperty("--brand-contrast", lum > 0.62 ? "#000000" : "#FFFFFF");
       root.style.setProperty("--brand-soft", `rgba(${r}, ${g}, ${b}, 0.14)`);
@@ -4071,6 +4209,7 @@
 
       renderDynamicNoticePill();
       renderHeroSection();
+      renderBentoHubSection();
       renderSpecialServicesNav();
       renderCountdownBanner();
       renderFeaturesSection();
@@ -4232,6 +4371,166 @@
     function closeSubpageOverlay() {
       document.getElementById("subpage-overlay").classList.add("hidden");
       document.body.style.overflow = "";
+    }
+
+    function renderBentoHubSection() {
+      const sec = document.getElementById("bento-hub-section"); if (!sec) return;
+      const isBento = (state?.siteTemplate || "modern") === "bento";
+      sec.classList.toggle("hidden", !isBento);
+      if (!isBento) return;
+
+      const latestNotice = getActiveScheduledNotices()[0];
+      const sm = state.specialModules || {};
+      const tiles = [
+        {
+          span: "sm:col-span-2",
+          icon: "megaphone",
+          tag: t("sec_notices"),
+          title: latestNotice ? getItemText(latestNotice, "title") : t("hero_notices"),
+          sub: latestNotice ? `${localizeNoticeCategory(latestNotice.category)} • ${fmtNum(latestNotice.date || "")}` : `${fmtNum(getActiveScheduledNotices().length)}${t("count_suffix")}`,
+          onclick: latestNotice ? `openNoticePreview('${latestNotice.id}')` : `document.getElementById('notices')?.scrollIntoView({behavior:'smooth'})`
+        },
+        {
+          span: "",
+          icon: "award",
+          tag: t("srv_result"),
+          title: t("hero_result"),
+          sub: `${fmtNum((state.results || []).length)}${t("count_suffix")}`,
+          onclick: `openServiceModal('result')`
+        },
+        {
+          span: "",
+          icon: "calendar-days",
+          tag: t("srv_calendar"),
+          title: t("srv_calendar"),
+          sub: getHijriDateStr() || fmtNum(new Date().getFullYear()),
+          onclick: `openServiceModal('calendar')`
+        }
+      ];
+      if (state.departments.length) {
+        tiles.push({
+          span: "",
+          icon: "layers",
+          tag: t("sec_departments"),
+          title: getSectionTitle("departments"),
+          sub: `${fmtNum(state.departments.length)}${t("count_suffix")}`,
+          onclick: `document.getElementById('departments')?.scrollIntoView({behavior:'smooth'})`
+        });
+      }
+      if (sm.boarding?.enabled) {
+        tiles.push({
+          span: "",
+          icon: "utensils",
+          tag: t("bd_meals"),
+          title: getTVal("boardingTitle", sm.boarding.title || "খাবার তালিকা"),
+          sub: t("details_btn"),
+          onclick: `openServiceModal('boarding')`
+        });
+      }
+      if (isMadrasahType(state.type) && sm.qa?.enabled) {
+        tiles.push({
+          span: "",
+          icon: "message-circle-question",
+          tag: getTVal("qaTitle", sm.qa.title || "দারুল ইফতা"),
+          title: getTVal("qaTitle", sm.qa.title || "দারুল ইফতা"),
+          sub: t("qa_tab_ask"),
+          onclick: `openServiceModal('qa')`
+        });
+      } else if (sm.fund?.enabled) {
+        tiles.push({
+          span: "",
+          icon: "landmark",
+          tag: getTVal("fundTitle", sm.fund.title || "অনুদান"),
+          title: getTVal("fundTitle", sm.fund.title || "অনুদান ও ব্যাংক তথ্য"),
+          sub: t("details_btn"),
+          onclick: `openServiceModal('fund')`
+        });
+      }
+      if (state.admissionInfo?.enabled !== false && (state.admissionInfo?.schedule || state.admissionInfo?.eligibleClasses)) {
+        tiles.push({
+          span: "",
+          icon: "clipboard-check",
+          tag: t("nav_admission"),
+          title: getSectionTitle("admissionInfo"),
+          sub: t("details_btn"),
+          onclick: `document.getElementById('admission-info')?.scrollIntoView({behavior:'smooth'})`
+        });
+      }
+
+      sec.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          ${tiles.slice(0, 7).map((tl) => `
+            <button type="button" onclick="${tl.onclick}" class="${tl.span} uz-bento-tile edu-card rounded-3xl p-4 sm:p-5 text-start flex flex-col justify-between gap-3 cursor-pointer">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-9 h-9 rounded-2xl brand-soft brand-text flex items-center justify-center shrink-0"><i data-lucide="${tl.icon}" class="w-4 h-4"></i></span>
+                <span class="text-[11px] font-bold brand-text truncate">${tl.tag}</span>
+              </div>
+              <div>
+                <p class="font-bold text-sm sm:text-base line-clamp-2 leading-snug">${tl.title}</p>
+                <p class="text-[11px] text-zinc-500 mt-1 truncate">${tl.sub}</p>
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    // UNIFIED MAIN-HERO-CLASS SUB-HERO BUILDER (ALL SUB-PAGES!)
+    function renderPremiumSubHero({ badge = "", title = "", subtitle = "", desc = "", coverPhoto = "", chips = [], stats = [], actionsHtml = "", faqs = [], extraHtml = "" }) {
+      const useGlass = (state?.heroStatsStyle || "glass") === "glass";
+      const statCls = useGlass
+        ? "bg-white/65 dark:bg-white/5 border border-zinc-300/70 dark:border-white/12 backdrop-blur-md"
+        : "edu-subtle";
+
+      const chipsHtml = (chips || []).filter((c) => c && c.text).length ? `
+        <div class="flex flex-wrap items-center gap-2">
+          ${chips.filter((c) => c && c.text).map((c) => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold edu-subtle text-zinc-700 dark:text-zinc-200">
+              ${c.icon ? `<i data-lucide="${c.icon}" class="w-3.5 h-3.5 brand-text"></i>` : ""}
+              <span>${c.text}</span>
+            </span>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const statsFiltered = (stats || []).filter((s) => s && s.val !== "" && s.val !== undefined);
+      const statsHtml = statsFiltered.length ? `
+        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-${Math.min(4, statsFiltered.length)} gap-3 pt-5 mt-5 border-t border-zinc-200/80 dark:border-white/10">
+          ${statsFiltered.map((s) => `
+            <div class="rounded-2xl px-4 py-3 ${statCls}">
+              <p class="text-xl sm:text-2xl font-extrabold brand-text uz-grad-text">${s.val}</p>
+              <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">${s.label}</p>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+
+      return `
+        <section class="edu-card uz-dot-grid uz-sub-hero-premium rounded-3xl p-6 sm:p-9 lg:p-10 space-y-5">
+          <div class="uz-hero-aura-a"></div>
+          <div class="uz-hero-aura-b"></div>
+          <div class="relative z-10 grid grid-cols-1 ${coverPhoto ? 'lg:grid-cols-12' : ''} gap-6 lg:gap-8 items-center">
+            <div class="${coverPhoto ? 'lg:col-span-7' : ''} space-y-3.5">
+              ${badge ? `<div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold brand-soft brand-text border brand-border">${badge}</div>` : ""}
+              <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight tracking-tight">${title}</h1>
+              ${subtitle ? `<p class="text-xs sm:text-sm font-bold brand-text">${subtitle}</p>` : ""}
+              ${chipsHtml}
+              ${desc ? `<p class="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line max-w-2xl">${desc}</p>` : ""}
+              ${actionsHtml ? `<div class="flex flex-wrap items-center gap-2.5 pt-1">${actionsHtml}</div>` : ""}
+              ${extraHtml}
+            </div>
+            ${coverPhoto ? `
+              <div class="lg:col-span-5">
+                <div class="rounded-3xl overflow-hidden edu-subtle border border-zinc-200/80 dark:border-white/12 aspect-[16/10] shadow-xl">
+                  <img src="${coverPhoto}" alt="${_escAttr(title)}" class="uz-fade-img w-full h-full object-cover" />
+                </div>
+              </div>
+            ` : ""}
+          </div>
+          ${statsHtml}
+          <div class="relative z-10">${renderSubHeroFaqHtml(faqs)}</div>
+        </section>
+      `;
     }
 
     function renderSubHeroFaqHtml(faqs) {
@@ -4591,24 +4890,35 @@
       const feats = (_dsfx && d["features" + _dsfx]?.length) ? d["features" + _dsfx] : (d.features || []);
       const faqs = (_dsfx && d["faqs" + _dsfx]?.length) ? d["faqs" + _dsfx] : (d.faqs || []);
 
+      const dWa = formatBdWhatsAppNumber(d.headPhone || state.whatsapp || state.phone);
+      const clsCount = dClasses ? dClasses.split(/[,،•]+/).map((x) => x.trim()).filter(Boolean).length : 0;
+      const deptChips = [
+        (d.studentGender || d.branch) ? { icon: "users", text: localizeStudentMode(d.studentGender || d.branch) } : null,
+        dHeadName ? { icon: "user-check", text: `${t("lbl_dept_head")}: ${dHeadName}` } : null,
+        { icon: "building-2", text: getDisplayInstName() }
+      ];
+      const deptStats = [
+        clsCount ? { val: fmtNum(clsCount) + "+", label: localizeClassLabel() } : null,
+        deptTeachers.length ? { val: fmtNum(deptTeachers.length), label: t("stat_teachers") } : null,
+        feats.length ? { val: fmtNum(feats.length), label: t("dept_features_lbl") } : null
+      ].filter(Boolean);
+      const deptActions = `
+        ${d.headPhone ? `<a href="tel:${tel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
+        ${dWa ? `<a href="https://wa.me/${dWa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-semibold"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i><span>${t("lbl_whatsapp")}</span></a>` : ""}
+      `;
+
       openSubpageOverlay(dName, `
-        <div class="uz-sub-hero rounded-3xl p-5 sm:p-8 space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <div class="md:col-span-7 space-y-2.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full brand-soft brand-text text-xs font-bold">${getSectionTitle("departments")}</span>
-                ${(d.studentGender || d.branch) ? `<span class="inline-flex items-center px-3 py-1 rounded-full edu-subtle text-xs font-semibold text-zinc-600 dark:text-zinc-300">${localizeStudentMode(d.studentGender || d.branch)}</span>` : ""}
-              </div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">${dName}</h1>
-              ${dClasses ? `<p class="text-xs sm:text-sm font-semibold brand-text">${dClasses}</p>` : ""}
-              ${dDesc ? `<p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">${dDesc}</p>` : ""}
-            </div>
-            <div class="md:col-span-5 rounded-2xl overflow-hidden aspect-[16/10] border border-zinc-200/70 dark:border-white/10">
-              <img src="${cover}" alt="${dName}" class="w-full h-full object-cover" />
-            </div>
-          </div>
-          ${renderSubHeroFaqHtml(faqs)}
-        </div>
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="layers" class="w-3.5 h-3.5"></i><span>${getSectionTitle("departments")}</span>`,
+          title: dName,
+          subtitle: dClasses,
+          desc: dDesc,
+          coverPhoto: cover,
+          chips: deptChips,
+          stats: deptStats,
+          actionsHtml: deptActions,
+          faqs
+        })}
 
         ${dHeadName || dAsstName || dHeadMsg ? `
           <div class="grid grid-cols-1 ${dAsstName ? 'md:grid-cols-2' : ''} gap-4">
@@ -5011,18 +5321,33 @@
         ? [["all", t("filter_all")], ["bn", "বাংলা"], ["en", "English"], ["ar", "العربية"]]
         : [["all", t("filter_all")], ["bn", "বাংলা"], ["en", "English"]];
 
+      const allLit = state.literature || [];
+      const litStats = [
+        { val: fmtNum(allLit.length), label: t("sec_literature") },
+        { val: fmtNum(allLit.filter((x) => (x.lang || "bn") === "bn").length), label: "বাংলা" },
+        { val: fmtNum(allLit.filter((x) => x.lang === "en").length), label: "English" },
+        isMadrasahType(state.type) ? { val: fmtNum(allLit.filter((x) => x.lang === "ar").length), label: "العربية" } : null
+      ].filter(Boolean);
+      const litChips = [
+        lcHead ? { icon: "user-check", text: `${t("lbl_dept_head")}: ${lcHead}` } : null,
+        { icon: "book-open", text: getDisplayInstName() }
+      ];
+      const litActions = `
+        ${lc.headPhone ? `<a href="tel:${hTel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
+        <button type="button" onclick="document.getElementById('lit-lang-filters')?.scrollIntoView({behavior:'smooth'})" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-semibold cursor-pointer"><i data-lucide="feather" class="w-4 h-4 brand-text"></i><span>${t("see_all_lit")}</span></button>
+      `;
+
       openSubpageOverlay(getSectionTitle("literature"), `
-        <div class="uz-sub-hero rounded-3xl p-5 sm:p-8 space-y-5">
-          <div class="grid grid-cols-1 ${lc.coverPhoto ? 'md:grid-cols-12' : ''} gap-5 items-center">
-            <div class="${lc.coverPhoto ? 'md:col-span-7' : ''} space-y-2">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full brand-soft brand-text text-xs font-bold">${getSectionTitle("literature")}</span>
-              <h1 class="text-2xl sm:text-3xl font-extrabold">${getDisplayInstName()} • ${getSectionTitle("literature")}</h1>
-              ${lcDesc ? `<p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-3xl whitespace-pre-line">${lcDesc}</p>` : ""}
-            </div>
-            ${lc.coverPhoto ? `<div class="md:col-span-5 rounded-2xl overflow-hidden aspect-[16/10] border border-zinc-200/70 dark:border-white/10"><img src="${lc.coverPhoto}" alt="${getSectionTitle('literature')}" class="w-full h-full object-cover" /></div>` : ""}
-          </div>
-          ${renderSubHeroFaqHtml(lc.faqs)}
-        </div>
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="feather" class="w-3.5 h-3.5"></i><span>${getSectionTitle("literature")}</span>`,
+          title: `${getDisplayInstName()} • ${getSectionTitle("literature")}`,
+          desc: lcDesc,
+          coverPhoto: lc.coverPhoto || "",
+          chips: litChips,
+          stats: litStats,
+          actionsHtml: litActions,
+          faqs: lc.faqs
+        })}
 
         ${lcHead || lcAsst || lcHeadMsg || lcAsstMsg ? `
           <div class="grid grid-cols-1 ${(lcHead || lcHeadMsg) && (lcAsst || lcAsstMsg) ? 'md:grid-cols-2' : ''} gap-4">
@@ -6023,17 +6348,33 @@
       const aTel = normalizeDigits(b.assistantPhone).replace(/[^\d+]/g, "");
       const activeMeals = (b.meals || []).filter((m) => m.breakfast || m.lunch || m.snack || m.dinner);
 
+      const bWa = formatBdWhatsAppNumber(b.headPhone || state.whatsapp || state.phone);
+      const bdChips = [
+        bHead ? { icon: "user-check", text: `${isMadrasahType(state.type) ? t("lbl_dept_head") : (currentLang === "en" ? "Hostel Superintendent" : "হোস্টেল সুপার")}: ${bHead}` } : null,
+        { icon: "building-2", text: getDisplayInstName() }
+      ];
+      const bdStats = [
+        { val: fmtNum(activeMeals.length), label: t("bd_meals") },
+        cooks.length ? { val: fmtNum(cooks.length), label: t("lbl_cook") } : null,
+        (b.fees || []).length ? { val: fmtNum(b.fees.length), label: t("bd_fees") } : null,
+        (b.rules || []).length ? { val: fmtNum(b.rules.length), label: t("bd_rules") } : null
+      ].filter(Boolean);
+      const bdActions = `
+        ${b.headPhone ? `<a href="tel:${hTel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
+        ${bWa ? `<a href="https://wa.me/${bWa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-semibold"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i><span>${t("lbl_whatsapp")}</span></a>` : ""}
+      `;
+
       openSubpageOverlay(bTitle, `
-        <div class="uz-sub-hero rounded-3xl p-5 sm:p-8 space-y-5">
-          <div class="grid grid-cols-1 ${b.coverPhoto ? 'md:grid-cols-12' : ''} gap-5 items-center">
-            <div class="${b.coverPhoto ? 'md:col-span-7' : ''} space-y-1.5">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full brand-soft brand-text text-xs font-bold">${bTitle}</span>
-              <h1 class="text-2xl sm:text-3xl font-extrabold">${getDisplayInstName()} • ${bTitle}</h1>
-            </div>
-            ${b.coverPhoto ? `<div class="md:col-span-5 rounded-2xl overflow-hidden aspect-[16/10] border border-zinc-200/70 dark:border-white/10"><img src="${b.coverPhoto}" alt="${bTitle}" class="w-full h-full object-cover" /></div>` : ""}
-          </div>
-          ${renderSubHeroFaqHtml(b.faqs)}
-        </div>
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="utensils" class="w-3.5 h-3.5"></i><span>${bTitle}</span>`,
+          title: `${getDisplayInstName()} • ${bTitle}`,
+          desc: bSched ? `${t("bd_schedule")}: ${bSched}` : "",
+          coverPhoto: b.coverPhoto || "",
+          chips: bdChips,
+          stats: bdStats,
+          actionsHtml: bdActions,
+          faqs: b.faqs
+        })}
 
         ${bHead || bAsst || bHeadMsg || bAsstMsg ? `
           <div class="grid grid-cols-1 ${(bHead || bHeadMsg) && (bAsst || bAsstMsg) ? 'md:grid-cols-2' : ''} gap-4">
@@ -6251,17 +6592,20 @@
       const selEvents = getEventsForIsoDate(activeIso);
 
       root.innerHTML = `
-        <div class="uz-sub-hero rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold">${enMonthName}</h1>
-            <p class="text-xs text-zinc-500 mt-0.5">${bnMid.month} ${fmtNum(bnMid.year)} বঙ্গাব্দ${hjMid.month ? ` • ${hjMid.month}` : ''}</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="stepCalendarMonth(-1)" class="w-9 h-9 rounded-full edu-card hover:border-[var(--brand)] flex items-center justify-center cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-            <button type="button" onclick="calViewYear=new Date().getFullYear(); calViewMonth=new Date().getMonth(); renderCalendarGrid();" class="px-3.5 py-1.5 rounded-full edu-card text-xs font-bold cursor-pointer">আজ</button>
-            <button type="button" onclick="stepCalendarMonth(1)" class="w-9 h-9 rounded-full edu-card hover:border-[var(--brand)] flex items-center justify-center cursor-pointer"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
-          </div>
-        </div>
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="calendar-days" class="w-3.5 h-3.5"></i><span>${t("srv_calendar")} • ${getDisplayInstName()}</span>`,
+          title: enMonthName,
+          chips: [
+            { icon: "sun", text: `${bnMid.month} ${fmtNum(bnMid.year)} বঙ্গাব্দ` },
+            hjMid.month ? { icon: "moon-star", text: hjMid.month } : null,
+            { icon: "sparkles", text: `${fmtNum((state.calendarEvents || []).length)}টি নির্ধারিত প্রোগ্রাম` }
+          ],
+          actionsHtml: `
+            <button type="button" onclick="stepCalendarMonth(-1)" class="inline-flex items-center gap-1 px-4 py-2 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-bold cursor-pointer"><i data-lucide="chevron-left" class="w-4 h-4"></i><span>আগের মাস</span></button>
+            <button type="button" onclick="calViewYear=new Date().getFullYear(); calViewMonth=new Date().getMonth(); renderCalendarGrid();" class="px-5 py-2 rounded-full brand-bg text-white text-xs font-bold shadow-md cursor-pointer">আজকের তারিখ</button>
+            <button type="button" onclick="stepCalendarMonth(1)" class="inline-flex items-center gap-1 px-4 py-2 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-bold cursor-pointer"><span>পরের মাস</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+          `
+        })}
 
         <div class="edu-card rounded-3xl p-4 sm:p-6 space-y-3">
           <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold text-zinc-500">
@@ -6324,11 +6668,17 @@
 
     function openZakatSubpage() {
       openSubpageOverlay(t("srv_zakat"), `
-        <div class="uz-sub-hero rounded-3xl p-5 sm:p-7 space-y-2">
-          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full brand-soft brand-text text-xs font-bold">${t("srv_zakat")}</span>
-          <h1 class="text-2xl sm:text-3xl font-extrabold">সহজ ও নির্ভুল যাকাত ক্যালকুলেটর</h1>
-          <p id="zk-live-status" class="text-xs text-zinc-500">লাইভ স্বর্ণ ও রূপার বাজারদর আনা হচ্ছে...</p>
-        </div>
+        ${renderPremiumSubHero({
+          badge: `<i data-lucide="calculator" class="w-3.5 h-3.5"></i><span>${t("srv_zakat")} • ${getDisplayInstName()}</span>`,
+          title: "সহজ ও নির্ভুল যাকাত ক্যালকুলেটর",
+          desc: "স্বর্ণ (৭.৫ ভরি) ও রূপা (৫২.৫ ভরি)-র বর্তমান বাজারদর অনুযায়ী আপনার বার্ষিক ২.৫% ফরজ যাকাত মুহূর্তেই হিসাব করুন।",
+          chips: [
+            { icon: "coins", text: `স্বর্ণ নিসাব: ৭.৫ ভরি` },
+            { icon: "scale", text: `রূপা নিসাব: ৫২.৫ ভরি` },
+            { icon: "percent", text: `যাকাতের হার: ২.৫%` }
+          ],
+          extraHtml: `<p id="zk-live-status" class="text-xs font-semibold brand-text pt-1">লাইভ স্বর্ণ ও রূপার বাজারদর আনা হচ্ছে...</p>`
+        })}
 
         <div class="edu-card rounded-3xl p-5 sm:p-6 space-y-5 text-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl edu-subtle text-xs">
@@ -8293,58 +8643,176 @@
             ${renderSubTabsRow([["theme", "রঙ, থিম ও ছবি"], ["lang", "ভাষা ও অটো-অনুবাদ"], ["sections", "হোমপেজ সেকশন"], ["security", "মডারেটর ও পাসওয়ার্ড"]], activeDesignSubTab, "activeDesignSubTab")}
 
             ${activeDesignSubTab === "theme" ? `
-              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-5">
-                <div class="space-y-2.5">
-                  <h4 class="font-bold text-sm brand-text">থিম কালার</h4>
-                  <div class="flex flex-wrap items-center gap-3">
-                    ${THEME_PRESETS.map((p) => `
-                      <button type="button" onclick="state.brandColor='${p.hex}'; saveState(); renderAll(); renderAdminBody();" class="flex flex-col items-center gap-1 cursor-pointer group">
-                        <span class="w-9 h-9 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${state.brandColor === p.hex ? 'ring-2 ring-offset-2 ring-[var(--brand)] dark:ring-offset-zinc-950' : ''}" style="background:${p.hex}">
-                          ${state.brandColor === p.hex ? `<i data-lucide="check" class="w-4 h-4 text-white"></i>` : ''}
+              <div class="space-y-4 text-xs">
+                <!-- Card 1: 4 Site Layout Templates with Visual Wireframes -->
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm brand-text">সাইট লেআউট ও টেমপ্লেট</h4>
+                    <span class="text-[11px] text-zinc-500">১ ক্লিকেই পুরো ওয়েবসাইটের স্টাইল বদলান</span>
+                  </div>
+                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                    ${SITE_TEMPLATES.map((tpl) => {
+                      const active = (state.siteTemplate || "modern") === tpl.id;
+                      const wire = tpl.id === "modern"
+                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800 relative overflow-hidden">
+                             <div class="w-10 h-10 rounded-full blur-md opacity-40 absolute -top-3 -right-3" style="background:var(--brand-fill)"></div>
+                             <div class="h-2.5 w-4/5 mx-auto rounded-full bg-zinc-800 border border-zinc-700"></div>
+                             <div class="grid grid-cols-3 gap-1.5 flex-1 mt-1.5"><div class="col-span-2 rounded-lg bg-zinc-900 border border-zinc-800 p-1 space-y-1"><div class="h-1.5 w-3/4 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-1/2 rounded-full bg-zinc-700"></div></div><div class="rounded-lg bg-zinc-800/80"></div></div>
+                           </div>`
+                        : tpl.id === "classic"
+                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-700">
+                             <div class="h-2.5 w-full rounded bg-zinc-800 border-t-2" style="border-color:var(--brand)"></div>
+                             <div class="flex-1 mt-1.5 rounded border border-zinc-700 border-t-2 p-1.5 flex flex-col items-center justify-center gap-1" style="border-top-color:var(--brand)">
+                               <div class="w-3.5 h-3.5 rounded-full" style="background:var(--brand-fill)"></div>
+                               <div class="h-1.5 w-2/3 rounded bg-zinc-400"></div>
+                               <div class="h-1 w-1/2 rounded bg-zinc-700"></div>
+                             </div>
+                           </div>`
+                        : tpl.id === "editorial"
+                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800">
+                             <div class="flex items-center justify-between border-b border-zinc-800 pb-1"><div class="h-1.5 w-1/3 bg-zinc-300"></div><div class="h-1.5 w-1/4" style="background:var(--brand-fill)"></div></div>
+                             <div class="space-y-1 py-1"><div class="h-2 w-4/5 bg-zinc-200"></div><div class="h-1 w-full bg-zinc-700"></div><div class="h-1 w-3/5 bg-zinc-700"></div></div>
+                             <div class="grid grid-cols-3 gap-1 pt-1 border-t border-zinc-800"><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div></div>
+                           </div>`
+                        : `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col gap-1.5 border border-zinc-800">
+                             <div class="h-5 rounded-lg bg-zinc-900 border border-zinc-800 px-1.5 flex items-center justify-between"><div class="h-1.5 w-1/2 rounded-full" style="background:var(--brand-fill)"></div><div class="w-2.5 h-2.5 rounded-full bg-zinc-700"></div></div>
+                             <div class="grid grid-cols-4 gap-1 flex-1"><div class="col-span-2 rounded-lg bg-zinc-900 border border-zinc-800"></div><div class="rounded-lg bg-zinc-900 border border-zinc-800"></div><div class="rounded-lg" style="background:var(--brand-soft); border:1px solid var(--brand-border)"></div></div>
+                           </div>`;
+                      return `
+                      <button type="button" onclick="state.siteTemplate='${tpl.id}'; saveState(); renderAll(); renderAdminBody(); showToast('${tpl.name} লেআউট চালু হয়েছে');" class="edu-card rounded-2xl p-2.5 text-start space-y-2 transition-all cursor-pointer ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                        ${wire}
+                        <div>
+                          <p class="font-bold text-xs flex items-center justify-between gap-1"><span>${tpl.name}</span>${active ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 brand-text shrink-0"></i>` : ''}</p>
+                          <p class="text-[10px] text-zinc-500 mt-0.5 leading-snug">${tpl.desc}</p>
+                        </div>
+                      </button>`;
+                    }).join("")}
+                  </div>
+                </div>
+
+                <!-- Card 2: Solid & Gradient Brand Color Picker -->
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="font-bold text-sm brand-text">থিম কালার ও গ্রেডিয়েন্ট</h4>
+                    <div class="inline-flex p-0.5 rounded-full edu-card">
+                      <button type="button" onclick="state.brandGradientEnabled=false; saveState(); renderAll(); renderAdminBody();" class="px-3 py-1 rounded-full font-bold cursor-pointer ${!state.brandGradientEnabled ? 'brand-bg text-white' : 'text-zinc-500'}">সলিড রঙ</button>
+                      <button type="button" onclick="state.brandGradientEnabled=true; saveState(); renderAll(); renderAdminBody();" class="px-3 py-1 rounded-full font-bold cursor-pointer ${state.brandGradientEnabled ? 'brand-bg text-white' : 'text-zinc-500'}">গ্রেডিয়েন্ট</button>
+                    </div>
+                  </div>
+
+                  ${!state.brandGradientEnabled ? `
+                    <div class="flex flex-wrap items-center gap-3">
+                      ${THEME_PRESETS.map((p) => `
+                        <button type="button" onclick="state.brandColor='${p.hex}'; saveState(); renderAll(); renderAdminBody();" class="flex flex-col items-center gap-1 cursor-pointer group">
+                          <span class="w-9 h-9 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${state.brandColor === p.hex ? 'ring-2 ring-offset-2 ring-[var(--brand)] dark:ring-offset-zinc-950' : ''}" style="background:${p.hex}">
+                            ${state.brandColor === p.hex ? `<i data-lucide="check" class="w-4 h-4 text-white"></i>` : ''}
+                          </span>
+                          <span class="text-[11px] font-medium text-zinc-500">${p.name}</span>
+                        </button>
+                      `).join("")}
+                      <label class="flex flex-col items-center gap-1 cursor-pointer">
+                        <span class="w-9 h-9 rounded-full edu-card border-2 border-dashed border-zinc-400 flex items-center justify-center overflow-hidden">
+                          <input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; saveState(); renderAll();" class="w-8 h-8 bg-transparent cursor-pointer border-0" />
                         </span>
-                        <span class="text-[11px] font-medium text-zinc-500">${p.name}</span>
-                      </button>
-                    `).join("")}
-                    <label class="flex flex-col items-center gap-1 cursor-pointer">
-                      <span class="w-9 h-9 rounded-full edu-card border-2 border-dashed border-zinc-400 flex items-center justify-center overflow-hidden">
-                        <input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; saveState(); renderAll();" class="w-8 h-8 bg-transparent cursor-pointer border-0" />
-                      </span>
-                      <span class="text-[11px] font-medium text-zinc-500">কাস্টম</span>
-                    </label>
+                        <span class="text-[11px] font-medium text-zinc-500">কাস্টম</span>
+                      </label>
+                    </div>
+                  ` : `
+                    <div class="space-y-3">
+                      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                        ${GRADIENT_PRESETS.map((gp) => {
+                          const active = state.brandColor === gp.c1 && state.brandColor2 === gp.c2;
+                          return `
+                          <button type="button" onclick="state.brandColor='${gp.c1}'; state.brandColor2='${gp.c2}'; state.brandGradientEnabled=true; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-2xl p-2 flex flex-col items-center gap-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                            <span class="w-full h-7 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg, ${gp.c1}, ${gp.c2})">
+                              ${active ? `<i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>` : ''}
+                            </span>
+                            <span class="text-[11px] font-semibold text-zinc-500 truncate">${gp.name}</span>
+                          </button>`;
+                        }).join("")}
+                      </div>
+                      <div class="edu-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+                        <span class="font-semibold text-zinc-500">কাস্টম ২-রঙের গ্রেডিয়েন্ট:</span>
+                        <div class="flex items-center gap-2.5">
+                          <label class="inline-flex items-center gap-1.5 cursor-pointer"><span>রঙ ১</span><input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; saveState(); renderAll();" class="w-7 h-7 rounded-lg bg-transparent cursor-pointer border-0" /></label>
+                          <span class="text-zinc-500">→</span>
+                          <label class="inline-flex items-center gap-1.5 cursor-pointer"><span>রঙ ২</span><input type="color" value="${state.brandColor2 || '#E11D48'}" oninput="state.brandColor2=this.value; saveState(); renderAll();" class="w-7 h-7 rounded-lg bg-transparent cursor-pointer border-0" /></label>
+                          <span class="w-16 h-6 rounded-full" style="background:linear-gradient(135deg, ${state.brandColor}, ${state.brandColor2 || state.brandColor})"></span>
+                        </div>
+                      </div>
+                    </div>
+                  `}
+                </div>
+
+                <!-- Card 3: Visual Wireframe Selectors for Hero Layout, Stat Card & Visitor Theme -->
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="space-y-2">
+                    <p class="font-bold text-sm brand-text">হিরো লেআউট (ভিজ্যুয়াল প্রিভিউ)</p>
+                    <div class="grid grid-cols-3 gap-2.5">
+                      ${[
+                        ["split", "পাশাপাশি", `<div class="h-14 rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 grid grid-cols-2 gap-1.5 items-center"><div class="space-y-1"><div class="h-1.5 w-4/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-full rounded-full bg-zinc-700"></div><div class="h-2 w-1/2 rounded-full" style="background:var(--brand-fill)"></div></div><div class="h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`],
+                        ["center", "মাঝখানে", `<div class="h-14 rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 flex flex-col items-center justify-center gap-1"><div class="h-1.5 w-3/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-4/5 rounded-full bg-zinc-700"></div><div class="h-4 w-4/5 rounded bg-zinc-800 border border-zinc-700 mt-0.5"></div></div>`],
+                        ["banner", "ফুল ব্যানার", `<div class="h-14 rounded-lg bg-gradient-to-tr from-zinc-950 via-zinc-800 to-zinc-700 border border-zinc-700 p-2 flex flex-col justify-end gap-1 relative overflow-hidden"><div class="h-1.5 w-3/5 rounded-full bg-white"></div><div class="h-1 w-2/5 rounded-full" style="background:var(--brand-fill)"></div></div>`]
+                      ].map(([k, lbl, wire]) => {
+                        const active = (state.heroLayout || "split") === k;
+                        return `
+                        <button type="button" onclick="state.heroLayout='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-2xl p-2 text-center space-y-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                          ${wire}
+                          <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                        </button>`;
+                      }).join("")}
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <div class="space-y-2">
+                      <p class="font-bold text-zinc-500">হিরো স্ট্যাট কার্ড</p>
+                      <div class="grid grid-cols-2 gap-2">
+                        ${[
+                          ["glass", "স্বচ্ছ গ্লাস", `<div class="h-10 rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-950 p-1.5 flex items-center justify-center"><div class="w-full h-full rounded bg-white/15 backdrop-blur-sm border border-white/25"></div></div>`],
+                          ["solid", "সলিড কার্ড", `<div class="h-10 rounded-lg bg-zinc-950 p-1.5 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`]
+                        ].map(([k, lbl, wire]) => {
+                          const active = (state.heroStatsStyle || "glass") === k;
+                          return `
+                          <button type="button" onclick="state.heroStatsStyle='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                            ${wire}
+                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                          </button>`;
+                        }).join("")}
+                      </div>
+                    </div>
+
+                    <div class="space-y-2">
+                      <p class="font-bold text-zinc-500">ভিজিটরের ডিফল্ট থিম</p>
+                      <div class="grid grid-cols-3 gap-2">
+                        ${[
+                          ["system", "ডিভাইস", `<div class="h-10 rounded-lg overflow-hidden border border-zinc-700 grid grid-cols-2"><div class="bg-zinc-950"></div><div class="bg-[#FBF8F1]"></div></div>`],
+                          ["dark", "ডার্ক", `<div class="h-10 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center"><i data-lucide="moon" class="w-3.5 h-3.5 text-zinc-300"></i></div>`],
+                          ["light", "লাইট", `<div class="h-10 rounded-lg bg-[#FBF8F1] border border-zinc-300 flex items-center justify-center"><i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i></div>`]
+                        ].map(([k, lbl, wire]) => {
+                          const active = (state.defaultTheme || "system") === k;
+                          return `
+                          <button type="button" onclick="state.defaultTheme='${k}'; safeLSRemove('uz_edu_theme'); saveState(); applyInitialTheme(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                            ${wire}
+                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                          </button>`;
+                        }).join("")}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                  <div class="space-y-1.5">
-                    <p class="font-bold text-zinc-500">ভিজিটরের থিম</p>
-                    <div class="grid grid-cols-3 gap-1.5">
-                      <button type="button" onclick="state.defaultTheme='system'; safeLSRemove('uz_edu_theme'); saveState(); applyInitialTheme(); renderAdminBody();" class="py-2 px-1.5 rounded-xl font-semibold cursor-pointer ${(state.defaultTheme || 'system') === 'system' ? 'brand-bg text-white' : 'edu-card'}">ডিভাইস</button>
-                      <button type="button" onclick="state.defaultTheme='dark'; safeLSRemove('uz_edu_theme'); saveState(); applyInitialTheme(); renderAdminBody();" class="py-2 px-1.5 rounded-xl font-semibold cursor-pointer ${state.defaultTheme === 'dark' ? 'brand-bg text-white' : 'edu-card'}">ডার্ক</button>
-                      <button type="button" onclick="state.defaultTheme='light'; safeLSRemove('uz_edu_theme'); saveState(); applyInitialTheme(); renderAdminBody();" class="py-2 px-1.5 rounded-xl font-semibold cursor-pointer ${state.defaultTheme === 'light' ? 'brand-bg text-white' : 'edu-card'}">লাইট</button>
-                    </div>
+                <!-- Card 4: Logo, Hero & Share Preview Images -->
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                  <h4 class="font-bold text-sm brand-text">লোগো ও প্রিভিউ ছবি</h4>
+                  <div class="flex flex-wrap gap-2.5">
+                    <label class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">লোগো আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
+                    ${state.logo ? `<button type="button" onclick="state.logo=''; saveState(); renderAll(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">লোগো মুছুন</button>` : ""}
+                    <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">হিরো ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1000, (u)=>{ state.heroPhoto=u; saveState(); renderAll(); renderAdminBody(); showToast('হিরো ছবি আপডেট হয়েছে'); })" /></label>
+                    ${state.heroPhoto ? `<button type="button" onclick="state.heroPhoto=''; saveState(); renderAll(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">হিরো ছবি মুছুন</button>` : ""}
+                    <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">শেয়ার প্রিভিউ ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1200, (u)=>{ state.shareImage=u; saveState(); renderAdminBody(); showToast('শেয়ার প্রিভিউ ছবি সেভ হয়েছে'); }, 'share')" /></label>
+                    ${state.shareImage ? `<button type="button" onclick="state.shareImage=''; saveState(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">শেয়ার ছবি মুছুন</button>` : ""}
                   </div>
-                  <div class="space-y-1.5">
-                    <p class="font-bold text-zinc-500">হিরো লেআউট</p>
-                    <div class="grid grid-cols-3 gap-1.5">
-                      ${[["split","পাশাপাশি"],["center","মাঝখানে"],["banner","ফুল ব্যানার"]].map(([k, lbl]) => `<button type="button" onclick="state.heroLayout='${k}'; saveState(); renderAll(); renderAdminBody();" class="py-2 px-1.5 rounded-xl text-center font-semibold cursor-pointer ${state.heroLayout === k ? 'brand-bg text-white' : 'edu-card'}">${lbl}</button>`).join("")}
-                    </div>
-                  </div>
-                  <div class="space-y-1.5">
-                    <p class="font-bold text-zinc-500">হিরো স্ট্যাট কার্ড</p>
-                    <div class="grid grid-cols-2 gap-1.5">
-                      <button type="button" onclick="state.heroStatsStyle='glass'; saveState(); renderAll(); renderAdminBody();" class="py-2 px-2 rounded-xl font-semibold cursor-pointer ${(state.heroStatsStyle || 'glass') === 'glass' ? 'brand-bg text-white' : 'edu-card'}">স্বচ্ছ গ্লাস</button>
-                      <button type="button" onclick="state.heroStatsStyle='solid'; saveState(); renderAll(); renderAdminBody();" class="py-2 px-2 rounded-xl font-semibold cursor-pointer ${state.heroStatsStyle === 'solid' ? 'brand-bg text-white' : 'edu-card'}">সলিড</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2.5 text-xs pt-2 border-t border-zinc-200 dark:border-zinc-800">
-                  <label class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">লোগো আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
-                  ${state.logo ? `<button type="button" onclick="state.logo=''; saveState(); renderAll(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">লোগো মুছুন</button>` : ""}
-                  <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">হিরো ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1000, (u)=>{ state.heroPhoto=u; saveState(); renderAll(); renderAdminBody(); showToast('হিরো ছবি আপডেট হয়েছে'); })" /></label>
-                  ${state.heroPhoto ? `<button type="button" onclick="state.heroPhoto=''; saveState(); renderAll(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">হিরো ছবি মুছুন</button>` : ""}
-                  <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">শেয়ার প্রিভিউ ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1200, (u)=>{ state.shareImage=u; saveState(); renderAdminBody(); showToast('শেয়ার প্রিভিউ ছবি সেভ হয়েছে'); }, 'share')" /></label>
-                  ${state.shareImage ? `<button type="button" onclick="state.shareImage=''; saveState(); renderAdminBody();" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">শেয়ার ছবি মুছুন</button>` : ""}
                 </div>
               </div>
             ` : ""}
