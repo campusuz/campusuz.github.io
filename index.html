@@ -86,14 +86,45 @@
     .brand-border { border-color: var(--brand-border); }
     .brand-soft { background-color: var(--brand-soft); }
 
-    /* Premium Card with Top 1px Specular Highlight */
+    /* Premium Card with Layered Shadow Depth System (soft | deep | none) */
     .edu-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
-      box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+      box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.72), 0 2px 8px -2px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      transition: box-shadow 0.28s ease, border-color 0.25s ease, transform 0.25s ease;
     }
     html:not(.dark) .edu-card {
-      box-shadow: 0 4px 20px -6px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+    }
+    html[data-shadow="deep"] .edu-card {
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.90), 0 6px 18px -6px rgba(var(--brand-rgb), 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+    }
+    html[data-shadow="deep"]:not(.dark) .edu-card {
+      box-shadow: 0 20px 40px -14px rgba(15, 23, 42, 0.16), 0 6px 16px -6px rgba(var(--brand-rgb), 0.10);
+    }
+    html[data-shadow="none"] .edu-card {
+      box-shadow: none !important;
+    }
+    html[data-shadow="soft"] #home,
+    html[data-shadow="deep"] #home {
+      box-shadow: 0 22px 54px -22px rgba(0, 0, 0, 0.85), 0 0 28px -12px rgba(var(--brand-rgb), 0.16), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+    html[data-shadow="soft"]:not(.dark) #home,
+    html[data-shadow="deep"]:not(.dark) #home {
+      box-shadow: 0 22px 48px -20px rgba(15, 23, 42, 0.14), 0 4px 16px -6px rgba(var(--brand-rgb), 0.08);
+    }
+
+    /* Global Touch & Mobile Ergonomics */
+    button, a, label, select, summary {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    #admin-tab-body, #universal-modal-box, #admin-edit-modal-box, #subpage-overlay {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .edu-card p, .edu-card h3, .edu-card h4, .edu-card span, .edu-card a {
+      overflow-wrap: anywhere;
     }
     .edu-subtle {
       background-color: var(--bg-subtle);
@@ -412,14 +443,58 @@
     .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    /* Mobile Full-Screen Admin Panel */
+    /* Mobile Full-Screen Admin Panel + Viewing & Touch Optimization */
     @media (max-width: 639px) {
+      #portal-main {
+        padding-top: 1.15rem !important;
+        padding-bottom: 2.25rem !important;
+        row-gap: 2.25rem;
+      }
+      #portal-main > * + *,
+      #sections-container > * + * {
+        margin-top: 2.5rem !important;
+      }
+      #home {
+        padding: 1.25rem !important;
+      }
+      #floating-contact-bar {
+        bottom: max(1rem, env(safe-area-inset-bottom)) !important;
+        right: 0.85rem !important;
+      }
       #admin-panel-modal { padding: 0 !important; }
       #admin-panel-shell {
         height: 100dvh !important;
         max-height: 100dvh !important;
         border-radius: 0 !important;
         border: none !important;
+      }
+      #admin-tab-body {
+        padding: 0.9rem !important;
+        padding-bottom: 1.5rem !important;
+      }
+      #admin-mobile-bottom-nav {
+        padding-bottom: max(0.45rem, env(safe-area-inset-bottom)) !important;
+        box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, 0.35);
+      }
+      #admin-more-sheet-box,
+      #universal-modal-box,
+      #admin-edit-modal-box {
+        padding-bottom: max(1.35rem, env(safe-area-inset-bottom)) !important;
+      }
+      /* Prevent iOS/Android auto-zoom on form fields & improve tap comfort */
+      .edu-input,
+      #admin-panel-modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+      #admin-panel-modal select,
+      #admin-panel-modal textarea,
+      #admin-edit-modal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+      #admin-edit-modal select,
+      #admin-edit-modal textarea {
+        font-size: 16px !important;
+        min-height: 42px;
+      }
+      #admin-tab-body button[type="submit"],
+      #admin-edit-modal button[type="submit"] {
+        min-height: 42px;
       }
       .uz-mobile-swipe {
         -webkit-mask-image: linear-gradient(to right, #000 0%, #000 90%, transparent 100%);
@@ -787,7 +862,6 @@
             <label class="block text-xs text-zinc-500 mb-1">শিক্ষার্থী ধরন</label>
             <select id="ob-student-mode" class="edu-input w-full px-3.5 py-2.5 rounded-xl">
               <option value="শুধু ছাত্র">শুধু ছাত্র</option>
-              <option value="শুধু ছাত্র (নূরানিতে ছাত্রীসহ)">শুধু ছাত্র (নূরানিতে ছাত্রীসহ)</option>
               <option value="শুধু ছাত্রী">শুধু ছাত্রী</option>
               <option value="ছাত্র ও ছাত্রী">ছাত্র ও ছাত্রী</option>
               <option value="ছাত্র ও ছাত্রী — পৃথক শাখা">ছাত্র ও ছাত্রী — পৃথক শাখা</option>
@@ -1356,10 +1430,10 @@
     ];
 
     const SITE_TEMPLATES = [
-      { id: "modern", name: "মডার্ন গ্লাস", desc: "ভাসমান গ্লাস পিল, ডট-গ্রিড ও আভা" },
-      { id: "classic", name: "ক্লাসিক একাডেমিক", desc: "ঐতিহ্যবাহী বর্ডার ও প্রাতিষ্ঠানিক গাম্ভীর্য" },
-      { id: "editorial", name: "ক্লিন এডিটোরিয়াল", desc: "পত্রিকা ধাঁচের স্পষ্ট ও হাই-কন্ট্রাস্ট" },
-      { id: "bento", name: "স্মার্ট বেনটো", desc: "ওপরেই দ্রুত অ্যাকশন ড্যাশবোর্ড গ্রিড" }
+      { id: "modern", name: "মডার্ন গ্লাস" },
+      { id: "classic", name: "ক্লাসিক একাডেমিক" },
+      { id: "editorial", name: "ক্লিন এডিটোরিয়াল" },
+      { id: "bento", name: "স্মার্ট বেনটো" }
     ];
 
     const DAYS_LIST = ["শনিবার", "রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার"];
@@ -2394,6 +2468,7 @@
         brandColor2: m ? "#0D9488" : "#E11D48",
         brandGradientEnabled: false,
         siteTemplate: "modern",
+        cardShadow: "soft",
         defaultTheme: "system",
         heroStatsStyle: "glass",
         shareImage: "",
@@ -2582,6 +2657,7 @@
       if (!s.brandColor2) s.brandColor2 = isMadrasahType(s.type) ? "#0D9488" : "#E11D48";
       if (typeof s.brandGradientEnabled === "undefined") s.brandGradientEnabled = false;
       if (!s.siteTemplate || !["modern","classic","editorial","bento"].includes(s.siteTemplate)) s.siteTemplate = "modern";
+      if (!s.cardShadow || !["soft","deep","none"].includes(s.cardShadow)) s.cardShadow = "soft";
       if (!s.heroStatsStyle) s.heroStatsStyle = "glass";
       if (typeof s.shortName === "undefined") s.shortName = "";
       if (typeof s.shareImage === "undefined") s.shareImage = "";
@@ -2710,8 +2786,14 @@
       if (!obj) return;
       const effLang = (state?.langSettings?.autoTranslateMode !== false) ? "bn" : adminEditLang;
       const sfx = getLangSuffix(effLang);
-      if (sfx) obj[field + sfx] = val;
-      else obj[field] = val;
+      if (sfx) {
+        obj[field + sfx] = val;
+      } else {
+        if (state?.langSettings?.autoTranslateMode !== false && String(obj[field] || "") !== String(val || "")) {
+          ["En", "Ar", "Ur", "Hi"].forEach((k) => { delete obj[field + k]; });
+        }
+        obj[field] = val;
+      }
     }
 
     function getSubjectText(sub) {
@@ -2772,6 +2854,15 @@
       const lang = (state?.langSettings?.autoTranslateMode !== false) ? "bn" : adminEditLang;
       if (lang === "bn") {
         if (typeof bnSetter === "function") bnSetter(val);
+        if (state?.langSettings?.autoTranslateMode !== false) {
+          ["en", "ar", "ur", "hi"].forEach((lc) => {
+            if (state.translations?.[lc]) delete state.translations[lc][key];
+          });
+          if (key === "name" || key === "heroTitle" || key === "heroDesc") {
+            state[key + "En"] = "";
+            state[key + "Ar"] = "";
+          }
+        }
       } else {
         if (!state.translations) state.translations = { en: {}, ar: {}, ur: {}, hi: {} };
         if (!state.translations[lang]) state.translations[lang] = {};
@@ -3606,11 +3697,11 @@
       const base = localizeStudentMode(state?.studentMode || "");
       if (!state?.lowerClassCoEd || state.studentMode === "ছাত্র ও ছাত্রী" || state.studentMode === "ছাত্র ও ছাত্রী — পৃথক শাখা") return base;
       const rng = getTVal("lowerClassCoEdRange", state.lowerClassCoEdRange || "");
-      if (currentLang === "en") return `${base} • Co-ed in lower classes${rng ? ` (${rng})` : ""}`;
-      if (currentLang === "ar") return `${base} • مختلط في الصفوف الدنيا${rng ? ` (${rng})` : ""}`;
-      if (currentLang === "ur") return `${base} • ابتدائی درجات میں طلبہ و طالبات دونوں${rng ? ` (${rng})` : ""}`;
-      if (currentLang === "hi") return `${base} • प्राथमिक कक्षाओं में सह-शिक्षा${rng ? ` (${rng})` : ""}`;
-      return `${base} • নিম্ন শ্রেণিতে উভয়ই${rng ? ` (${rng})` : ""}`;
+      if (currentLang === "en") return `${base} • Co-ed in lower classes${rng ? ` • ${rng}` : ""}`;
+      if (currentLang === "ar") return `${base} • مختلط في الصفوف الدنيا${rng ? ` • ${rng}` : ""}`;
+      if (currentLang === "ur") return `${base} • ابتدائی درجات میں طلبہ و طالبات دونوں${rng ? ` • ${rng}` : ""}`;
+      if (currentLang === "hi") return `${base} • प्राथमिक कक्षाओं में सह-शिक्षा${rng ? ` • ${rng}` : ""}`;
+      return `${base} • নিম্ন শ্রেণিতে উভয়ই${rng ? ` • ${rng}` : ""}`;
     }
 
     function getDeceasedLabel(lifeSpan = "") {
@@ -3666,6 +3757,7 @@
       root.style.setProperty("--brand-fill", useG ? `linear-gradient(135deg, ${color}, ${color2})` : color);
       root.setAttribute("data-gradient", useG ? "on" : "off");
       root.setAttribute("data-template", state?.siteTemplate || "modern");
+      root.setAttribute("data-shadow", state?.cardShadow || "soft");
       const parseHex = (h, fb) => {
         const s = String(h || "").replace("#", "");
         if (s.length !== 6) return fb;
@@ -3756,6 +3848,7 @@
       const avail = getAvailableLangs();
       currentLang = avail[(avail.indexOf(currentLang) + 1) % avail.length];
       safeLSSet("campus_lang", currentLang);
+      _liveTrTriedLangs.delete(currentLang);
       applyLanguageUI();
       if (state && state.isConfigured) renderAll();
       showToast(I18N[currentLang].langName);
@@ -4237,6 +4330,9 @@
       if (window.lucide) lucide.createIcons();
       initFadeImages();
       setTimeout(() => { if (window._uzSyncNavSlider) window._uzSyncNavSlider(); }, 60);
+      if (currentLang !== "bn" && state?.isConfigured && state?.langSettings?.autoTranslateMode !== false) {
+        autoTranslateMissingForCurrentLang(currentLang);
+      }
     }
 
     function initFadeImages() {
@@ -6670,8 +6766,7 @@
       openSubpageOverlay(t("srv_zakat"), `
         ${renderPremiumSubHero({
           badge: `<i data-lucide="calculator" class="w-3.5 h-3.5"></i><span>${t("srv_zakat")} • ${getDisplayInstName()}</span>`,
-          title: "সহজ ও নির্ভুল যাকাত ক্যালকুলেটর",
-          desc: "স্বর্ণ (৭.৫ ভরি) ও রূপা (৫২.৫ ভরি)-র বর্তমান বাজারদর অনুযায়ী আপনার বার্ষিক ২.৫% ফরজ যাকাত মুহূর্তেই হিসাব করুন।",
+          title: "যাকাত ক্যালকুলেটর",
           chips: [
             { icon: "coins", text: `স্বর্ণ নিসাব: ৭.৫ ভরি` },
             { icon: "scale", text: `রূপা নিসাব: ৫২.৫ ভরি` },
@@ -6682,17 +6777,17 @@
 
         <div class="edu-card rounded-3xl p-5 sm:p-6 space-y-5 text-sm">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl edu-subtle text-xs">
-            <div><label class="block text-zinc-500 mb-1 font-bold">প্রতি ভরি স্বর্ণের দাম (টাকা)</label><input id="zk-gold-rate" type="number" value="${zakatRates.goldVori}" oninput="calcLiveZakat()" class="edu-input w-full px-3 py-2 rounded-xl font-bold" /></div>
-            <div><label class="block text-zinc-500 mb-1 font-bold">প্রতি ভরি রূপার দাম (টাকা)</label><input id="zk-silver-rate" type="number" value="${zakatRates.silverVori}" oninput="calcLiveZakat()" class="edu-input w-full px-3 py-2 rounded-xl font-bold" /></div>
+            <div><label class="block text-zinc-500 mb-1 font-bold">প্রতি ভরি স্বর্ণের দাম • টাকা</label><input id="zk-gold-rate" type="number" value="${zakatRates.goldVori}" oninput="calcLiveZakat()" class="edu-input w-full px-3 py-2 rounded-xl font-bold" /></div>
+            <div><label class="block text-zinc-500 mb-1 font-bold">প্রতি ভরি রূপার দাম • টাকা</label><input id="zk-silver-rate" type="number" value="${zakatRates.silverVori}" oninput="calcLiveZakat()" class="edu-input w-full px-3 py-2 rounded-xl font-bold" /></div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div><label class="block text-zinc-500 mb-1">নগদ ও ব্যাংক জমা (টাকা)</label><input id="zk-cash" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
-            <div><label class="block text-zinc-500 mb-1">ব্যবসার পণ্য ও বিনিয়োগ (টাকা)</label><input id="zk-biz" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
-            <div><label class="block text-zinc-500 mb-1">স্বর্ণের পরিমাণ (ভরি)</label><input id="zk-gold-v" type="number" step="0.1" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
-            <div><label class="block text-zinc-500 mb-1">রূপার পরিমাণ (ভরি)</label><input id="zk-silver-v" type="number" step="0.1" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
-            <div><label class="block text-zinc-500 mb-1">পাওনা টাকা (নিশ্চিত ফেরতযোগ্য)</label><input id="zk-recv" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
-            <div><label class="block text-zinc-500 mb-1">তাৎক্ষণিক ঋণ ও দেনা (বাদ যাবে)</label><input id="zk-debt" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">নগদ ও ব্যাংক জমা • টাকা</label><input id="zk-cash" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">ব্যবসার পণ্য ও বিনিয়োগ • টাকা</label><input id="zk-biz" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">স্বর্ণের পরিমাণ • ভরি</label><input id="zk-gold-v" type="number" step="0.1" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">রূপার পরিমাণ • ভরি</label><input id="zk-silver-v" type="number" step="0.1" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">পাওনা টাকা</label><input id="zk-recv" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
+            <div><label class="block text-zinc-500 mb-1">তাৎক্ষণিক ঋণ ও দেনা</label><input id="zk-debt" type="number" min="0" value="0" oninput="calcLiveZakat()" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
           </div>
 
           <div id="zk-result-card" class="rounded-2xl p-5 brand-soft border brand-border space-y-2"></div>
@@ -6720,12 +6815,12 @@
       const box = document.getElementById("zk-result-card"); if (!box) return;
       box.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-          <div class="edu-card rounded-xl p-3"><p class="text-[11px] text-zinc-500">রূপার নিসাব (৫২.৫ ভরি)</p><p class="text-base font-extrabold">${fmtNum(silverNisab.toLocaleString("en-US"))} ৳</p></div>
+          <div class="edu-card rounded-xl p-3"><p class="text-[11px] text-zinc-500">রূপার নিসাব • ৫২.৫ ভরি</p><p class="text-base font-extrabold">${fmtNum(silverNisab.toLocaleString("en-US"))} ৳</p></div>
           <div class="edu-card rounded-xl p-3"><p class="text-[11px] text-zinc-500">মোট যাকাতযোগ্য সম্পদ</p><p class="text-base font-extrabold">${fmtNum(Math.round(net).toLocaleString("en-US"))} ৳</p></div>
-          <div class="edu-card rounded-xl p-3 border brand-border"><p class="text-[11px] brand-text font-bold">মোট প্রদেয় যাকাত (২.৫%)</p><p class="text-xl font-extrabold brand-text">${fmtNum(zakatDue.toLocaleString("en-US"))} ৳</p></div>
+          <div class="edu-card rounded-xl p-3 border brand-border"><p class="text-[11px] brand-text font-bold">মোট প্রদেয় যাকাত • ২.৫%</p><p class="text-xl font-extrabold brand-text">${fmtNum(zakatDue.toLocaleString("en-US"))} ৳</p></div>
         </div>
         <p class="text-xs text-center pt-1 ${zakatDue > 0 ? 'font-semibold' : 'text-zinc-500'}">
-          ${zakatDue > 0 ? `আপনার সম্পদ রূপার নিসাব অতিক্রম করেছে — বছর পূর্ণ হলে ${fmtNum(zakatDue.toLocaleString("en-US"))} টাকা যাকাত আদায় ফরজ।` : `বর্তমান সম্পদ রূপার নিসাব (${fmtNum(silverNisab.toLocaleString("en-US"))} টাকা)-এর নিচে থাকায় যাকাত ফরজ নয়। (স্বর্ণের নিসাব ৭.৫ ভরি ≈ ${fmtNum(goldNisab.toLocaleString("en-US"))} টাকা)`}
+          ${zakatDue > 0 ? `আপনার সম্পদ রূপার নিসাব অতিক্রম করেছে — বছর পূর্ণ হলে ${fmtNum(zakatDue.toLocaleString("en-US"))} টাকা যাকাত আদায় ফরজ।` : `বর্তমান সম্পদ রূপার নিসাব ${fmtNum(silverNisab.toLocaleString("en-US"))} টাকার নিচে থাকায় যাকাত ফরজ নয় • স্বর্ণ নিসাব ৭.৫ ভরি ≈ ${fmtNum(goldNisab.toLocaleString("en-US"))} টাকা`}
         </p>
       `;
     }
@@ -7007,10 +7102,19 @@
 
     async function saveAndCloseAdminPanel() {
       saveState();
+      const autoOn = state?.langSettings?.autoTranslateMode !== false;
+      const extraLangs = getEnabledAdminLangs().filter((c) => c !== "bn");
+      if (autoOn && extraLangs.length && !isSamplePreview) {
+        const pending = extraLangs.reduce((sum, lc) => sum + _collectTranslationTasks(lc, false).length, 0);
+        if (pending > 0) {
+          showToast("নতুন তথ্য স্বয়ংক্রিয়ভাবে অনুবাদ ও সেভ হচ্ছে...", 4000);
+          await runAutoTranslateAll(false, { silent: true });
+        }
+      }
       renderAll();
       if (cloudConnected && fbDb && !isSamplePreview) await pushStateToCloud(true);
-      closeAdminPanel();
-      showToast("সব তথ্য সেভ ও আপডেট হয়েছে");
+      _closeAdminModalOnly();
+      showToast("সব তথ্য অনুবাদ ও সেভ হয়েছে");
     }
 
     function hasModPerm(permKey) {
@@ -7044,7 +7148,16 @@
       renderAdminTabs(); renderAdminBody();
       if (cloudConnected && !isSamplePreview) syncCloudInboxToState(false);
     }
-    function closeAdminPanel() { toggleAdminMoreSheet(false); hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
+    function _closeAdminModalOnly() { toggleAdminMoreSheet(false); hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
+    function closeAdminPanel() {
+      _closeAdminModalOnly();
+      if (sessionRole && state?.langSettings?.autoTranslateMode !== false && !isSamplePreview) {
+        const extraLangs = getEnabledAdminLangs().filter((c) => c !== "bn");
+        if (extraLangs.some((lc) => _collectTranslationTasks(lc, false).length > 0)) {
+          runAutoTranslateAll(false, { silent: true });
+        }
+      }
+    }
     function logoutAdminPanel() { sessionRole = null; sessionUser = null; closeAdminPanel(); bootApp(); showToast("লগআউট সম্পন্ন"); }
 
     function jumpAdminTo(tab, sub = "") {
@@ -7107,7 +7220,10 @@
           </button>
         `).join("") + (hasMore ? `
           <button type="button" onclick="toggleAdminMoreSheet(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition-colors cursor-pointer ${moreActive ? 'brand-text font-bold' : 'text-zinc-500'}">
-            <span class="w-8 h-6 rounded-full flex items-center justify-center ${moreActive ? 'brand-soft' : ''}"><i data-lucide="layout-grid" class="w-4 h-4"></i></span>
+            <span class="relative w-8 h-6 rounded-full flex items-center justify-center ${moreActive ? 'brand-soft' : ''}">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              ${((state?.feedbackConfig?.items?.length || 0) + (state?.specialModules?.qa?.items || []).filter((x) => !x.published).length) > 0 ? `<span class="absolute top-0 right-1 w-2 h-2 rounded-full bg-rose-500"></span>` : ''}
+            </span>
             <span class="text-[10px] leading-tight">আরও</span>
           </button>
         ` : "");
@@ -8216,7 +8332,7 @@
                 <div class="space-y-2">
                   ${studentsList.map((st, i) => ({ st, i })).filter(({ st }) => !activeStudentYearFilter || st.sessionYear === activeStudentYearFilter).map(({ st, i }) => `
                     <div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
-                      <div class="min-w-0"><p class="font-bold text-sm truncate">${st.name} • রোল ${st.roll}</p><p class="text-zinc-500 truncate">${st.className}${st.sessionYear ? ` (${st.sessionYear})` : ''}${st.studentId ? ` • ${idLbl}: ${st.studentId}` : ''}${st.father ? ` • পিতা: ${st.father}` : ''}</p></div>
+                      <div class="min-w-0"><p class="font-bold text-sm truncate">${st.name} • রোল ${st.roll}</p><p class="text-zinc-500 truncate">${st.className}${st.sessionYear ? ` • ${st.sessionYear}` : ''}${st.studentId ? ` • ${idLbl}: ${st.studentId}` : ''}${st.father ? ` • পিতা: ${st.father}` : ''}</p></div>
                       <div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('student', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="confirmDelete('শিক্ষার্থী', ()=>{ state.students.splice(${i},1); editingStudentIdx=-1; saveState(); renderAdminBody(); })" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div>
                     </div>
                   `).join("") || `<p class="text-xs text-zinc-500 text-center py-6">কোনো শিক্ষার্থী পাওয়া যায়নি</p>`}
@@ -8383,11 +8499,11 @@
         const fbc = state.feedbackConfig;
         const subTabs = [
           { k: "feedback", lbl: "অভিযোগ ইনবক্স", show: true },
+          { k: "qa", lbl: "দারুল ইফতা", show: isMad },
+          { k: "alumni", lbl: "প্রাক্তন আবেদন", show: true },
           { k: "boarding", lbl: isMad ? "বোর্ডিং ও খাবার" : "ছাত্রাবাস ও খাবার", show: true },
           { k: "fund", lbl: "অনুদান ও ব্যাংক", show: true },
-          { k: "calendar", lbl: "কাউন্টডাউন ঘড়ি", show: true },
-          { k: "qa", lbl: "দারুল ইফতা", show: isMad },
-          { k: "alumni", lbl: "প্রাক্তন শিক্ষার্থী", show: true }
+          { k: "calendar", lbl: "কাউন্টডাউন ঘড়ি", show: true }
         ].filter((x) => x.show).map((x) => [x.k, x.lbl]);
         if (!subTabs.some((x) => x[0] === activeSpecialSubTab)) activeSpecialSubTab = subTabs[0][0];
 
@@ -8591,11 +8707,7 @@
                     <input id="cd-venue" dir="${editDir}" placeholder="স্থান" class="edu-input px-3 py-2 rounded-xl sm:col-span-2" />
                     <button type="submit" class="sm:col-span-2 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">+ ঘড়িতে যুক্ত করুন</button>
                   </form>
-                  <div class="space-y-1.5">${(sm.countdown.events || []).map((ev, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between items-center"><span><strong class="brand-text">${getEditItemField(ev, 'category') || ev.category}</strong> • ${getEditItemField(ev, 'eventName') || ev.eventName}</span><button type="button" onclick="state.specialModules.countdown.events.splice(${i},1); saveState(); renderAll(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div>`).join("")}</div>
-                </div>
-                <div class="edu-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
-                  <span class="text-zinc-500">ক্যালেন্ডার ইভেন্ট ও ছুটির তালিকা এখন একাডেমিক ট্যাবে একসাথে রয়েছে</span>
-                  <button type="button" onclick="activeRoutineAdminTab='calendar'; jumpAdminTo('academic','routine');" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer shrink-0">ক্যালেন্ডার খুলুন →</button>
+                  <div class="space-y-1.5">${(sm.countdown.events || []).map((ev, i) => `<div class="edu-card rounded-xl p-2.5 flex justify-between items-center gap-2"><span class="truncate"><strong class="brand-text">${getEditItemField(ev, 'category') || ev.category}</strong> • ${getEditItemField(ev, 'eventName') || ev.eventName}</span><div class="flex gap-1.5 shrink-0"><button type="button" onclick="openAdminEditPopup('countdown', ${i})" class="px-2 py-0.5 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="state.specialModules.countdown.events.splice(${i},1); saveState(); renderAll(); renderAdminBody();" class="px-2 py-0.5 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div></div>`).join("")}</div>
                 </div>
               </div>
             ` : ""}
@@ -8646,10 +8758,7 @@
               <div class="space-y-4 text-xs">
                 <!-- Card 1: 4 Site Layout Templates with Visual Wireframes -->
                 <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="font-bold text-sm brand-text">সাইট লেআউট ও টেমপ্লেট</h4>
-                    <span class="text-[11px] text-zinc-500">১ ক্লিকেই পুরো ওয়েবসাইটের স্টাইল বদলান</span>
-                  </div>
+                  <h4 class="font-bold text-sm brand-text">সাইট লেআউট ও টেমপ্লেট</h4>
                   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     ${SITE_TEMPLATES.map((tpl) => {
                       const active = (state.siteTemplate || "modern") === tpl.id;
@@ -8681,10 +8790,7 @@
                       return `
                       <button type="button" onclick="state.siteTemplate='${tpl.id}'; saveState(); renderAll(); renderAdminBody(); showToast('${tpl.name} লেআউট চালু হয়েছে');" class="edu-card rounded-2xl p-2.5 text-start space-y-2 transition-all cursor-pointer ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
                         ${wire}
-                        <div>
-                          <p class="font-bold text-xs flex items-center justify-between gap-1"><span>${tpl.name}</span>${active ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 brand-text shrink-0"></i>` : ''}</p>
-                          <p class="text-[10px] text-zinc-500 mt-0.5 leading-snug">${tpl.desc}</p>
-                        </div>
+                        <p class="font-bold text-xs flex items-center justify-between gap-1"><span>${tpl.name}</span>${active ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 brand-text shrink-0"></i>` : ''}</p>
                       </button>`;
                     }).join("")}
                   </div>
@@ -8747,7 +8853,7 @@
                 <!-- Card 3: Visual Wireframe Selectors for Hero Layout, Stat Card & Visitor Theme -->
                 <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
                   <div class="space-y-2">
-                    <p class="font-bold text-sm brand-text">হিরো লেআউট (ভিজ্যুয়াল প্রিভিউ)</p>
+                    <p class="font-bold text-sm brand-text">হিরো লেআউট</p>
                     <div class="grid grid-cols-3 gap-2.5">
                       ${[
                         ["split", "পাশাপাশি", `<div class="h-14 rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 grid grid-cols-2 gap-1.5 items-center"><div class="space-y-1"><div class="h-1.5 w-4/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-full rounded-full bg-zinc-700"></div><div class="h-2 w-1/2 rounded-full" style="background:var(--brand-fill)"></div></div><div class="h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`],
@@ -8757,6 +8863,24 @@
                         const active = (state.heroLayout || "split") === k;
                         return `
                         <button type="button" onclick="state.heroLayout='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-2xl p-2 text-center space-y-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                          ${wire}
+                          <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                        </button>`;
+                      }).join("")}
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <p class="font-bold text-zinc-500">কার্ড শ্যাডো ও ডেপথ</p>
+                    <div class="grid grid-cols-3 gap-2">
+                      ${[
+                        ["soft", "নরম শ্যাডো", `<div class="h-10 rounded-lg bg-zinc-900/70 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700 shadow-md"></div></div>`],
+                        ["deep", "গভীর শ্যাডো", `<div class="h-10 rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-[var(--brand-border)] shadow-xl"></div></div>`],
+                        ["none", "ফ্ল্যাট", `<div class="h-10 rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-900 border border-zinc-700"></div></div>`]
+                      ].map(([k, lbl, wire]) => {
+                        const active = (state.cardShadow || "soft") === k;
+                        return `
+                        <button type="button" onclick="state.cardShadow='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
                           ${wire}
                           <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
                         </button>`;
@@ -8830,37 +8954,28 @@
                 <div class="space-y-4 text-xs">
                   <!-- Card 1: Enable Languages -->
                   <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <h4 class="font-bold text-sm brand-text">ভিজিটরের জন্য সক্রিয় ভাষাসমূহ</h4>
-                      <span class="text-[11px] text-zinc-500">মূল ভাষা: বাংলা (সর্বদা চালু)</span>
-                    </div>
+                    <h4 class="font-bold text-sm brand-text">ভিজিটরের জন্য সক্রিয় ভাষাসমূহ</h4>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      ${[["en","English","ইংরেজি"],["ar","العربية","আরবি"],["ur","اردو","উর্দু"],["hi","हिन्दी","হিন্দি"]].map(([code, nat, bnLbl]) => {
+                      ${[["en","English"],["ar","العربية"],["ur","اردو"],["hi","हिन्दी"]].map(([code, nat]) => {
                         const on = enabled.includes(code);
                         return `
                         <label class="edu-card rounded-2xl p-3 flex items-center gap-2.5 cursor-pointer transition-colors ${on ? 'border brand-border' : ''}">
                           <input type="checkbox" ${on ? 'checked' : ''} onchange="togglePortalEnabledLang('${code}', this.checked)" class="accent-[var(--brand)] shrink-0" />
-                          <div class="min-w-0">
-                            <p class="font-bold text-sm truncate">${nat}</p>
-                            <p class="text-[10px] text-zinc-500">${bnLbl}</p>
-                          </div>
+                          <span class="font-bold text-sm truncate">${nat}</span>
                         </label>`;
                       }).join("")}
                     </div>
                     <label class="edu-card rounded-xl p-3 flex items-center gap-2.5 font-semibold cursor-pointer">
                       <input type="checkbox" ${ls.autoTranslateMode !== false ? 'checked' : ''} onchange="state.langSettings.autoTranslateMode=this.checked; if(this.checked) adminEditLang='bn'; saveState(); renderAdminBody(); showToast(this.checked ? 'শুধু বাংলায় লেখার সহজ মোড চালু' : 'ম্যানুয়াল ভাষা এডিট বার চালু');" class="accent-[var(--brand)] shrink-0" />
-                      <span>শুধু বাংলায় তথ্য লিখুন (অ্যাডমিনের প্রতি সেকশন থেকে আলাদা ভাষা বাছাই বার লুকিয়ে রাখুন)</span>
+                      <span>শুধু বাংলায় তথ্য লিখুন</span>
                     </label>
                   </div>
 
                   <!-- Card 2: 1-Click Auto-Translate Action -->
                   <div class="edu-subtle rounded-2xl p-4 sm:p-5 border brand-border space-y-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <h4 class="font-bold text-sm brand-text">১-ক্লিকে স্বয়ংক্রিয় অনুবাদ</h4>
-                        <p class="text-[11px] text-zinc-500 mt-0.5">${ls.lastTranslatedAt ? `সর্বশেষ অনুবাদ: ${ls.lastTranslatedAt}` : 'বাংলায় সব তথ্য লিখে নিচের বাটনে চাপলেই চালু থাকা সব ভাষায় শুদ্ধ অনুবাদ হয়ে যাবে'}</p>
-                      </div>
-                      <span class="px-2.5 py-1 rounded-full ${gemKey ? 'bg-emerald-500/15 text-emerald-500' : 'edu-card text-zinc-500'} font-bold text-[10px]">${gemKey ? 'Gemini AI সক্রিয়' : 'ফ্রি অটো-ইঞ্জিন + পরিভাষা কোষ'}</span>
+                      <h4 class="font-bold text-sm brand-text">১-ক্লিকে স্বয়ংক্রিয় অনুবাদ</h4>
+                      <span class="px-2.5 py-1 rounded-full ${gemKey ? 'bg-emerald-500/15 text-emerald-500' : 'edu-card text-zinc-500'} font-bold text-[10px]">${gemKey ? 'Gemini AI' : (ls.lastTranslatedAt ? `সর্বশেষ: ${ls.lastTranslatedAt}` : 'ফ্রি ইঞ্জিন')}</span>
                     </div>
 
                     ${targets.length ? `
@@ -8880,19 +8995,16 @@
                           <div id="uz-tr-progress-bar" class="h-full brand-bg transition-all duration-300" style="width:0%"></div>
                         </div>
                       </div>
-                    ` : `<p class="text-zinc-500">অটো-অনুবাদ করতে ওপরে অন্তত একটি অতিরিক্ত ভাষা (যেমন English বা العربية) চালু করুন।</p>`}
+                    ` : `<p class="text-zinc-500">অটো-অনুবাদ করতে ওপরে অন্তত একটি অতিরিক্ত ভাষা চালু করুন।</p>`}
                   </div>
 
-                  <!-- Card 3: Optional Free Gemini API Key for Ultra-Accurate Islamic/BD Translation -->
+                  <!-- Card 3: Gemini API Key -->
                   <details class="edu-subtle rounded-2xl p-4">
-                    <summary class="font-bold text-zinc-500 cursor-pointer select-none">আরও নিখুঁত AI অনুবাদের জন্য Gemini API Key (ঐচ্ছিক)</summary>
-                    <div class="space-y-2.5 mt-3">
-                      <p class="text-[11px] text-zinc-500">Google AI Studio-র ফ্রি API Key দিলে মাদ্রাসা ও শিক্ষাপ্রতিষ্ঠানের নাম এবং আরবি/উর্দু পরিভাষা আরও শুদ্ধভাবে অনুবাদ হবে। এই Key শুধু আপনার ব্রাউজারেই সুরক্ষিত থাকে, ফায়ারবেসে যায় না।</p>
-                      <div class="flex flex-wrap gap-2">
-                        <input id="uz-gemini-key-inp" type="password" value="${_escAttr(gemKey)}" placeholder="AIza..." class="edu-input flex-1 px-3.5 py-2 rounded-xl" />
-                        <button type="button" onclick="saveLocalGeminiKey()" class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সেভ</button>
-                        ${gemKey ? `<button type="button" onclick="safeLSRemove('uz_campus_gemini_key'); renderAdminBody(); showToast('API Key সরানো হয়েছে');" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">মুছুন</button>` : ""}
-                      </div>
+                    <summary class="font-bold text-zinc-500 cursor-pointer select-none">Gemini API Key</summary>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <input id="uz-gemini-key-inp" type="password" value="${_escAttr(gemKey)}" placeholder="AIza..." class="edu-input flex-1 px-3.5 py-2 rounded-xl" />
+                      <button type="button" onclick="saveLocalGeminiKey()" class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সেভ</button>
+                      ${gemKey ? `<button type="button" onclick="safeLSRemove('uz_campus_gemini_key'); renderAdminBody(); showToast('API Key সরানো হয়েছে');" class="px-3.5 py-2 rounded-full edu-card text-red-500 cursor-pointer">মুছুন</button>` : ""}
                     </div>
                   </details>
 
@@ -8944,7 +9056,7 @@
                   ${isMad ? `<label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.hijriDate ? 'checked' : ''} onchange="state.visibility.hijriDate=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>হিজরি তারিখ</span></label>` : ""}
                 </div>
                 <div class="space-y-2">
-                  ${state.sectionOrder.map((secKey, idx) => `
+                  ${state.sectionOrder.map((secKey, idx) => ({ secKey, idx })).filter(({ secKey }) => !(isMad && secKey === "sports")).map(({ secKey, idx }) => `
                     <div class="edu-card rounded-xl p-2.5 flex flex-wrap items-center gap-2">
                       <input type="checkbox" ${state.visibility[secKey] !== false ? 'checked' : ''} onchange="state.visibility['${secKey}']=this.checked; saveState(); renderAll();" class="accent-[var(--brand)] cursor-pointer" />
                       <input value="${(state.sectionTitles && state.sectionTitles[secKey]) || ''}" oninput="state.sectionTitles['${secKey}']=this.value; saveState(); renderAll();" placeholder="${SECTION_META[secKey]?.label || secKey}" class="edu-input flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg" />
@@ -9486,6 +9598,16 @@
               <label class="px-3.5 py-1.5 rounded-full edu-subtle font-semibold cursor-pointer">নতুন ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 700, (u)=>{ _popupPhotos.main=u; showToast('ছবি প্রস্তুত'); })" /></label>
             </div>
           </div>`;
+      } else if (kind === "countdown") {
+        const it = (state.specialModules?.countdown?.events || [])[idx]; if (!it) return;
+        title = "কাউন্টডাউন ইভেন্ট সম্পাদনা";
+        fieldsHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="pe-cat" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'category'))}" required placeholder="অনুষ্ঠানের ধরন *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+            <input id="pe-date" type="datetime-local" value="${_escAttr(it.targetDate)}" required class="edu-input px-3.5 py-2.5 rounded-xl" />
+            <input id="pe-name" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'eventName'))}" required placeholder="অনুষ্ঠানের শিরোনাম *" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
+            <input id="pe-venue" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'venue'))}" placeholder="স্থান" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
+          </div>`;
       } else {
         return;
       }
@@ -9689,6 +9811,12 @@
         if ("main" in _popupPhotos) obj.photo = _popupPhotos.main;
         setEditItemField(obj, "title", ti); setEditItemField(obj, "category", ct); setEditItemField(obj, "winner", wn); setEditItemField(obj, "opponent", op); setEditItemField(obj, "score", sc); setEditItemField(obj, "desc", ds);
         if (!obj.title) obj.title = ti;
+      } else if (kind === "countdown") {
+        const obj = state.specialModules.countdown.events[idx]; if (!obj) return;
+        const ct = document.getElementById("pe-cat").value.trim(), nm = document.getElementById("pe-name").value.trim(), vn = document.getElementById("pe-venue").value.trim();
+        obj.targetDate = document.getElementById("pe-date").value;
+        setEditItemField(obj, "category", ct); setEditItemField(obj, "eventName", nm); setEditItemField(obj, "venue", vn);
+        if (!obj.category) obj.category = ct; if (!obj.eventName) obj.eventName = nm;
       }
 
       saveState();
@@ -9896,7 +10024,7 @@
             <input id="rg-tch-${pi}" data-ac-person="1" value="${existing ? existing.teacher : ''}" placeholder="শিক্ষকের নাম" class="edu-input sm:col-span-4 px-2.5 py-1.5 rounded-lg" />
           </div>
         `;
-      }).join("") + `<button type="button" onclick="saveClassRoutineGrid()" class="w-full py-2 mt-2 rounded-full brand-bg text-white font-semibold cursor-pointer">এই বারের (${day} • ${cls}) রুটিন সেভ করুন</button>`;
+      }).join("") + `<button type="button" onclick="saveClassRoutineGrid()" class="w-full py-2 mt-2 rounded-full brand-bg text-white font-semibold cursor-pointer">রুটিন সেভ করুন • ${day} • ${cls}</button>`;
     }
 
     function saveClassRoutineGrid() {
@@ -9949,13 +10077,13 @@
     // 11A. SMART 1-CLICK AUTO-TRANSLATION ENGINE (GLOSSARY + GEMINI / FREE GTX)
     // =====================================================================
     const UZ_EXACT_GLOSSARY = {
-      "মুহতামিম": { en: "Muhtamim (Principal)", ar: "مدير الجامعة", ur: "مہتمم", hi: "मुहतमिम (प्रधानाचार्य)" },
+      "মুহতামিম": { en: "Muhtamim", ar: "مدير الجامعة", ur: "مہتمم", hi: "मुहतमिम" },
       "মুহতামিম ও শায়খুল হাদিস": { en: "Muhtamim & Shaykhul Hadith", ar: "مدير الجامعة وشيخ الحديث", ur: "مہتمم و شیخ الحدیث", hi: "मुहतमिम व शैखुल हदीस" },
       "শায়খুল হাদিস": { en: "Shaykhul Hadith", ar: "شيخ الحديث", ur: "شیخ الحدیث", hi: "शैखुल हदीस" },
-      "মুহাদ্দিস": { en: "Muhaddith (Hadith Scholar)", ar: "المحدث", ur: "محدث", hi: "मुहद्दिस" },
-      "মুদাররিস": { en: "Mudarris (Teacher)", ar: "المدرس", ur: "مدرس", hi: "मुदर्रिस (शिक्षक)" },
-      "নাজেমে তালীমাত": { en: "Nazim-e-Talimat (Academic Director)", ar: "ناظم التعليمات", ur: "ناظم تعلیمات", hi: "नाज़िम-ए-तालीमात" },
-      "নাজেমে দারুল ইকামা": { en: "Nazim-e-Darul Iqama (Hostel Superintendent)", ar: "ناظم دار الإقامة", ur: "ناظم دارالاقامہ", hi: "छात्रावास अधीक्षक" },
+      "মুহাদ্দিস": { en: "Muhaddith", ar: "المحدث", ur: "محدث", hi: "मुहद्दिस" },
+      "মুদাররিস": { en: "Mudarris", ar: "المدرس", ur: "مدرس", hi: "मुदर्रिस" },
+      "নাজেমে তালীমাত": { en: "Nazim-e-Talimat", ar: "ناظم التعليمات", ur: "ناظم تعلیمات", hi: "नाज़िम-ए-तालीमात" },
+      "নাজেমে দারুল ইকামা": { en: "Nazim-e-Darul Iqama", ar: "ناظم دار الإقامة", ur: "ناظم دارالاقامہ", hi: "छात्रावास अधीक्षक" },
       "অধ্যক্ষ": { en: "Principal", ar: "العميد", ur: "پرنسپل", hi: "प्राचार्य" },
       "উপাধ্যক্ষ": { en: "Vice Principal", ar: "نائب العميد", ur: "وائس پرنسپل", hi: "उप-प्राचार्य" },
       "প্রধান শিক্ষক": { en: "Head Teacher", ar: "مدير المدرسة", ur: "ہیڈ ماسٹر", hi: "प्रधानाध्यापक" },
@@ -9988,7 +10116,7 @@
       "খাবার তালিকা ও আবাসিক": { en: "Meal Schedule & Residential Boarding", ar: "جدول الطعام والسكن الداخلي", ur: "طعام کا جدول اور دارالاقامہ", hi: "भोजन तालिका व छात्रावास" },
       "খাবার তালিকা ও ছাত্রাবাস": { en: "Meal Schedule & Hostel", ar: "جدول الطعام والسكن الطلابي", ur: "طعام کا جدول اور ہاسٹل", hi: "भोजन तालिका व छात्रावास" },
       "অনুদান ও ব্যাংক তথ্য": { en: "Donation & Bank Information", ar: "التبرعات والبيانات البنكية", ur: "عطیات اور بینک تفصیلات", hi: "दान एवं बैंक विवरण" },
-      "দারুল ইফতা": { en: "Darul Ifta (Islamic Q&A)", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" }
+      "দারুল ইফতা": { en: "Darul Ifta", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" }
     };
 
     let _isAutoTranslating = false;
@@ -10020,19 +10148,33 @@
       return state.translations?.[lang]?.[key] || "";
     }
 
-    function setDirectTranslationVal(lang, key, val) {
+    const _liveTrTriedLangs = new Set();
+
+    function _hasBengaliChars(s) {
+      return /[\u0980-\u09FF]/.test(String(s || ""));
+    }
+
+    function _needsTranslation(srcBn, curTr, lang) {
+      const cur = String(curTr || "").trim();
+      if (!cur) return true;
+      // If target language is NOT Bengali, and previously saved value accidentally still has Bengali script, re-translate it!
+      if (lang !== "bn" && _hasBengaliChars(srcBn) && _hasBengaliChars(cur)) return true;
+      return false;
+    }
+
+    function setDirectTranslationVal(lang, key, val, silent = false) {
       if (!state.translations) state.translations = { en: {}, ar: {}, ur: {}, hi: {} };
       if (!state.translations[lang]) state.translations[lang] = {};
       state.translations[lang][key] = val;
       if ((lang === "en" || lang === "ar") && (key === "name" || key === "heroTitle" || key === "heroDesc")) {
         state[key + (lang === "en" ? "En" : "Ar")] = val;
       }
-      saveState(); renderAll();
+      if (!silent) { saveState(); renderAll(); }
     }
 
     function _postFixTranslation(srcBn, outStr, lang) {
       let s = String(outStr || "").trim();
-      if (!s) return srcBn;
+      if (!s) return "";
       if (lang === "en") {
         s = s.replace(/\bMuhtamin\b/gi, "Muhtamim")
              .replace(/\bQawmia\b/gi, "Qawmia")
@@ -10054,8 +10196,8 @@
         const src = String(bnVal || "").trim();
         if (!src) return;
         const cur = getDirectTranslationVal(lang, key);
-        if (!forceOverwrite && cur && String(cur).trim()) return;
-        tasks.push({ src, apply: (tr) => setDirectTranslationVal(lang, key, tr) });
+        if (!forceOverwrite && !_needsTranslation(src, cur, lang)) return;
+        tasks.push({ src, apply: (tr) => setDirectTranslationVal(lang, key, tr, true) });
       };
 
       const addObjField = (obj, field) => {
@@ -10063,7 +10205,7 @@
         const src = String(obj[field] || "").trim();
         if (!src) return;
         const cur = obj[field + sfx];
-        if (!forceOverwrite && cur && String(cur).trim()) return;
+        if (!forceOverwrite && !_needsTranslation(src, cur, lang)) return;
         tasks.push({ src, apply: (tr) => { obj[field + sfx] = tr; } });
       };
 
@@ -10107,23 +10249,25 @@
         ["name", "classes", "desc", "headName", "headMessage", "assistantName", "assistantMessage", "admissionInfo"].forEach((f) => addObjField(d, f));
         if (Array.isArray(d.features) && d.features.length) {
           const fk = "features" + sfx;
-          if (forceOverwrite || !Array.isArray(d[fk]) || d[fk].length !== d.features.length) {
-            d[fk] = new Array(d.features.length).fill("");
-            d.features.forEach((ft, fi) => {
-              const s = String(ft || "").trim();
-              if (s) tasks.push({ src: s, apply: (tr) => { d[fk][fi] = tr; } });
-            });
+          if (!Array.isArray(d[fk]) || d[fk].length !== d.features.length || forceOverwrite) {
+            d[fk] = d.features.map((ft, fi) => (!forceOverwrite && Array.isArray(d[fk]) && d[fk][fi]) ? d[fk][fi] : "");
           }
+          d.features.forEach((ft, fi) => {
+            const s = String(ft || "").trim();
+            if (s && (forceOverwrite || _needsTranslation(s, d[fk][fi], lang))) {
+              tasks.push({ src: s, apply: (tr) => { d[fk][fi] = tr; } });
+            }
+          });
         }
         if (Array.isArray(d.faqs) && d.faqs.length) {
           const qk = "faqs" + sfx;
-          if (forceOverwrite || !Array.isArray(d[qk]) || d[qk].length !== d.faqs.length) {
-            d[qk] = d.faqs.map((f) => ({ q: f.q, a: f.a }));
-            d.faqs.forEach((fq, fi) => {
-              if (fq.q) tasks.push({ src: fq.q, apply: (tr) => { d[qk][fi].q = tr; } });
-              if (fq.a) tasks.push({ src: fq.a, apply: (tr) => { d[qk][fi].a = tr; } });
-            });
+          if (!Array.isArray(d[qk]) || d[qk].length !== d.faqs.length || forceOverwrite) {
+            d[qk] = d.faqs.map((f, fi) => (!forceOverwrite && Array.isArray(d[qk]) && d[qk][fi]) ? { ...d[qk][fi] } : { q: "", a: "" });
           }
+          d.faqs.forEach((fq, fi) => {
+            if (fq.q && (forceOverwrite || _needsTranslation(fq.q, d[qk][fi]?.q, lang))) tasks.push({ src: fq.q, apply: (tr) => { d[qk][fi].q = tr; } });
+            if (fq.a && (forceOverwrite || _needsTranslation(fq.a, d[qk][fi]?.a, lang))) tasks.push({ src: fq.a, apply: (tr) => { d[qk][fi].a = tr; } });
+          });
         }
       });
       (state.notices || []).forEach((it) => { addObjField(it, "title"); addObjField(it, "body"); });
@@ -10203,31 +10347,87 @@
     }
 
     async function _translateBatchFree(strings, lang) {
-      const marker = "\n[[[UZSEP]]]\n";
+      const marker = "\n||9988||\n";
       const joined = strings.join(marker);
-      if (joined.length <= 1600 && strings.length > 1) {
+      if (joined.length <= 1400 && strings.length > 1) {
         try {
           const out = await _translateSingleGtx(joined, lang);
-          const parts = out.split(/\s*\[\[\[\s*UZSEP\s*\]\]\]\s*/i);
+          const parts = out.split(/\s*\|\|\s*9988\s*\|\|\s*/);
           if (parts.length === strings.length) return parts.map((p) => p.trim());
         } catch (e) {}
       }
       const results = [];
       for (const s of strings) {
+        let out = "";
         try {
-          results.push(await _translateSingleGtx(s, lang));
+          out = await _translateSingleGtx(s, lang);
         } catch (e1) {
-          try { results.push(await _translateSingleMyMemory(s, lang)); }
-          catch (e2) { results.push(s); }
+          try { out = await _translateSingleMyMemory(s, lang); }
+          catch (e2) { out = ""; }
         }
+        results.push(out);
+        if (strings.length > 3) await new Promise((r) => setTimeout(r, 85));
       }
       return results;
     }
 
-    async function runAutoTranslateAll(forceOverwrite = false) {
-      if (_isAutoTranslating) { showToast("অনুবাদ চলছে — অনুগ্রহ করে অপেক্ষা করুন"); return; }
+    async function _executeTranslationPlan(plan, onProgress = null) {
+      const gemKey = (safeLSGet("uz_campus_gemini_key", "") || "").trim();
+      const totalItems = plan.reduce((s, p) => s + p.tasks.length, 0);
+      let totalDone = 0, appliedCount = 0;
+
+      for (const { lang, tasks } of plan) {
+        if (!tasks.length) continue;
+        const langName = LANG_META[lang]?.name || lang;
+
+        const uniqueMap = new Map();
+        tasks.forEach((tk) => {
+          const exact = UZ_EXACT_GLOSSARY[tk.src]?.[lang];
+          if (exact) {
+            tk.apply(exact);
+            totalDone++;
+            appliedCount++;
+          } else {
+            if (!uniqueMap.has(tk.src)) uniqueMap.set(tk.src, []);
+            uniqueMap.get(tk.src).push(tk.apply);
+          }
+        });
+
+        const uniqueSrcs = [...uniqueMap.keys()];
+        const batchSize = gemKey ? 22 : 8;
+        for (let i = 0; i < uniqueSrcs.length; i += batchSize) {
+          const chunk = uniqueSrcs.slice(i, i + batchSize);
+          if (typeof onProgress === "function") {
+            onProgress(`অনুবাদ হচ্ছে: ${langName} • ${toBnDigits(totalDone)}/${toBnDigits(totalItems)}`, totalItems ? (totalDone / totalItems) * 100 : 100);
+          }
+          let translatedChunk = null;
+          if (gemKey) {
+            try { translatedChunk = await _translateBatchGemini(chunk, lang, gemKey); } catch (e) { translatedChunk = null; }
+          }
+          if (!translatedChunk) {
+            translatedChunk = await _translateBatchFree(chunk, lang);
+          }
+          chunk.forEach((src, ci) => {
+            const rawTr = String(translatedChunk?.[ci] || "").trim();
+            const appliers = uniqueMap.get(src) || [];
+            const isValid = Boolean(rawTr) && !(lang !== "bn" && _hasBengaliChars(src) && _hasBengaliChars(rawTr));
+            if (isValid) {
+              const finalVal = _postFixTranslation(src, rawTr, lang);
+              appliers.forEach((fn) => fn(finalVal));
+              appliedCount += appliers.length;
+            }
+            totalDone += appliers.length;
+          });
+        }
+      }
+      return { totalItems, appliedCount };
+    }
+
+    async function runAutoTranslateAll(forceOverwrite = false, opts = {}) {
+      const silent = Boolean(opts.silent);
+      if (_isAutoTranslating) { if (!silent) showToast("অনুবাদ চলছে — অনুগ্রহ করে অপেক্ষা করুন"); return 0; }
       const targets = getEnabledAdminLangs().filter((c) => c !== "bn");
-      if (!targets.length) { showToast("অন্তত একটি অতিরিক্ত ভাষা চালু করুন"); return; }
+      if (!targets.length) { if (!silent) showToast("অন্তত একটি অতিরিক্ত ভাষা চালু করুন"); return 0; }
 
       _isAutoTranslating = true;
       const pWrap = document.getElementById("uz-tr-progress-wrap");
@@ -10235,75 +10435,59 @@
       const pPct = document.getElementById("uz-tr-progress-pct");
       const pBar = document.getElementById("uz-tr-progress-bar");
       const setProg = (lbl, pct) => {
+        if (silent) return;
         if (pWrap) pWrap.classList.remove("hidden");
         if (pLbl) pLbl.textContent = lbl;
         if (pPct) pPct.textContent = `${toBnDigits(Math.round(pct))}%`;
         if (pBar) pBar.style.width = `${Math.min(100, Math.max(2, pct))}%`;
       };
 
-      const gemKey = (safeLSGet("uz_campus_gemini_key", "") || "").trim();
-      let totalDone = 0, totalItems = 0;
-
       try {
         const plan = targets.map((lang) => ({ lang, tasks: _collectTranslationTasks(lang, forceOverwrite) }));
-        totalItems = plan.reduce((s, p) => s + p.tasks.length, 0);
+        const totalItems = plan.reduce((s, p) => s + p.tasks.length, 0);
         if (totalItems === 0) {
-          showToast("সব লেখাই আগে থেকেই অনূদিত আছে! নতুন করে করতে 'সব নতুন করে অনুবাদ' চাপুন", 3400);
-          _isAutoTranslating = false;
-          return;
+          if (!silent) showToast("সব লেখাই আগে থেকেই অনূদিত আছে", 3000);
+          return 0;
         }
 
-        setProg("পরিভাষা যাচাই ও অনুবাদ শুরু হচ্ছে...", 4);
-        for (const { lang, tasks } of plan) {
-          if (!tasks.length) continue;
-          const langName = LANG_META[lang]?.name || lang;
-
-          // Step 1: Instant Exact Glossary + Deduplicate unique Bengali strings
-          const uniqueMap = new Map();
-          tasks.forEach((tk) => {
-            const exact = UZ_EXACT_GLOSSARY[tk.src]?.[lang];
-            if (exact) {
-              tk.apply(exact);
-              totalDone++;
-            } else {
-              if (!uniqueMap.has(tk.src)) uniqueMap.set(tk.src, []);
-              uniqueMap.get(tk.src).push(tk.apply);
-            }
-          });
-
-          const uniqueSrcs = [...uniqueMap.keys()];
-          const batchSize = gemKey ? 22 : 10;
-          for (let i = 0; i < uniqueSrcs.length; i += batchSize) {
-            const chunk = uniqueSrcs.slice(i, i + batchSize);
-            setProg(`অনুবাদ হচ্ছে: ${langName} (${toBnDigits(totalDone)}/${toBnDigits(totalItems)})`, (totalDone / totalItems) * 100);
-            let translatedChunk = null;
-            if (gemKey) {
-              try { translatedChunk = await _translateBatchGemini(chunk, lang, gemKey); } catch (e) { translatedChunk = null; }
-            }
-            if (!translatedChunk) {
-              translatedChunk = await _translateBatchFree(chunk, lang);
-            }
-            chunk.forEach((src, ci) => {
-              const finalVal = _postFixTranslation(src, translatedChunk[ci] || src, lang);
-              const appliers = uniqueMap.get(src) || [];
-              appliers.forEach((fn) => fn(finalVal));
-              totalDone += appliers.length;
-            });
-          }
-        }
-
+        setProg("অনুবাদ শুরু হচ্ছে...", 4);
+        const { appliedCount } = await _executeTranslationPlan(plan, setProg);
         setProg("অনুবাদ সম্পন্ন ও সেভ হচ্ছে...", 100);
-        state.langSettings.lastTranslatedAt = new Date().toLocaleString("bn-BD", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-        logActivity(`অটো-অনুবাদ সম্পন্ন (${toBnDigits(totalDone)}টি অংশ)`);
-        saveState();
-        renderAll();
-        showToast(`${toBnDigits(totalDone)}টি অংশ সফলভাবে অনুবাদ ও সেভ হয়েছে!`, 3600);
+        if (appliedCount > 0) {
+          state.langSettings.lastTranslatedAt = new Date().toLocaleString("bn-BD", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+          logActivity(`অটো-অনুবাদ সম্পন্ন • ${toBnDigits(appliedCount)}টি অংশ`);
+          _liveTrTriedLangs.clear();
+          saveState();
+          renderAll();
+          if (!silent) showToast(`${toBnDigits(appliedCount)}টি অংশ সফলভাবে অনুবাদ ও সেভ হয়েছে`, 3400);
+        } else if (!silent) {
+          showToast("অনুবাদ সার্ভারে সংযোগ পাওয়া যায়নি — ইন্টারনেট চেক করুন", 3400);
+        }
+        return appliedCount;
       } catch (err) {
-        showToast("অনুবাদে সাময়িক সমস্যা হয়েছে — ইন্টারনেট চেক করে আবার চেষ্টা করুন", 3600);
+        if (!silent) showToast("অনুবাদে সাময়িক সমস্যা হয়েছে — আবার চেষ্টা করুন", 3400);
+        return 0;
       } finally {
         _isAutoTranslating = false;
-        setTimeout(() => { renderAdminBody(); }, 450);
+        if (!silent) setTimeout(() => { if (sessionRole) renderAdminBody(); }, 450);
       }
+    }
+
+    // LIVE AUTOMATIC TRANSLATION FOR ANY MISSING ITEMS WHEN VIEWING IN EN / AR / UR / HI
+    async function autoTranslateMissingForCurrentLang(lang) {
+      if (!lang || lang === "bn" || _isAutoTranslating || _liveTrTriedLangs.has(lang)) return;
+      const tasks = _collectTranslationTasks(lang, false);
+      if (!tasks.length) return;
+      _liveTrTriedLangs.add(lang);
+      _isAutoTranslating = true;
+      try {
+        const { appliedCount } = await _executeTranslationPlan([{ lang, tasks }]);
+        if (appliedCount > 0) {
+          saveState(!sessionRole);
+          if (currentLang === lang) renderAll();
+        }
+      } catch (e) {}
+      finally { _isAutoTranslating = false; }
     }
 
     // =====================================================================
