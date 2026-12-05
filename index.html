@@ -667,13 +667,21 @@
     .uz-gal-track-next { animation: uzGalSlideNext 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .uz-gal-track-prev { animation: uzGalSlidePrev 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    /* Heart Micro-Interaction */
+    /* Heart Micro-Interaction (Animates ONLY the heart icon, NEVER the pill box) */
     @keyframes uzHeartPop {
       0% { transform: scale(1); }
-      45% { transform: scale(1.38); }
+      45% { transform: scale(1.42); }
       100% { transform: scale(1); }
     }
-    .uz-heart-pop { animation: uzHeartPop 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+    .uz-heart-pop {
+      display: inline-block;
+      transform-origin: center;
+      animation: uzHeartPop 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Prevent gallery caption line-count shifts from shaking page */
+    .uz-gal-caption-bar {
+      height: 3.35rem;
+    }
 
     /* FAQ Smooth Accordion */
     .uz-faq-answer {
@@ -909,12 +917,12 @@
     <!-- SLIM KAYES-STYLE FLOATING GLASS PILL HEADER -->
     <header class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
       <div id="uz-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[48px] lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
-        <a href="#home" class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-          <div id="hdr-logo-box" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden shadow-md">
+        <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
+          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden shadow-md cursor-pointer hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-          </div>
-          <span id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight"></span>
-        </a>
+          </button>
+          <a href="#home" id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight hover:text-[var(--brand)] transition-colors"></a>
+        </div>
 
         <!-- Desktop Menu: হোম • বিভাগ • নোটিশ • ভর্তি তথ্য • সাহিত্য • যোগাযোগ -->
         <nav id="uz-desktop-nav" class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-zinc-600 dark:text-zinc-300"></nav>
@@ -944,9 +952,12 @@
             <i data-lucide="smartphone" class="w-3.5 h-3.5 brand-text"></i>
           </button>
 
-          <button id="lang-toggle-btn" type="button" onclick="cycleLanguage()" title="ভাষা পরিবর্তন" aria-label="ভাষা পরিবর্তন" class="hidden lg:flex w-8 h-8 rounded-full edu-card items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
-            <i data-lucide="languages" class="w-3.5 h-3.5 brand-text"></i>
-          </button>
+          <div class="relative hidden lg:block" id="lang-picker-wrap">
+            <button id="lang-toggle-btn" type="button" onclick="toggleLangMenu()" title="ভাষা পরিবর্তন" aria-label="ভাষা পরিবর্তন" class="flex w-8 h-8 rounded-full edu-card items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
+              <i data-lucide="languages" class="w-3.5 h-3.5 brand-text"></i>
+            </button>
+            <div id="lang-picker-menu" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2.5 w-44 edu-card rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5"></div>
+          </div>
 
           <button type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন" class="hidden lg:flex w-8 h-8 rounded-full edu-card items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
             <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block brand-text"></i>
@@ -967,9 +978,9 @@
         <div class="space-y-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div id="drawer-logo-box" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden">
+              <button type="button" id="drawer-logo-box" onclick="toggleMobileMenu(false); openLogoPreviewModal();" aria-label="লোগো দেখুন" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-              </div>
+              </button>
               <span id="drawer-inst-name" class="font-bold text-sm truncate"></span>
             </div>
             <button type="button" onclick="toggleMobileMenu(false)" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer shrink-0">
@@ -977,17 +988,21 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="cycleLanguage()" class="py-2 px-3 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-              <i data-lucide="languages" class="w-3.5 h-3.5 brand-text"></i>
-              <span id="drawer-lang-label">বাংলা</span>
-            </button>
+          <div class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="drawer-lang-btn" onclick="toggleDrawerLangMenu()" class="py-2 px-3 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="languages" class="w-3.5 h-3.5 brand-text"></i>
+                <span id="drawer-lang-label">বাংলা</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 opacity-60"></i>
+              </button>
             <button type="button" onclick="toggleTheme()" class="py-2 px-3 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
               <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block brand-text"></i>
               <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-zinc-700"></i>
               <span class="hidden dark:inline" data-i18n="theme_light">লাইট মোড</span>
               <span class="inline dark:hidden" data-i18n="theme_dark">ডার্ক মোড</span>
             </button>
+            </div>
+            <div id="drawer-lang-menu" class="hidden edu-subtle rounded-2xl p-1.5 grid grid-cols-2 gap-1 text-xs"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1196,9 +1211,9 @@
           <div id="committee-grid" class="uz-mobile-swipe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
         </section>
 
-        <!-- Photo & Video Gallery + Official Links -->
-        <section id="gallery" data-sec="gallery" class="hidden uz-wm-sec grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div id="gallery-main-col" class="lg:col-span-8 space-y-5">
+        <!-- Photo & Video Gallery (Full Width) -->
+        <section id="gallery" data-sec="gallery" class="hidden uz-wm-sec space-y-5">
+          <div id="gallery-main-col" class="space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <h2 id="title-gallery" class="uz-sec-heading text-2xl sm:text-3xl font-bold">ফটো ও ভিডিও গ্যালারি</h2>
               <div class="flex items-center gap-2">
@@ -1211,14 +1226,6 @@
             </div>
             <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4"></div>
             <div id="video-gallery-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-          </div>
-
-          <div id="board-links-col" class="lg:col-span-4 edu-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h3 class="font-bold text-lg flex items-center gap-2">
-              <i data-lucide="external-link" class="w-4 h-4 brand-text"></i>
-              <span data-i18n="board_links">বোর্ড ও জরুরি লিংক</span>
-            </h3>
-            <div id="important-links-list" class="space-y-2.5"></div>
           </div>
         </section>
 
@@ -1269,6 +1276,11 @@
             <span id="ftr-code-badge" class="inline-block px-3 py-1 rounded-full edu-subtle text-xs font-medium"></span>
             <span id="ftr-office-hours-badge" class="hidden text-xs text-zinc-500"></span>
           </div>
+        </div>
+
+        <div id="ftr-board-links-wrap" class="hidden pt-4 border-t border-zinc-200/70 dark:border-[#1F1F24] flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold text-zinc-500 flex items-center gap-1.5 mr-1"><i data-lucide="external-link" class="w-3.5 h-3.5 brand-text"></i><span data-i18n="board_links">বোর্ড ও জরুরি লিংক</span>:</span>
+          <div id="important-links-list" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="pt-6 border-t border-zinc-200/70 dark:border-[#1F1F24] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
@@ -1348,34 +1360,53 @@
     </div>
   </div>
 
-  <!-- ROLE-BASED ADMIN / MODERATOR / MASTER PANEL MODAL -->
+  <!-- ROLE-BASED ADMIN / MODERATOR / MASTER PANEL MODAL (TELEGRAM SIDEBAR + MOBILE DRILLDOWN) -->
   <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4">
     <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" onclick="closeAdminPanel()"></div>
-    <div id="admin-panel-shell" class="relative z-10 w-full max-w-6xl h-[100dvh] sm:h-[92vh] edu-card rounded-none sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-3.5 sm:px-5 py-3 border-b border-zinc-200 dark:border-[#1F1F24] flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2 min-w-0">
+    <div id="admin-panel-shell" class="relative z-10 w-full max-w-6xl h-[100dvh] sm:h-[92vh] edu-card rounded-none sm:rounded-3xl flex flex-col sm:flex-row overflow-hidden shadow-2xl">
+      <!-- Desktop Left Sidebar (Telegram Desktop Style) -->
+      <aside id="admin-desktop-sidebar" class="hidden sm:flex flex-col w-60 lg:w-64 shrink-0 border-r border-zinc-200 dark:border-[#1F1F24] bg-[var(--bg-subtle)]/40 overflow-hidden">
+        <div class="px-4 py-3.5 border-b border-zinc-200 dark:border-[#1F1F24] flex items-center gap-2.5 shrink-0">
           <span class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0">
             <i data-lucide="sliders" class="w-4 h-4"></i>
           </span>
-          <h2 id="admin-panel-heading" class="font-bold text-sm sm:text-base truncate">অ্যাডমিন</h2>
-          <span id="admin-role-badge" class="hidden sm:inline-block px-2.5 py-0.5 rounded-full brand-soft brand-text text-[10px] font-bold shrink-0">অ্যাডমিন</span>
+          <div class="min-w-0">
+            <h2 id="admin-sidebar-heading" class="font-bold text-sm truncate">অ্যাডমিন প্যানেল</h2>
+            <span id="admin-role-badge" class="inline-block px-2 py-0.5 rounded-full brand-soft brand-text text-[10px] font-bold">অ্যাডমিন</span>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="saveAndCloseAdminPanel()" class="px-3.5 py-1.5 rounded-full brand-bg text-white text-xs font-semibold hover:opacity-95 shadow-sm cursor-pointer flex items-center gap-1.5">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-            <span>সেভ</span>
+        <div id="admin-sidebar-nav" class="flex-1 overflow-y-auto p-2.5 space-y-1"></div>
+        <div class="p-3 border-t border-zinc-200 dark:border-[#1F1F24] shrink-0">
+          <button type="button" onclick="logoutAdminPanel()" class="w-full py-2 px-3 rounded-xl edu-card hover:border-red-500/50 text-xs font-semibold text-red-500 cursor-pointer flex items-center justify-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>লগআউট</span>
           </button>
-          <button type="button" onclick="logoutAdminPanel()" class="px-3 py-1.5 rounded-full edu-subtle text-xs font-semibold text-red-500 cursor-pointer">লগআউট</button>
         </div>
-      </div>
+      </aside>
 
-      <div id="admin-tabs-bar" class="hidden sm:flex px-3.5 sm:px-4 py-2.5 border-b border-zinc-200 dark:border-[#1F1F24] flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0"></div>
-      <div id="admin-sub-banner" class="hidden px-3.5 sm:px-5 pt-2.5 shrink-0"></div>
-      <div id="admin-tab-body" class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5"></div>
-      <nav id="admin-mobile-bottom-nav" class="flex sm:hidden items-center justify-around border-t border-zinc-200 dark:border-[#1F1F24] bg-[var(--bg-card)] px-1 py-1.5 shrink-0 z-20"></nav>
-      <div id="admin-more-sheet" class="hidden sm:hidden absolute inset-0 z-30 flex items-end">
-        <div class="absolute inset-0 bg-black/65 backdrop-blur-xs" onclick="toggleAdminMoreSheet(false)"></div>
-        <div id="admin-more-sheet-box" class="uz-modal-sheet relative z-10 w-full edu-card rounded-t-3xl p-4 pb-6 space-y-2.5 shadow-2xl border-t border-zinc-200 dark:border-[#1F1F24]"></div>
+      <!-- Main Right Workspace (Full-Screen on Mobile with Back Header) -->
+      <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <div class="px-3.5 sm:px-5 py-3 border-b border-zinc-200 dark:border-[#1F1F24] flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" id="admin-mobile-back-btn" onclick="adminMobileGoBack()" aria-label="ফিরে যান" class="hidden sm:hidden w-8 h-8 rounded-full edu-subtle items-center justify-center cursor-pointer shrink-0">
+              <i data-lucide="arrow-left" class="w-4 h-4 brand-text"></i>
+            </button>
+            <span id="admin-mobile-icon" class="sm:hidden w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0">
+              <i data-lucide="sliders" class="w-4 h-4"></i>
+            </span>
+            <h2 id="admin-panel-heading" class="font-bold text-sm sm:text-base truncate">অ্যাডমিন প্যানেল</h2>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="saveAndCloseAdminPanel()" class="px-3.5 py-1.5 rounded-full brand-bg text-white text-xs font-semibold hover:opacity-95 shadow-sm cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>সেভ</span>
+            </button>
+            <button type="button" onclick="logoutAdminPanel()" class="sm:hidden px-3 py-1.5 rounded-full edu-subtle text-xs font-semibold text-red-500 cursor-pointer">লগআউট</button>
+          </div>
+        </div>
+
+        <div id="admin-sub-banner" class="hidden px-3.5 sm:px-5 pt-2.5 shrink-0"></div>
+        <div id="admin-tab-body" class="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5"></div>
       </div>
     </div>
   </div>
@@ -1666,7 +1697,7 @@
         nav_literature: "সাহিত্য",
         nav_feedback: "যোগাযোগ ও অভিযোগ",
         menu: "মেনু",
-        online_services: "তথ্য ও সেবা", back_home: "হোমে ফিরুন", srv_calendar: "ক্যালেন্ডার", srv_zakat: "যাকাত হিসাব", sec_sports: "খেলাধুলা ও সংস্কৃতি", nav_sports: "খেলাধুলা", lbl_assistant: "সহকারী", lbl_cook: "বাবুর্চি", bd_snack: "বিকেলের নাস্তা", view_by_class: "শ্রেণি ভিত্তিক", view_all_classes: "সব শ্রেণি একসাথে",
+        online_services: "তথ্য ও সেবা", back_home: "হোমে ফিরুন", srv_calendar: "ক্যালেন্ডার", srv_zakat: "যাকাত হিসাব", sec_sports: "খেলাধুলা ও সংস্কৃতি", nav_sports: "খেলাধুলা", lbl_assistant: "সহকারী", lbl_cook: "বাবুর্চি", bd_morning_snack: "হালকা নাস্তা", bd_snack: "বিকেলের নাস্তা", srv_feedback: "পরামর্শ ও অভিযোগ", lbl_boys: "ছাত্র", lbl_girls: "ছাত্রী", view_by_class: "শ্রেণি ভিত্তিক", view_all_classes: "সব শ্রেণি একসাথে",
         srv_result: "সাধারণ রেজাল্ট",
         srv_routine: "ক্লাস ও পরীক্ষার রুটিন",
         srv_routine_short: "রুটিন ও পরীক্ষা",
@@ -1813,7 +1844,7 @@
         nav_literature: "Literature",
         nav_feedback: "Contact & Feedback",
         menu: "Menu",
-        online_services: "Info & Services", back_home: "Back Home", srv_calendar: "Calendar", srv_zakat: "Zakat Calculator", sec_sports: "Sports & Culture", nav_sports: "Sports", lbl_assistant: "Assistant", lbl_cook: "Cook / Chef", bd_snack: "Afternoon Snack", view_by_class: "By Class", view_all_classes: "All Classes",
+        online_services: "Info & Services", back_home: "Back Home", srv_calendar: "Calendar", srv_zakat: "Zakat Calculator", sec_sports: "Sports & Culture", nav_sports: "Sports", lbl_assistant: "Assistant", lbl_cook: "Cook / Chef", bd_morning_snack: "Light Snack", bd_snack: "Afternoon Snack", srv_feedback: "Suggestions & Complaints", lbl_boys: "Boys", lbl_girls: "Girls", view_by_class: "By Class", view_all_classes: "All Classes",
         srv_result: "General Result",
         srv_routine: "Class & Exam Routine",
         srv_routine_short: "Routine & Exams",
@@ -1960,7 +1991,7 @@
         nav_literature: "الأدب",
         nav_feedback: "التواصل والشكاوى",
         menu: "القائمة",
-        online_services: "الخدمات والمعلومات", back_home: "العودة للرئيسية", srv_calendar: "التقويم", srv_zakat: "حاسبة الزكاة", sec_sports: "الرياضة والثقافة", nav_sports: "الرياضة", lbl_assistant: "المساعد", lbl_cook: "الطباخ", bd_snack: "وجبة العصر", view_by_class: "حسب الصف", view_all_classes: "جميع الصفوف",
+        online_services: "الخدمات والمعلومات", back_home: "العودة للرئيسية", srv_calendar: "التقويم", srv_zakat: "حاسبة الزكاة", sec_sports: "الرياضة والثقافة", nav_sports: "الرياضة", lbl_assistant: "المساعد", lbl_cook: "الطباخ", bd_morning_snack: "وجبة خفيفة", bd_snack: "وجبة العصر", srv_feedback: "الاقتراحات والشكاوى", lbl_boys: "بنين", lbl_girls: "بنات", view_by_class: "حسب الصف", view_all_classes: "جميع الصفوف",
         srv_result: "النتائج",
         srv_routine: "جدول الدروس والامتحانات",
         srv_routine_short: "الجداول والامتحانات",
@@ -2107,7 +2138,7 @@
         nav_literature: "ادب و مجلہ",
         nav_feedback: "رابطہ و شکایات",
         menu: "مینو",
-        online_services: "معلومات و خدمات", back_home: "ہوم پر واپس", srv_calendar: "کیلنڈر", srv_zakat: "زکوٰۃ کیلکولیٹر", sec_sports: "کھیل و ثقافت", nav_sports: "کھیل", lbl_assistant: "معاون", lbl_cook: "باورچی", bd_snack: "عصر کا ناشتہ", view_by_class: "درجہ وار", view_all_classes: "تمام درجات",
+        online_services: "معلومات و خدمات", back_home: "ہوم پر واپس", srv_calendar: "کیلنڈر", srv_zakat: "زکوٰۃ کیلکولیٹر", sec_sports: "کھیل و ثقافت", nav_sports: "کھیل", lbl_assistant: "معاون", lbl_cook: "باورچی", bd_morning_snack: "ہلکا ناشتہ", bd_snack: "عصر کا ناشتہ", srv_feedback: "مشورہ و شکایات", lbl_boys: "طلبہ", lbl_girls: "طالبات", view_by_class: "درجہ وار", view_all_classes: "تمام درجات",
         srv_result: "امتحانی نتائج",
         srv_routine: "کلاس اور امتحانی روٹین",
         srv_routine_short: "روٹین و امتحان",
@@ -2254,7 +2285,7 @@
         nav_literature: "साहित्य",
         nav_feedback: "संपर्क व सुझाव",
         menu: "मेनू",
-        online_services: "जानकारी व सेवाएँ", back_home: "होम पर लौटें", srv_calendar: "कैलेंडर", srv_zakat: "ज़कात कैलकुलेटर", sec_sports: "खेल व संस्कृति", nav_sports: "खेल", lbl_assistant: "सहायक", lbl_cook: "रसोइया", bd_snack: "शाम का नाश्ता", view_by_class: "कक्षा अनुसार", view_all_classes: "सभी कक्षाएँ",
+        online_services: "जानकारी व सेवाएँ", back_home: "होम पर लौटें", srv_calendar: "कैलेंडर", srv_zakat: "ज़कात कैलकुलेटर", sec_sports: "खेल व संस्कृति", nav_sports: "खेल", lbl_assistant: "सहायक", lbl_cook: "रसोइया", bd_morning_snack: "हल्का नाश्ता", bd_snack: "शाम का नाश्ता", srv_feedback: "सुझाव एवं शिकायत", lbl_boys: "छात्र", lbl_girls: "छात्राएँ", view_by_class: "कक्षा अनुसार", view_all_classes: "सभी कक्षाएँ",
         srv_result: "परीक्षा परिणाम",
         srv_routine: "कक्षा व परीक्षा समय-सारिणी",
         srv_routine_short: "रूटीन व परीक्षा",
@@ -2419,6 +2450,9 @@
     let activeNoticeFilter = "সব", activeTeacherFilter = "সব", activeGalleryTab = "photo", activeAcademicTab = "routine", activeLitFilter = "সব", activeLitLangFilter = "all";
     let activeAdminTab = "home", activeInstSubTab = "info", activePeopleSubTab = "teachers", activeAcademicAdminSubTab = "notices", activeResultInnerTab = "students", activeSpecialSubTab = "feedback";
     let activeStudentClassFilter = "", activeResultClassFilter = "", activeRoutineClassFilter = "";
+    let activeTeacherSearch = "", activeStudentSearch = "", activeResultSearch = "";
+    let adminMobileLevel = 0; // 0: main menu, 1: sub menu, 2: editor
+    let _galleryInView = true, _galleryObserver = null;
     let _bulkModeKind = "", _bulkSelectedIndices = new Set();
     let _portalAnalyticsCache = { daily: 0, monthly: 0, total: 0, loaded: false };
     let activeNoticeAdminTab = "notices", activeGalAdminTab = "photo", activeFaqAdminTab = "faq", activeRoutineAdminTab = "class", activeLitAdminTab = "posts", activeBoardingAdminTab = "meals", activeDeptAdminTab = "depts", activeDesignSubTab = "theme";
@@ -2447,7 +2481,7 @@
     }
 
     function makeDefault7DayMeals() {
-      return DAYS_LIST.map((day) => ({ day, breakfast: "", lunch: "", snack: "", dinner: "" }));
+      return DAYS_LIST.map((day) => ({ day, breakfast: "", morningSnack: "", lunch: "", snack: "", dinner: "" }));
     }
 
     function createEmptySpecialModules(type = "school") {
@@ -3049,12 +3083,17 @@
 
       state.reactions[itemKey] = Math.max(0, Number(state.reactions[itemKey] || 0) + delta);
       if (btnEl) {
-        btnEl.classList.remove("uz-heart-pop"); void btnEl.offsetWidth; btnEl.classList.add("uz-heart-pop");
         const countEl = btnEl.querySelector("[data-react-count]");
         const iconEl = btnEl.querySelector("svg, i");
         if (countEl) countEl.textContent = fmtNum(state.reactions[itemKey]);
         btnEl.classList.toggle("text-rose-500", !already);
-        if (iconEl) iconEl.classList.toggle("fill-current", !already);
+        btnEl.classList.toggle("border-rose-500/40", !already);
+        if (iconEl) {
+          iconEl.classList.toggle("fill-current", !already);
+          iconEl.classList.remove("uz-heart-pop");
+          void iconEl.getBoundingClientRect();
+          iconEl.classList.add("uz-heart-pop");
+        }
       }
       saveState(true);
 
@@ -3729,14 +3768,7 @@
     }
 
     function getDisplayStudentMode() {
-      const base = localizeStudentMode(state?.studentMode || "");
-      if (!state?.lowerClassCoEd || state.studentMode === "ছাত্র ও ছাত্রী" || state.studentMode === "ছাত্র ও ছাত্রী — পৃথক শাখা") return base;
-      const rng = getTVal("lowerClassCoEdRange", state.lowerClassCoEdRange || "");
-      if (currentLang === "en") return `${base} • Co-ed in lower classes${rng ? ` • ${rng}` : ""}`;
-      if (currentLang === "ar") return `${base} • مختلط في الصفوف الدنيا${rng ? ` • ${rng}` : ""}`;
-      if (currentLang === "ur") return `${base} • ابتدائی درجات میں طلبہ و طالبات دونوں${rng ? ` • ${rng}` : ""}`;
-      if (currentLang === "hi") return `${base} • प्राथमिक कक्षाओं में सह-शिक्षा${rng ? ` • ${rng}` : ""}`;
-      return `${base} • নিম্ন শ্রেণিতে উভয়ই${rng ? ` • ${rng}` : ""}`;
+      return localizeStudentMode(state?.studentMode || "");
     }
 
     function getDeceasedLabel(lifeSpan = "") {
@@ -3782,10 +3814,85 @@
     }
     function confirmDelete(label, fn) { if (window.confirm(`আপনি কি নিশ্চিতভাবে "${label}" মুছে ফেলতে চান?`)) fn(); }
 
+    function computeHarmoniousShade(hex) {
+      const s = String(hex || "#EA580C").replace("#", "");
+      if (s.length !== 6) return "#E11D48";
+      let r = parseInt(s.slice(0, 2), 16) / 255;
+      let g = parseInt(s.slice(2, 4), 16) / 255;
+      let b = parseInt(s.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, sat = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      // Shift hue by +28 degrees & deepen slightly for a tasteful automatic gradient
+      h = (h + 28 / 360) % 1;
+      sat = Math.min(1, Math.max(0.45, sat * 1.06));
+      l = Math.max(0.32, Math.min(0.56, l * 0.92));
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat;
+      const p = 2 * l - q;
+      const toHex = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
+      return "#" + toHex(hue2rgb(p, q, h + 1 / 3)) + toHex(hue2rgb(p, q, h)) + toHex(hue2rgb(p, q, h - 1 / 3));
+    }
+
+    function applyColorFromLogo() {
+      if (!state?.logo) { showToast("আগে প্রতিষ্ঠানের লোগো আপলোড করুন"); return; }
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = 48; c.height = 48;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, 48, 48);
+          const data = ctx.getImageData(0, 0, 48, 48).data;
+          const buckets = new Map();
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+            if (a < 140) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const lum = (max + min) / 2;
+            const sat = max === min ? 0 : (max - min) / (255 - Math.abs(max + min - 255));
+            // Skip near-white, near-black, and neutral gray pixels
+            if (lum > 235 || lum < 22 || sat < 0.16) continue;
+            const key = `${Math.round(r / 20) * 20},${Math.round(g / 20) * 20},${Math.round(b / 20) * 20}`;
+            const cur = buckets.get(key) || { r: 0, g: 0, b: 0, w: 0 };
+            const weight = 1 + sat * 2.5;
+            cur.r += r * weight; cur.g += g * weight; cur.b += b * weight; cur.w += weight;
+            buckets.set(key, cur);
+          }
+          let best = null;
+          buckets.forEach((v) => { if (!best || v.w > best.w) best = v; });
+          if (!best) { showToast("লোগো থেকে আলাদা রঙ শনাক্ত করা যায়নি"); return; }
+          const hex = "#" + [best.r / best.w, best.g / best.w, best.b / best.w].map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+          state.brandColor = hex;
+          state.brandColor2 = computeHarmoniousShade(hex);
+          saveState(); renderAll(); renderAdminBody();
+          showToast("লোগোর রঙ অনুযায়ী সাইটের থিম সেট হয়েছে");
+        } catch (e) {
+          showToast("লোগোর ছবি থেকে রঙ পড়া যায়নি — লোগোটি আবার আপলোড করুন", 3200);
+        }
+      };
+      img.onerror = () => showToast("লোগোর রঙ পড়া যায়নি");
+      img.src = state.logo;
+    }
+
     function applyBrandColor(hex, hex2 = "", useGrad = null) {
       const color = hex || "#EA580C";
       const useG = useGrad !== null ? Boolean(useGrad) : Boolean(state?.brandGradientEnabled);
-      const color2 = (hex2 || state?.brandColor2 || color);
+      const color2 = useG ? (hex2 || computeHarmoniousShade(color)) : color;
       const root = document.documentElement;
       root.style.setProperty("--brand", color);
       root.style.setProperty("--brand-2", useG ? color2 : color);
@@ -3866,8 +3973,9 @@
       if (!avail.includes(currentLang)) currentLang = "bn";
       document.documentElement.lang = currentLang;
       document.documentElement.dir = (currentLang === "ar" || currentLang === "ur") ? "rtl" : "ltr";
-      const lBtn = document.getElementById("lang-toggle-btn");
-      if (lBtn) lBtn.classList.toggle("lg:hidden", avail.length <= 1);
+      const lWrap = document.getElementById("lang-picker-wrap");
+      if (lWrap) lWrap.classList.toggle("lg:hidden", avail.length <= 1);
+      renderLangMenus();
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.getAttribute("data-i18n");
         if (k) el.textContent = t(k);
@@ -3879,14 +3987,80 @@
       }
     }
 
-    function cycleLanguage() {
+    function renderLangMenus() {
       const avail = getAvailableLangs();
-      currentLang = avail[(avail.indexOf(currentLang) + 1) % avail.length];
+      const dMenu = document.getElementById("lang-picker-menu");
+      if (dMenu) {
+        dMenu.innerHTML = avail.map((code) => {
+          const active = code === currentLang;
+          return `
+            <button type="button" onclick="selectLanguage('${code}')" class="w-full px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between gap-2 cursor-pointer transition-colors ${active ? 'brand-soft brand-text font-bold' : 'hover:bg-zinc-100 dark:hover:bg-zinc-900'}">
+              <span>${LANG_META[code]?.name || code}</span>
+              ${active ? `<i data-lucide="check" class="w-3.5 h-3.5 brand-text"></i>` : ''}
+            </button>`;
+        }).join("");
+      }
+      const mMenu = document.getElementById("drawer-lang-menu");
+      if (mMenu) {
+        mMenu.innerHTML = avail.map((code) => {
+          const active = code === currentLang;
+          return `
+            <button type="button" onclick="selectLanguage('${code}'); toggleDrawerLangMenu(false);" class="px-3 py-2 rounded-xl font-semibold text-center cursor-pointer transition-colors ${active ? 'brand-bg text-white' : 'edu-card text-zinc-600 dark:text-zinc-300'}">${LANG_META[code]?.name || code}</button>`;
+        }).join("");
+      }
+    }
+
+    function toggleLangMenu(force) {
+      const m = document.getElementById("lang-picker-menu");
+      if (!m) return;
+      renderLangMenus();
+      if (typeof force === "boolean") m.classList.toggle("hidden", !force);
+      else m.classList.toggle("hidden");
+      if (window.lucide && !m.classList.contains("hidden")) lucide.createIcons();
+    }
+
+    function toggleDrawerLangMenu(force) {
+      const m = document.getElementById("drawer-lang-menu");
+      if (!m) return;
+      renderLangMenus();
+      if (typeof force === "boolean") m.classList.toggle("hidden", !force);
+      else m.classList.toggle("hidden");
+    }
+
+    function selectLanguage(code) {
+      const avail = getAvailableLangs();
+      if (!avail.includes(code)) return;
+      toggleLangMenu(false);
+      if (currentLang === code) return;
+      currentLang = code;
       safeLSSet("campus_lang", currentLang);
       _liveTrTriedLangs.delete(currentLang);
       applyLanguageUI();
       if (state && state.isConfigured) renderAll();
-      showToast(I18N[currentLang].langName);
+      showToast(I18N[currentLang]?.langName || code);
+    }
+
+    function cycleLanguage() { toggleLangMenu(); }
+
+    function openLogoPreviewModal() {
+      const instDisp = getDisplayInstName();
+      const boardLine = state.board ? localizeBoardName(state.board) : "";
+      openUniversalModal(`
+        <div class="space-y-5 text-center py-2">
+          <div class="flex justify-end">
+            <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="w-44 h-44 sm:w-52 sm:h-52 mx-auto rounded-full edu-subtle border-2 brand-border shadow-2xl overflow-hidden flex items-center justify-center p-2 bg-white dark:bg-zinc-950">
+            ${state.logo
+              ? `<img src="${state.logo}" alt="${_escAttr(instDisp)}" class="w-full h-full rounded-full object-cover" />`
+              : `<span class="w-full h-full rounded-full brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-16 h-16"></i></span>`}
+          </div>
+          <div class="space-y-1 pb-2">
+            <h3 class="text-xl sm:text-2xl font-extrabold leading-snug">${instDisp}</h3>
+            ${boardLine ? `<p class="text-xs text-zinc-500">${boardLine}</p>` : ""}
+          </div>
+        </div>
+      `);
     }
 
     function getSystemPrefersDark() {
@@ -3896,17 +4070,12 @@
       const saved = safeLSGet("uz_edu_theme");
       if (saved === "light") document.documentElement.classList.remove("dark");
       else if (saved === "dark") document.documentElement.classList.add("dark");
-      else {
-        const def = state?.defaultTheme || "system";
-        if (def === "light") document.documentElement.classList.remove("dark");
-        else if (def === "dark") document.documentElement.classList.add("dark");
-        else document.documentElement.classList.toggle("dark", getSystemPrefersDark());
-      }
+      else document.documentElement.classList.toggle("dark", getSystemPrefersDark());
     }
     applyInitialTheme();
     try {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      const onMqChange = () => { if (!safeLSGet("uz_edu_theme") && (state?.defaultTheme || "system") === "system") applyInitialTheme(); };
+      const onMqChange = () => { if (!safeLSGet("uz_edu_theme")) applyInitialTheme(); };
       if (mq.addEventListener) mq.addEventListener("change", onMqChange);
     } catch (e) {}
     function toggleTheme() {
@@ -4809,7 +4978,7 @@
             ${pop.title ? `<h3 class="text-xl font-extrabold">${pop.title}</h3>` : ""}
             ${pop.body ? `<p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">${pop.body}</p>` : ""}
             <div class="flex flex-wrap gap-2 pt-2">
-              ${pop.noticeId ? `<button type="button" onclick="openNoticePreview('${pop.noticeId}')" class="px-5 py-2.5 rounded-full brand-bg text-white text-xs font-semibold cursor-pointer">${t("view_btn")}</button>` : ""}
+
               ${pop.btnText && pop.btnLink ? `<a href="${pop.btnLink}" target="${pop.btnLink.startsWith('#') ? '_self' : '_blank'}" onclick="closeUniversalModal()" class="px-5 py-2.5 rounded-full brand-bg text-white text-xs font-semibold">${pop.btnText}</a>` : ""}
               <button type="button" onclick="closeUniversalModal()" class="px-5 py-2.5 rounded-full edu-subtle text-xs font-semibold cursor-pointer">${t("btn_close")}</button>
             </div>
@@ -5004,18 +5173,74 @@
       });
     }
 
+    // Unified Browser Back-Button Handler (Prevents exiting site from subpages/modals/admin)
+    let _uzHistoryDepth = 0;
+    let _uzHandlingPop = false;
+    function _pushUiLayerHistory(tag) {
+      try {
+        window.history.pushState({ uzLayer: tag, depth: ++_uzHistoryDepth }, "", window.location.href);
+      } catch (e) {}
+    }
+    function _popUiLayerHistoryIfNeeded() {
+      if (_uzHandlingPop || _uzHistoryDepth <= 0) return;
+      _uzHistoryDepth = Math.max(0, _uzHistoryDepth - 1);
+      try {
+        if (window.history.state && window.history.state.uzLayer) {
+          _uzHandlingPop = true;
+          window.history.back();
+          setTimeout(() => { _uzHandlingPop = false; }, 120);
+        }
+      } catch (e) { _uzHandlingPop = false; }
+    }
+    window.addEventListener("popstate", () => {
+      if (_uzHandlingPop) return;
+      _uzHandlingPop = true;
+      _uzHistoryDepth = Math.max(0, _uzHistoryDepth - 1);
+      try {
+        const editModal = document.getElementById("admin-edit-modal");
+        const admModal = document.getElementById("admin-panel-modal");
+        const uniModal = document.getElementById("universal-modal");
+        const subOverlay = document.getElementById("subpage-overlay");
+        const mobDrawer = document.getElementById("mobile-drawer");
+
+        if (editModal && !editModal.classList.contains("hidden")) {
+          closeAdminEditPopup(true);
+        } else if (admModal && !admModal.classList.contains("hidden")) {
+          if (window.innerWidth < 640 && adminMobileLevel > 0) {
+            adminMobileGoBack(true);
+          } else {
+            closeAdminPanel(true);
+          }
+        } else if (uniModal && !uniModal.classList.contains("hidden")) {
+          closeUniversalModal(true);
+        } else if (subOverlay && !subOverlay.classList.contains("hidden")) {
+          closeSubpageOverlay(true);
+        } else if (mobDrawer && !mobDrawer.classList.contains("hidden")) {
+          toggleMobileMenu(false, true);
+        }
+      } finally {
+        setTimeout(() => { _uzHandlingPop = false; }, 80);
+      }
+    });
+
     function openSubpageOverlay(title, bodyHtml) {
+      const ov = document.getElementById("subpage-overlay");
+      const wasHidden = ov.classList.contains("hidden");
       document.getElementById("subpage-topbar-title").textContent = title;
       document.getElementById("subpage-body").innerHTML = bodyHtml;
-      document.getElementById("subpage-overlay").classList.remove("hidden");
-      document.getElementById("subpage-overlay").scrollTop = 0;
+      ov.classList.remove("hidden");
+      ov.scrollTop = 0;
       document.body.style.overflow = "hidden";
+      if (wasHidden) _pushUiLayerHistory("subpage");
       if (window.lucide) lucide.createIcons();
       initFadeImages();
     }
-    function closeSubpageOverlay() {
-      document.getElementById("subpage-overlay").classList.add("hidden");
+    function closeSubpageOverlay(fromPop = false) {
+      const ov = document.getElementById("subpage-overlay");
+      if (!ov || ov.classList.contains("hidden")) return;
+      ov.classList.add("hidden");
       document.body.style.overflow = "";
+      if (!fromPop) _popUiLayerHistoryIfNeeded();
     }
 
     function renderBentoHubSection() {
@@ -5198,7 +5423,7 @@
       `;
     }
 
-    function renderSocialLinksHtml(sizeClass = "w-9 h-9", includeMap = true) {
+    function renderSocialLinksHtml(sizeClass = "w-9 h-9", includeMap = true, transparent = false) {
       const sc = state.socials || {};
       const items = [
         { icon: "facebook", label: "Facebook", url: sc.facebook },
@@ -5208,14 +5433,17 @@
         { icon: "globe", label: "Website", url: sc.website },
         { icon: "mail", label: "Email", url: sc.email ? (sc.email.startsWith("mailto:") ? sc.email : `mailto:${sc.email}`) : "" }
       ].filter((x) => x.url && x.url.trim());
+      const bgCls = transparent
+        ? "bg-transparent backdrop-blur-md border border-zinc-400/45 dark:border-white/18 hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]"
+        : "edu-subtle hover:border-[var(--brand)]";
       const custom = (state.customLinks || []).filter((c) => c.name && c.url).map((c) => `
-        <a href="${c.url.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 h-9 rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] inline-flex items-center gap-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5">
+        <a href="${c.url.trim()}" target="_blank" rel="noopener noreferrer" class="px-3 h-9 rounded-full ${bgCls} hover:text-[var(--brand)] inline-flex items-center gap-1.5 text-xs font-semibold transition-all hover:-translate-y-0.5">
           <i data-lucide="external-link" class="w-3.5 h-3.5 brand-text"></i><span>${c.name}</span>
         </a>
       `).join("");
       const mapUrl = includeMap ? getMapOpenUrl() : "";
-      const mapIconHtml = mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" title="লোকেশন / Google Maps" aria-label="Google Maps" class="${sizeClass} rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="map-pin" class="w-4 h-4 brand-text"></i></a>` : "";
-      return items.map((it) => `<a href="${it.url.trim()}" target="_blank" rel="noopener noreferrer" title="${it.label}" aria-label="${it.label}" class="${sizeClass} rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="${it.icon}" class="w-4 h-4"></i></a>`).join("") + mapIconHtml + custom;
+      const mapIconHtml = mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" title="লোকেশন / Google Maps" aria-label="Google Maps" class="${sizeClass} rounded-full ${bgCls} hover:text-[var(--brand)] flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="map-pin" class="w-4 h-4 brand-text"></i></a>` : "";
+      return items.map((it) => `<a href="${it.url.trim()}" target="_blank" rel="noopener noreferrer" title="${it.label}" aria-label="${it.label}" class="${sizeClass} rounded-full ${bgCls} hover:text-[var(--brand)] flex items-center justify-center transition-all hover:-translate-y-0.5"><i data-lucide="${it.icon}" class="w-4 h-4"></i></a>`).join("") + mapIconHtml + custom;
     }
 
     // 7B. HERO SECTION (100% LOCALIZED + DOT-GRID + AMBIENT AURA + PARALLAX + COUNT-UP)
@@ -5244,10 +5472,11 @@
 
       const heroTitle = getLocalizedField(state.heroTitle || state.name, state.heroTitleEn || state.nameEn, state.heroTitleAr || state.nameAr, "heroTitle") || instDisp;
       const heroDesc = getLocalizedField(state.heroDesc, state.heroDescEn, state.heroDescAr, "heroDesc");
-      const socialsHtml = renderSocialLinksHtml("w-9 h-9", true);
+      const socialsHtml = renderSocialLinksHtml("w-9 h-9", true, true);
 
       const stats = [];
-      if (state.studentCountManual) stats.push({ label: t("stat_students"), raw: String(state.studentCountManual), href: state.admissionInfo?.enabled !== false ? "#admission-info" : "#departments" });
+      const autoStCount = state.studentCountManual || ((state.students || []).length > 0 ? String(state.students.length) : "");
+      if (autoStCount) stats.push({ label: t("stat_students"), raw: String(autoStCount), href: state.admissionInfo?.enabled !== false ? "#admission-info" : "#departments" });
       if (state.teachers.length > 0) stats.push({ label: t("stat_teachers"), raw: String(state.teachers.length), href: "#teachers" });
       if (state.departments.length > 0) stats.push({ label: t("stat_depts"), raw: String(state.departments.length), href: "#departments" });
       if (state.achievers.length > 0 && stats.length < 4) stats.push({ label: t("sec_achievers"), raw: String(state.achievers.length), href: "#achievers" });
@@ -5516,6 +5745,53 @@
       }).join("");
     }
 
+    function getDepartmentStudentCounts(dept) {
+      const allSt = state?.students || [];
+      if (!dept || !allSt.length) return { total: 0, boys: 0, girls: 0 };
+      const clsRaw = String(dept.classes || "").trim();
+      const deptName = String(dept.name || "").trim().toLowerCase();
+      const clsList = state.classList || [];
+      const matchedSet = new Set();
+
+      // Expand range tokens like "ইবতেদায়ী থেকে দাওরায়ে হাদিস" or "১ম – ৫ম"
+      const tokens = clsRaw.split(/[,،•|]+/).map((s) => s.trim()).filter(Boolean);
+      tokens.forEach((tk) => {
+        const rangeParts = tk.split(/\s*(?:থেকে|–|-|—|to)\s*/i).map((x) => x.trim()).filter(Boolean);
+        if (rangeParts.length === 2 && clsList.length) {
+          const i1 = clsList.findIndex((c) => c.toLowerCase().includes(rangeParts[0].toLowerCase()) || rangeParts[0].toLowerCase().includes(c.toLowerCase()));
+          const i2 = clsList.findIndex((c) => c.toLowerCase().includes(rangeParts[1].toLowerCase()) || rangeParts[1].toLowerCase().includes(c.toLowerCase()));
+          if (i1 >= 0 && i2 >= 0) {
+            for (let k = Math.min(i1, i2); k <= Math.max(i1, i2); k++) matchedSet.add(clsList[k].toLowerCase());
+          }
+        }
+        matchedSet.add(tk.toLowerCase());
+      });
+
+      const defaultGender = state.studentMode === "শুধু ছাত্রী" ? "ছাত্রী" : "ছাত্র";
+      let boys = 0, girls = 0;
+      const latestYr = (state.academicYears || [])[0] || "";
+      const activeSt = latestYr && allSt.some((s) => s.sessionYear === latestYr)
+        ? allSt.filter((s) => !s.sessionYear || s.sessionYear === latestYr)
+        : allSt;
+
+      activeSt.forEach((st) => {
+        const sc = String(st.className || "").trim().toLowerCase();
+        const sd = String(st.dept || st.group || "").trim().toLowerCase();
+        let hit = false;
+        if (sc) {
+          for (const tk of matchedSet) {
+            if (sc === tk || sc.includes(tk) || tk.includes(sc)) { hit = true; break; }
+          }
+        }
+        if (!hit && sd && deptName && (deptName.includes(sd) || sd.includes(deptName.slice(0, 5)))) hit = true;
+        if (hit) {
+          const g = st.gender || defaultGender;
+          if (g === "ছাত্রী") girls++; else boys++;
+        }
+      });
+      return { total: boys + girls, boys, girls };
+    }
+
     function openDepartmentSubpage(idx) {
       const d = state.departments[idx]; if (!d) return;
       const dName = getItemText(d, "name") || d.name;
@@ -5536,6 +5812,7 @@
       const faqs = (_dsfx && d["faqs" + _dsfx]?.length) ? d["faqs" + _dsfx] : (d.faqs || []);
 
       const dWa = formatBdWhatsAppNumber(d.headPhone || state.whatsapp || state.phone);
+      const deptStCounts = getDepartmentStudentCounts(d);
       const clsCount = dClasses ? dClasses.split(/[,،•]+/).map((x) => x.trim()).filter(Boolean).length : 0;
       const deptChips = [
         (d.studentGender || d.branch) ? { icon: "users", text: localizeStudentMode(d.studentGender || d.branch) } : null,
@@ -5543,9 +5820,10 @@
         { icon: "building-2", text: getDisplayInstName() }
       ];
       const deptStats = [
-        clsCount ? { val: fmtNum(clsCount) + "+", label: localizeClassLabel() } : null,
-        deptTeachers.length ? { val: fmtNum(deptTeachers.length), label: t("stat_teachers") } : null,
-        feats.length ? { val: fmtNum(feats.length), label: t("dept_features_lbl") } : null
+        deptStCounts.boys > 0 ? { val: fmtNum(deptStCounts.boys), label: t("lbl_boys") } : null,
+        deptStCounts.girls > 0 ? { val: fmtNum(deptStCounts.girls), label: t("lbl_girls") } : null,
+        (deptStCounts.total === 0 && clsCount) ? { val: fmtNum(clsCount) + "+", label: localizeClassLabel() } : null,
+        deptTeachers.length ? { val: fmtNum(deptTeachers.length), label: t("stat_teachers") } : null
       ].filter(Boolean);
       const deptActions = `
         ${d.headPhone ? `<a href="tel:${tel}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-semibold shadow-lg"><i data-lucide="phone-call" class="w-4 h-4"></i><span>${t("lbl_call")}</span></a>` : ""}
@@ -6290,20 +6568,28 @@
 
     function renderGallerySection() {
       clearInterval(galleryAutoTimer);
+      if (_galleryObserver) { _galleryObserver.disconnect(); _galleryObserver = null; }
       const sec = document.getElementById("gallery");
       const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
-      const hasPhotos = state.gallery.length > 0, hasVideos = (state.videos || []).length > 0, hasLinks = (meta.links || []).length > 0;
-      const show = state.visibility.gallery !== false && (hasPhotos || hasVideos || hasLinks);
+      const hasPhotos = state.gallery.length > 0, hasVideos = (state.videos || []).length > 0;
+      const show = state.visibility.gallery !== false && (hasPhotos || hasVideos);
       sec.classList.toggle("hidden", !show);
+
+      // Render Board Links cleanly inside Footer
+      const ftrWrap = document.getElementById("ftr-board-links-wrap");
+      const linksList = document.getElementById("important-links-list");
+      const links = meta.links || [];
+      if (ftrWrap && linksList) {
+        ftrWrap.classList.toggle("hidden", !links.length);
+        linksList.innerHTML = links.map((l) => `
+          <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] hover:text-[var(--brand)] transition-colors text-xs font-medium">
+            <span>${localizeBoardName(l.title)}</span><i data-lucide="arrow-up-right" class="w-3 h-3 brand-text shrink-0"></i>
+          </a>
+        `).join("");
+      }
       if (!show) return;
 
       document.getElementById("title-gallery").textContent = getSectionTitle("gallery");
-      const mainCol = document.getElementById("gallery-main-col"), linksCol = document.getElementById("board-links-col");
-      const hasMedia = hasPhotos || hasVideos;
-      mainCol.classList.toggle("hidden", !hasMedia);
-      const alignLow = hasMedia && (meta.links || []).length <= 3 ? "lg:mt-14" : "";
-      linksCol.className = `${hasMedia ? "lg:col-span-4" : "lg:col-span-12"} ${alignLow} edu-card rounded-3xl p-5 sm:p-6 space-y-4`;
-
       const seeBtn = document.getElementById("gallery-see-all-btn");
       if (seeBtn) seeBtn.classList.toggle("hidden", state.gallery.length <= 3 && (state.videos || []).length <= 2);
 
@@ -6321,8 +6607,21 @@
       if (hasPhotos) {
         pGrid.className = "space-y-3";
         renderGalleryCarouselStage();
+        if ("IntersectionObserver" in window) {
+          _galleryObserver = new IntersectionObserver((entries) => {
+            entries.forEach((en) => { _galleryInView = en.isIntersecting; });
+          }, { threshold: 0.15 });
+          _galleryObserver.observe(pGrid);
+        }
         if (state.gallery.length > 1) {
-          galleryAutoTimer = setInterval(() => { if (!galleryPaused && activeGalleryTab === "photo") stepGalleryCarousel(1); }, 3800);
+          galleryAutoTimer = setInterval(() => {
+            const modalOpen = !document.getElementById("universal-modal")?.classList.contains("hidden")
+              || !document.getElementById("admin-panel-modal")?.classList.contains("hidden")
+              || !document.getElementById("subpage-overlay")?.classList.contains("hidden");
+            if (!galleryPaused && _galleryInView && !document.hidden && !modalOpen && activeGalleryTab === "photo") {
+              stepGalleryCarousel(1);
+            }
+          }, 4200);
         }
       }
       if (hasVideos) {
@@ -6337,12 +6636,6 @@
           </button>`;
         }).join("");
       }
-      document.getElementById("important-links-list").innerHTML = meta.links.map((l) => `
-        <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 p-3 rounded-2xl edu-subtle hover:border-[var(--brand)] transition-colors text-xs sm:text-sm font-medium">
-          <span>${localizeBoardName(l.title)}</span><i data-lucide="arrow-up-right" class="w-4 h-4 brand-text shrink-0"></i>
-        </a>
-      `).join("");
-      if (window.lucide) lucide.createIcons();
     }
 
     let gallerySlideDir = 1;
@@ -6369,8 +6662,8 @@
             <div class="aspect-[4/3] overflow-hidden edu-subtle">
               <img src="${g.url}" alt="${g.title}" class="w-full h-full object-cover" />
             </div>
-            <div class="p-3.5 flex items-center justify-between gap-2">
-              <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1">${getItemText(g, "title")}</p>
+            <div class="uz-gal-caption-bar px-3.5 flex items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm font-semibold line-clamp-2 flex-1 leading-snug">${getItemText(g, "title")}</p>
               <div class="shrink-0">${renderLoveButtonHtml(rk)}</div>
             </div>
           </div>
@@ -6378,7 +6671,7 @@
       };
 
       pGrid.innerHTML = `
-        <div class="relative" onmouseenter="galleryPaused=true" onmouseleave="galleryPaused=false">
+        <div class="relative overflow-hidden" onmouseenter="galleryPaused=true" onmouseleave="galleryPaused=false">
           <div class="${animate ? (gallerySlideDir >= 0 ? 'uz-gal-track-next' : 'uz-gal-track-prev') : ''} grid ${len === 1 ? 'grid-cols-1 max-w-md mx-auto' : (len === 2 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-3')} gap-3 sm:gap-4 items-center py-2">
             ${indices.map((gi, pos) => cardHtml(gi, len === 1 ? true : (len === 2 ? pos === 0 : pos === 1))).join("")}
           </div>
@@ -6391,7 +6684,9 @@
           ` : ""}
         </div>
       `;
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide) {
+        try { lucide.createIcons({ nodes: [pGrid] }); } catch (e) { lucide.createIcons(); }
+      }
     }
 
     function openGalleryLightbox(idx) {
@@ -6484,33 +6779,21 @@
       `).join("");
     }
 
-    // Contact, Suggestion & Complaint Section (With Direct Gmail Forwarding)
+    // Suggestion & Complaint moved to "তথ্য ও সেবা" modal (No homepage duplication!)
     function renderFeedbackSection() {
       const sec = document.getElementById("feedback-section");
-      const show = state.visibility.feedback !== false && state.feedbackConfig?.enabled !== false;
-      sec.classList.toggle("hidden", !show);
-      if (!show) return;
-      document.getElementById("title-feedback").textContent = getSectionTitle("feedback");
-      const targetEmail = state.feedbackConfig?.forwardEmail || state.socials?.email || state.adminEmail || "";
-      const telNum = normalizeDigits(state.phone).replace(/[^\d+]/g, "");
-      const waNum = formatBdWhatsAppNumber(state.whatsapp || state.phone);
+      if (sec) sec.classList.add("hidden");
+    }
 
-      document.getElementById("feedback-box").innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div class="lg:col-span-5 space-y-4">
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">${t("fb_intro")}</p>
-            <div class="space-y-2.5 text-xs sm:text-sm">
-              ${state.address ? `<p class="flex items-center gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 brand-text shrink-0"></i><a href="${getMapOpenUrl() || '#'}" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--brand)] hover:underline">${getTVal("address", state.address)}</a></p>` : ""}
-              ${state.phone ? `<p class="flex items-center gap-2.5"><i data-lucide="phone" class="w-4 h-4 brand-text shrink-0"></i><a href="tel:${telNum}" class="hover:text-[var(--brand)] font-semibold">${fmtNum(state.phone)}</a></p>` : ""}
-              ${targetEmail ? `<p class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 brand-text shrink-0"></i><a href="mailto:${targetEmail}" class="hover:text-[var(--brand)] font-semibold">${targetEmail}</a></p>` : ""}
-            </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              ${telNum ? `<a href="tel:${telNum}" class="px-4 py-2 rounded-full brand-bg text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="phone-call" class="w-3.5 h-3.5"></i><span>${t("lbl_call")}</span></a>` : ""}
-              ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i><span>${t("lbl_whatsapp")}</span></a>` : ""}
-            </div>
+    function renderFeedbackModal() {
+      openUniversalModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="message-square-plus" class="w-5 h-5 brand-text"></i><span>${t("srv_feedback")}</span></h3>
+            <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
-
-          <form onsubmit="submitPublicFeedback(event)" class="lg:col-span-7 edu-subtle rounded-3xl p-5 space-y-3.5 text-sm">
+          <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">${t("fb_intro")}</p>
+          <form onsubmit="submitPublicFeedback(event)" class="space-y-3.5 text-sm">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <select id="fb-type" class="edu-input px-3.5 py-2.5 rounded-2xl text-xs font-semibold">
                 <option value="পরামর্শ">${t("fb_type_suggestion")}</option>
@@ -6520,7 +6803,7 @@
               <input id="fb-name" placeholder="${t('fb_name_ph')}" class="edu-input px-3.5 py-2.5 rounded-2xl text-xs" />
               <input id="fb-contact" placeholder="${t('fb_phone_ph')}" class="edu-input px-3.5 py-2.5 rounded-2xl text-xs" />
             </div>
-            <textarea id="fb-msg" rows="3" required placeholder="${t('fb_msg_ph')} *" class="edu-input w-full px-3.5 py-2.5 rounded-2xl text-sm"></textarea>
+            <textarea id="fb-msg" rows="4" required placeholder="${t('fb_msg_ph')} *" class="edu-input w-full px-3.5 py-2.5 rounded-2xl text-sm"></textarea>
             <div class="flex flex-wrap items-center justify-between gap-3">
               <label class="inline-flex items-center gap-2 text-xs text-zinc-500 cursor-pointer">
                 <input id="fb-anon" type="checkbox" class="accent-[var(--brand)]" />
@@ -6530,7 +6813,7 @@
             </div>
           </form>
         </div>
-      `;
+      `);
     }
 
     async function submitPublicFeedback(e) {
@@ -6558,25 +6841,26 @@
       }
 
       e.target.reset();
+      closeUniversalModal();
       showToast(t("fb_sent_msg"), 3500);
     }
 
     function renderAboutMapSection() {
       const sec = document.getElementById("about-map");
-      const hasHistory = Boolean((state.history || "").trim()), hasHours = Boolean((state.officeHours || "").trim());
-      const show = state.visibility.about !== false && (hasHistory || hasHours);
+      const hasHistory = Boolean((state.history || "").trim());
+      const show = state.visibility.about !== false && hasHistory;
       sec.classList.toggle("hidden", !show);
       if (!show) return;
 
       document.getElementById("title-about").textContent = getSectionTitle("about");
       const mapUrl = getMapOpenUrl();
       document.getElementById("about-map-grid").innerHTML = `
-        <div class="lg:col-span-12 edu-card rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row justify-between gap-6">
-          ${hasHistory ? `<div class="space-y-3 flex-1"><h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4 brand-text"></i><span>${t("history_title")}</span></h3><p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">${getTVal('history', state.history)}</p></div>` : ""}
-          <div class="lg:w-80 shrink-0 space-y-3">
-            ${hasHours ? `<div class="p-4 rounded-2xl edu-subtle space-y-1"><p class="text-xs font-bold brand-text flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${t("office_hours_title")}</p><p class="text-sm font-medium">${getTVal('officeHours', state.officeHours)}</p></div>` : ""}
-            ${state.address ? `<a href="${mapUrl || '#'}" target="_blank" rel="noopener noreferrer" class="p-4 rounded-2xl edu-subtle hover:border-[var(--brand)] flex items-start gap-2.5 text-xs sm:text-sm transition-colors"><i data-lucide="map-pin" class="w-4 h-4 brand-text shrink-0 mt-0.5"></i><div><p class="font-semibold">${getTVal('address', state.address)}</p><span class="text-[11px] brand-text font-semibold">${t("directions_btn")} →</span></div></a>` : ""}
+        <div class="lg:col-span-12 edu-card rounded-3xl p-6 sm:p-8 space-y-4">
+          <div class="space-y-3">
+            <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="landmark" class="w-4 h-4 brand-text"></i><span>${t("history_title")}</span></h3>
+            <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">${getTVal('history', state.history)}</p>
           </div>
+          ${mapUrl ? `<div class="pt-1"><a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold transition-colors"><i data-lucide="map-pin" class="w-3.5 h-3.5 brand-text"></i><span>${t("directions_btn")}</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i></a></div>` : ""}
         </div>
       `;
     }
@@ -6631,6 +6915,7 @@
       if (isMadrasahType(state.type)) items.push({ key: "zakat", icon: "calculator", title: t("srv_zakat") });
       if (sm.fund?.enabled) items.push({ key: "fund", icon: "landmark", title: getTVal("fundTitle", sm.fund.title || "অনুদান ও ব্যাংক তথ্য") });
       if (state.visibility.alumniEnabled) items.push({ key: "alumni", icon: "users", title: t("srv_alumni") });
+      if (state.feedbackConfig?.enabled !== false) items.push({ key: "feedback", icon: "message-square-plus", title: t("srv_feedback") });
 
       desktopBox.innerHTML = items.map((it) => `
         <button type="button" onclick="openServiceModal('${it.key}')" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer text-start">
@@ -6677,19 +6962,37 @@
     }
 
     function toggleServiceDropdown(force) { const m = document.getElementById("online-service-menu"); if (typeof force === "boolean") m.classList.toggle("hidden", !force); else m.classList.toggle("hidden"); }
-    document.addEventListener("click", (e) => { const w = document.getElementById("online-service-wrap"); if (w && !w.contains(e.target)) toggleServiceDropdown(false); });
-    function toggleMobileMenu(show) { document.getElementById("mobile-drawer").classList.toggle("hidden", !show); }
+    document.addEventListener("click", (e) => {
+      const w = document.getElementById("online-service-wrap"); if (w && !w.contains(e.target)) toggleServiceDropdown(false);
+      const lw = document.getElementById("lang-picker-wrap"); if (lw && !lw.contains(e.target)) toggleLangMenu(false);
+    });
+    function toggleMobileMenu(show, fromPop = false) {
+      const d = document.getElementById("mobile-drawer");
+      if (!d) return;
+      const wasHidden = d.classList.contains("hidden");
+      d.classList.toggle("hidden", !show);
+      if (show && wasHidden) _pushUiLayerHistory("drawer");
+      else if (!show && !wasHidden && !fromPop) _popUiLayerHistoryIfNeeded();
+    }
 
     // =====================================================================
     // 8. PUBLIC MODALS (MOBILE BOTTOM-SHEET + COMPACT MULTI-KITAB RESULT)
     // =====================================================================
     function openUniversalModal(html) {
+      const m = document.getElementById("universal-modal");
+      const wasHidden = m.classList.contains("hidden");
       const handle = `<div class="sm:hidden w-11 h-1.5 rounded-full bg-zinc-400/40 mx-auto mb-4"></div>`;
       document.getElementById("universal-modal-box").innerHTML = handle + html;
-      document.getElementById("universal-modal").classList.remove("hidden");
+      m.classList.remove("hidden");
+      if (wasHidden) _pushUiLayerHistory("modal");
       if (window.lucide) lucide.createIcons();
     }
-    function closeUniversalModal() { document.getElementById("universal-modal").classList.add("hidden"); }
+    function closeUniversalModal(fromPop = false) {
+      const m = document.getElementById("universal-modal");
+      if (!m || m.classList.contains("hidden")) return;
+      m.classList.add("hidden");
+      if (!fromPop) _popUiLayerHistoryIfNeeded();
+    }
 
     function openLightbox(url, title) {
       openUniversalModal(`
@@ -6707,38 +7010,34 @@
       const n = state.notices.find((x) => x.id === id); if (!n) return;
       openUniversalModal(`
         <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 no-print">
-            <span class="px-3 py-1 rounded-full text-xs font-semibold brand-soft brand-text">${localizeNoticeCategory(n.category)}</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="downloadNoticePosterPng('${n.id}')" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">${t("btn_poster")}</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-semibold brand-soft brand-text">${localizeNoticeCategory(n.category)}</span>
+              ${n.date ? `<span class="text-xs text-zinc-500">${fmtNum(n.date)}</span>` : ""}
+            </div>
+            <div class="flex items-center gap-1.5">
               <button type="button" onclick="shareContent('${n.title.replace(/'/g, "\\'")}', '${state.name.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">${t("btn_share")}</button>
-              <button type="button" onclick="downloadDocumentPdf('notice-doc-box', 'notice-${n.id}')" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">${t("btn_pdf")}</button>
-              <button type="button" onclick="printDocument('notice-doc-box')" class="px-3.5 py-1.5 rounded-full brand-bg text-white text-xs font-semibold cursor-pointer">${t("btn_print")}</button>
               <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
           </div>
 
-          <div id="notice-doc-box" class="p-6 rounded-2xl bg-white text-black border border-zinc-300 space-y-5">
-            ${getLetterheadHtml(t("doc_notice_title"))}
-            <div class="flex justify-between text-xs text-zinc-700">
-              <span>${t("lbl_dept")}: ${localizeNoticeCategory(n.category)}</span>
-              <span>${t("lbl_date")}: ${getDocDateString(n.date)}</span>
-            </div>
-            <h3 class="text-lg font-bold text-center underline">${getItemText(n, "title")}</h3>
-            <p class="text-sm leading-relaxed whitespace-pre-line">${getItemText(n, "body")}</p>
+          <div class="edu-subtle rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-lg sm:text-xl font-extrabold leading-snug">${getItemText(n, "title")}</h3>
+            <p class="text-sm sm:text-base leading-relaxed whitespace-pre-line text-zinc-700 dark:text-zinc-200">${getItemText(n, "body")}</p>
             ${n.attachment?.url ? (
               n.attachment.type === "image"
-                ? `<img src="${n.attachment.url}" class="w-full max-h-[500px] object-contain rounded-xl border border-zinc-300" />`
-                : `<div class="pt-2 no-print"><a href="${n.attachment.downloadUrl || n.attachment.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-zinc-900 text-white text-xs font-semibold">সংযুক্ত পিডিএফ দেখুন</a></div>`
+                ? `<img src="${n.attachment.url}" class="w-full max-h-[460px] object-contain rounded-xl border border-zinc-200 dark:border-zinc-800" />`
+                : `<div class="pt-1"><a href="${n.attachment.downloadUrl || n.attachment.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-full brand-bg text-white text-xs font-semibold">সংযুক্ত পিডিএফ দেখুন</a></div>`
             ) : ""}
-            <div class="pt-8 flex items-end justify-between border-t border-zinc-200">
-              <div id="notice-qr-box"></div>
-              <div class="text-end text-xs"><p class="font-bold">${state.head?.name || ""}</p><p>${localizeHeadTitle(state.head?.title || "")}</p></div>
-            </div>
+            ${state.head?.name ? `
+              <div class="pt-4 border-t border-zinc-200/70 dark:border-zinc-800 text-end text-xs">
+                <p class="font-bold">${getTVal('headName', state.head.name)}</p>
+                <p class="text-zinc-500">${localizeHeadTitle(state.head?.title || "")}</p>
+              </div>
+            ` : ""}
           </div>
         </div>
       `);
-      mountQRCode("notice-qr-box", `${state.name} | Notice: ${n.title} | ${n.date}`, 68);
     }
 
     function openServiceModal(service) {
@@ -6750,6 +7049,7 @@
       else if (service === "calendar") openCalendarSubpage();
       else if (service === "zakat") openZakatSubpage();
       else if (service === "alumni") renderAlumniModal();
+      else if (service === "feedback") renderFeedbackModal();
     }
 
     // 8A. GENERAL RESULT ENGINE (SUPPORTS MANY KITABS/SUBJECTS ON SINGLE A4 SHEET)
@@ -6991,7 +7291,9 @@
       const cooks = Array.isArray(b.cooks) ? b.cooks.filter((c) => c && (c.name || c.nameEn || c.nameAr)) : [];
       const hTel = normalizeDigits(b.headPhone).replace(/[^\d+]/g, "");
       const aTel = normalizeDigits(b.assistantPhone).replace(/[^\d+]/g, "");
-      const activeMeals = (b.meals || []).filter((m) => m.breakfast || m.lunch || m.snack || m.dinner);
+      const activeMeals = (b.meals || []).filter((m) => m.breakfast || m.morningSnack || m.lunch || m.snack || m.dinner);
+      const hasMorningSnack = activeMeals.some((m) => String(getItemText(m, "morningSnack") || "").trim());
+      const hasAfternoonSnack = activeMeals.some((m) => String(getItemText(m, "snack") || "").trim());
 
       const bWa = formatBdWhatsAppNumber(b.headPhone || state.whatsapp || state.phone);
       const bdChips = [
@@ -7081,8 +7383,9 @@
                   <tr class="border-b border-zinc-200 dark:border-zinc-800 text-zinc-500">
                     <th class="pb-2.5 text-start">${t("bd_day")}</th>
                     <th class="pb-2.5 text-start">${t("bd_breakfast")}</th>
+                    ${hasMorningSnack ? `<th class="pb-2.5 text-start">${t("bd_morning_snack")}</th>` : ""}
                     <th class="pb-2.5 text-start">${t("bd_lunch")}</th>
-                    <th class="pb-2.5 text-start">${t("bd_snack")}</th>
+                    ${hasAfternoonSnack ? `<th class="pb-2.5 text-start">${t("bd_snack")}</th>` : ""}
                     <th class="pb-2.5 text-start">${t("bd_dinner")}</th>
                   </tr>
                 </thead>
@@ -7091,8 +7394,9 @@
                     <tr>
                       <td class="py-3 font-bold brand-text whitespace-nowrap">${m.day}</td>
                       <td class="py-3">${getItemText(m, "breakfast") || "—"}</td>
+                      ${hasMorningSnack ? `<td class="py-3">${getItemText(m, "morningSnack") || "—"}</td>` : ""}
                       <td class="py-3">${getItemText(m, "lunch") || "—"}</td>
-                      <td class="py-3">${getItemText(m, "snack") || "—"}</td>
+                      ${hasAfternoonSnack ? `<td class="py-3">${getItemText(m, "snack") || "—"}</td>` : ""}
                       <td class="py-3">${getItemText(m, "dinner") || "—"}</td>
                     </tr>
                   `).join("")}
@@ -7463,7 +7767,7 @@
             <div id="al-approved-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
           <form id="al-view-reg" onsubmit="submitPublicAlumni(event)" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <input id="al-name" required placeholder="পূর্ণ নাম *" class="edu-input px-3.5 py-2.5 rounded-2xl" />
+            <input id="al-name" data-ac-person="1" data-ac-scope="alumni-public" data-ac-batch="al-batch" data-ac-desig="al-dept" required placeholder="পূর্ণ নাম *" class="edu-input px-3.5 py-2.5 rounded-2xl" />
             <input id="al-batch" required placeholder="ব্যাচ বা পাসের সন *" class="edu-input px-3.5 py-2.5 rounded-2xl" />
             <input id="al-dept" placeholder="বিভাগ" class="edu-input px-3.5 py-2.5 rounded-2xl" />
             <input id="al-prof" placeholder="বর্তমান পেশা" class="edu-input px-3.5 py-2.5 rounded-2xl" />
@@ -7690,21 +7994,138 @@
       ].filter((x) => x.allowed);
     }
 
+    function getAdminSubItemsFor(tabId) {
+      const isMad = isMadrasahType(state?.type);
+      const binCount = (state?.recycleBin || []).length;
+      if (tabId === "institute") {
+        return sessionRole !== "moderator"
+          ? [["info", "মূল তথ্য ও হিরো", "info"], ["features", "বৈশিষ্ট্য", "sparkles"], ["leadership", "প্রশাসন ও বাণী", "user-check"], ["gallery", "গ্যালারি ও ভিডিও", "images"], ["faq", "প্রশ্ন ও মতামত", "help-circle"]]
+          : [["gallery", "গ্যালারি ও ভিডিও", "images"]];
+      }
+      if (tabId === "people") {
+        return [["teachers", "শিক্ষক-শিক্ষিকা", "users"], ["committee", "পরিচালনা পর্ষদ", "shield-check"], ["achievers", "কৃতী শিক্ষার্থী", "award"]];
+      }
+      if (tabId === "academic") {
+        const arr = [];
+        if (sessionRole !== "moderator" || hasModPerm("notices")) arr.push(["notices", "নোটিশ ও ডাউনলোড", "megaphone"]);
+        if (sessionRole !== "moderator") arr.push(["depts", "বিভাগ ও শ্রেণি", "layers"]);
+        if (sessionRole !== "moderator") arr.push(["admission", "ভর্তি তথ্য", "clipboard-check"]);
+        if (sessionRole !== "moderator" || hasModPerm("routine")) arr.push(["routine", "রুটিন ও ক্যালেন্ডার", "calendar-clock"]);
+        if (sessionRole !== "moderator" || hasModPerm("notices")) arr.push(["literature", isMad ? "সাহিত্য ও দেয়ালিকা" : "সাহিত্য ও ম্যাগাজিন", "book-open"]);
+        if (sessionRole !== "moderator" && !isMad) arr.push(["sports", "খেলাধুলা ও সংস্কৃতি", "trophy"]);
+        return arr;
+      }
+      if (tabId === "results") {
+        return [["students", "শিক্ষার্থী তালিকা", "users"], ["entry", "রেজাল্ট এন্ট্রি", "file-spreadsheet"], ["merit", "মেধাতালিকা", "award"], ["settings", "বিষয় ও গ্রেডিং", "sliders"]];
+      }
+      if (tabId === "special") {
+        const arr = [["feedback", "পরামর্শ ও অভিযোগ", "inbox"]];
+        if (isMad) arr.push(["qa", "দারুল ইফতা", "message-circle-question"]);
+        arr.push(["alumni", "প্রাক্তন শিক্ষার্থী", "graduation-cap"]);
+        arr.push(["boarding", isMad ? "বোর্ডিং ও খাবার" : "ছাত্রাবাস ও খাবার", "utensils"]);
+        arr.push(["fund", "অনুদান ও ব্যাংক", "landmark"]);
+        arr.push(["calendar", "কাউন্টডাউন ঘড়ি", "timer"]);
+        return arr;
+      }
+      if (tabId === "design") {
+        return [
+          ["theme", "রঙ, লেআউট ও ছবি", "palette"],
+          ["lang", "ভাষা ও অটো-অনুবাদ", "languages"],
+          ["sections", "হোমপেজ সেকশন", "layout-list"],
+          ["security", "মডারেটর ও পাসওয়ার্ড", "lock"],
+          ["bin", binCount ? `রিসাইকেল বিন • ${toBnDigits(binCount)}` : "রিসাইকেল বিন", "trash-2"]
+        ];
+      }
+      return [];
+    }
+
+    function getActiveSubKeyFor(tabId) {
+      if (tabId === "institute") return activeInstSubTab;
+      if (tabId === "people") return activePeopleSubTab;
+      if (tabId === "academic") return activeAcademicAdminSubTab;
+      if (tabId === "results") return activeResultInnerTab;
+      if (tabId === "special") return activeSpecialSubTab;
+      if (tabId === "design") return activeDesignSubTab;
+      return "";
+    }
+
+    function setActiveSubKeyFor(tabId, subKey) {
+      if (tabId === "institute") activeInstSubTab = subKey;
+      else if (tabId === "people") activePeopleSubTab = subKey;
+      else if (tabId === "academic") activeAcademicAdminSubTab = subKey;
+      else if (tabId === "results") activeResultInnerTab = subKey;
+      else if (tabId === "special") activeSpecialSubTab = subKey;
+      else if (tabId === "design") activeDesignSubTab = subKey;
+    }
+
+    function selectAdminNav(tabId, subKey = "", fromMobileMenu = false) {
+      _bulkModeKind = "";
+      _bulkSelectedIndices.clear();
+      activeAdminTab = tabId;
+      const subs = getAdminSubItemsFor(tabId);
+      if (subKey) {
+        setActiveSubKeyFor(tabId, subKey);
+        if (window.innerWidth < 640 && adminMobileLevel < 2) {
+          adminMobileLevel = 2;
+          _pushUiLayerHistory("admin-lvl-2");
+        }
+      } else if (fromMobileMenu && window.innerWidth < 640) {
+        if (subs.length > 1) {
+          adminMobileLevel = 1;
+          _pushUiLayerHistory("admin-lvl-1");
+        } else {
+          if (subs.length === 1) setActiveSubKeyFor(tabId, subs[0][0]);
+          adminMobileLevel = 2;
+          _pushUiLayerHistory("admin-lvl-2");
+        }
+      } else if (subs.length && !subs.some((x) => x[0] === getActiveSubKeyFor(tabId))) {
+        setActiveSubKeyFor(tabId, subs[0][0]);
+      }
+      renderAdminTabs();
+      renderAdminBody();
+      const body = document.getElementById("admin-tab-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    function adminMobileGoBack(fromPop = false) {
+      if (adminMobileLevel === 2) {
+        const subs = getAdminSubItemsFor(activeAdminTab);
+        adminMobileLevel = subs.length > 1 ? 1 : 0;
+        if (!fromPop) _popUiLayerHistoryIfNeeded();
+      } else if (adminMobileLevel === 1) {
+        adminMobileLevel = 0;
+        if (!fromPop) _popUiLayerHistoryIfNeeded();
+      } else {
+        closeAdminPanel(fromPop);
+        return;
+      }
+      renderAdminTabs();
+      renderAdminBody();
+    }
+
     function openAdminPanel() {
       const tabs = getAllowedAdminTabs();
       if (!tabs.some((x) => x.id === activeAdminTab)) activeAdminTab = tabs[0].id;
-      const badge = document.getElementById("admin-role-badge"), heading = document.getElementById("admin-panel-heading");
-      if (sessionRole === "master") { heading.textContent = "মাস্টার প্যানেল"; badge.textContent = "সুপার অ্যাডমিন"; }
-      else if (sessionRole === "moderator") { heading.textContent = sessionUser?.name || "মডারেটর"; badge.textContent = "মডারেটর"; }
-      else { heading.textContent = "অ্যাডমিন প্যানেল"; badge.textContent = "অ্যাডমিন"; }
-      document.getElementById("admin-panel-modal").classList.remove("hidden");
-      toggleAdminMoreSheet(false);
+      adminMobileLevel = 0;
+      const badge = document.getElementById("admin-role-badge");
+      const sHead = document.getElementById("admin-sidebar-heading");
+      const roleTitle = sessionRole === "master" ? "মাস্টার প্যানেল" : (sessionRole === "moderator" ? (sessionUser?.name || "মডারেটর") : "অ্যাডমিন প্যানেল");
+      const roleTag = sessionRole === "master" ? "সুপার অ্যাডমিন" : (sessionRole === "moderator" ? "মডারেটর" : "অ্যাডমিন");
+      if (sHead) sHead.textContent = roleTitle;
+      if (badge) badge.textContent = roleTag;
+      const modal = document.getElementById("admin-panel-modal");
+      const wasHidden = modal.classList.contains("hidden");
+      modal.classList.remove("hidden");
+      if (wasHidden) _pushUiLayerHistory("admin");
       renderAdminTabs(); renderAdminBody();
       if (cloudConnected && !isSamplePreview) syncCloudInboxToState(false);
     }
-    function _closeAdminModalOnly() { toggleAdminMoreSheet(false); hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
-    function closeAdminPanel() {
+    function _closeAdminModalOnly() { hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
+    function closeAdminPanel(fromPop = false) {
+      const modal = document.getElementById("admin-panel-modal");
+      const wasVisible = modal && !modal.classList.contains("hidden");
       _closeAdminModalOnly();
+      if (wasVisible && !fromPop) _popUiLayerHistoryIfNeeded();
       if (sessionRole && state?.langSettings?.autoTranslateMode !== false && !isSamplePreview) {
         const extraLangs = getEnabledAdminLangs().filter((c) => c !== "bn");
         if (extraLangs.some((lc) => _collectTranslationTasks(lc, false).length > 0)) {
@@ -7715,74 +8136,70 @@
     function logoutAdminPanel() { sessionRole = null; sessionUser = null; closeAdminPanel(); bootApp(); showToast("লগআউট সম্পন্ন"); }
 
     function jumpAdminTo(tab, sub = "") {
-      activeAdminTab = tab;
-      if (tab === "institute" && sub) activeInstSubTab = sub;
-      if (tab === "people" && sub) activePeopleSubTab = sub;
-      if (tab === "academic" && sub) activeAcademicAdminSubTab = sub;
-      if (tab === "results" && sub) activeResultInnerTab = sub;
-      if (tab === "special" && sub) activeSpecialSubTab = sub;
-      if (tab === "design" && sub) activeDesignSubTab = sub;
-      toggleAdminMoreSheet(false);
-      renderAdminTabs(); renderAdminBody();
+      selectAdminNav(tab, sub, false);
     }
 
-    function toggleAdminMoreSheet(show) {
-      const sheet = document.getElementById("admin-more-sheet");
-      if (!sheet) return;
-      if (!show) { sheet.classList.add("hidden"); return; }
-      const allowed = getAllowedAdminTabs();
-      const extraTabs = allowed.slice(4);
-      const box = document.getElementById("admin-more-sheet-box");
-      if (box) {
-        box.innerHTML = `
-          <div class="w-10 h-1 rounded-full bg-zinc-400/40 mx-auto mb-2"></div>
-          <div class="flex items-center justify-between pb-1">
-            <span class="text-xs font-bold brand-text">আরও মেনু</span>
-            <button type="button" onclick="toggleAdminMoreSheet(false)" class="w-7 h-7 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            ${extraTabs.map((t) => `
-              <button type="button" onclick="activeAdminTab='${t.id}'; toggleAdminMoreSheet(false); renderAdminTabs(); renderAdminBody();" class="p-3 rounded-2xl flex items-center gap-2.5 text-xs font-bold cursor-pointer ${activeAdminTab === t.id ? 'brand-bg text-white shadow-sm' : 'edu-subtle'}">
-                <i data-lucide="${t.icon}" class="w-4 h-4 shrink-0 ${activeAdminTab === t.id ? 'text-white' : 'brand-text'}"></i>
-                <span class="truncate">${t.label}</span>
-              </button>
-            `).join("")}
-          </div>
-        `;
-      }
-      sheet.classList.remove("hidden");
-      if (window.lucide) lucide.createIcons();
-    }
+    function toggleAdminMoreSheet() {}
 
     function renderAdminTabs() {
       const allowed = getAllowedAdminTabs();
-      const bar = document.getElementById("admin-tabs-bar");
-      if (bar) {
-        bar.innerHTML = allowed.map((tab) => `
-          <button type="button" onclick="activeAdminTab='${tab.id}'; renderAdminTabs(); renderAdminBody();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${activeAdminTab === tab.id ? 'brand-bg text-white shadow-sm' : 'edu-subtle text-zinc-500 hover:border-[var(--brand)]'}">${tab.label}</button>
-        `).join("");
+      const sNav = document.getElementById("admin-sidebar-nav");
+      const inboxCount = (state?.feedbackConfig?.items?.length || 0) + (state?.specialModules?.qa?.items || []).filter((x) => !x.published).length;
+
+      if (sNav) {
+        sNav.innerHTML = allowed.map((tab) => {
+          const isActive = activeAdminTab === tab.id;
+          const subs = getAdminSubItemsFor(tab.id);
+          const curSub = getActiveSubKeyFor(tab.id);
+          return `
+            <div class="space-y-0.5">
+              <button type="button" onclick="selectAdminNav('${tab.id}')" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs font-bold cursor-pointer transition-colors ${isActive ? 'brand-bg text-white shadow-sm' : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800/70'}">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <i data-lucide="${tab.icon}" class="w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'brand-text'}"></i>
+                  <span class="truncate">${tab.label}</span>
+                </span>
+                ${tab.id === 'special' && inboxCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-rose-500 text-white'}">${toBnDigits(inboxCount)}</span>` : (subs.length ? `<i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform ${isActive ? 'rotate-180 opacity-90' : 'opacity-40'}"></i>` : '')}
+              </button>
+              ${isActive && subs.length ? `
+                <div class="pl-4 pr-1 py-1 space-y-0.5 border-l-2 border-[var(--brand-border)] ml-4">
+                  ${subs.map(([sk, slbl, sic]) => `
+                    <button type="button" onclick="selectAdminNav('${tab.id}','${sk}')" class="w-full px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-[11px] font-semibold cursor-pointer transition-colors ${curSub === sk ? 'brand-soft brand-text font-bold' : 'text-zinc-500 hover:text-[var(--text-main)]'}">
+                      <i data-lucide="${sic || 'circle'}" class="w-3.5 h-3.5 shrink-0"></i>
+                      <span class="truncate">${slbl}</span>
+                    </button>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
       }
-      const mNav = document.getElementById("admin-mobile-bottom-nav");
-      if (mNav) {
-        const direct = allowed.length <= 5 ? allowed : allowed.slice(0, 4);
-        const hasMore = allowed.length > 5;
-        const moreActive = hasMore && allowed.slice(4).some((x) => x.id === activeAdminTab);
-        mNav.innerHTML = direct.map((tab) => `
-          <button type="button" onclick="activeAdminTab='${tab.id}'; toggleAdminMoreSheet(false); renderAdminTabs(); renderAdminBody();" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition-colors cursor-pointer ${activeAdminTab === tab.id ? 'brand-text font-bold' : 'text-zinc-500'}">
-            <span class="w-8 h-6 rounded-full flex items-center justify-center ${activeAdminTab === tab.id ? 'brand-soft' : ''}"><i data-lucide="${tab.icon}" class="w-4 h-4"></i></span>
-            <span class="text-[10px] leading-tight truncate max-w-[60px]">${tab.short || tab.label}</span>
-          </button>
-        `).join("") + (hasMore ? `
-          <button type="button" onclick="toggleAdminMoreSheet(true)" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-1 rounded-xl transition-colors cursor-pointer ${moreActive ? 'brand-text font-bold' : 'text-zinc-500'}">
-            <span class="relative w-8 h-6 rounded-full flex items-center justify-center ${moreActive ? 'brand-soft' : ''}">
-              <i data-lucide="layout-grid" class="w-4 h-4"></i>
-              ${((state?.feedbackConfig?.items?.length || 0) + (state?.specialModules?.qa?.items || []).filter((x) => !x.published).length) > 0 ? `<span class="absolute top-0 right-1 w-2 h-2 rounded-full bg-rose-500"></span>` : ''}
-            </span>
-            <span class="text-[10px] leading-tight">আরও</span>
-          </button>
-        ` : "");
-        if (window.lucide) lucide.createIcons();
+
+      // Update Top Header Breadcrumb & Mobile Back Button
+      const heading = document.getElementById("admin-panel-heading");
+      const backBtn = document.getElementById("admin-mobile-back-btn");
+      const mobIcon = document.getElementById("admin-mobile-icon");
+      const curTab = allowed.find((x) => x.id === activeAdminTab) || allowed[0];
+      const curSubs = getAdminSubItemsFor(activeAdminTab);
+      const curSubObj = curSubs.find((x) => x[0] === getActiveSubKeyFor(activeAdminTab));
+      const isMobile = window.innerWidth < 640;
+
+      if (heading) {
+        if (isMobile) {
+          if (adminMobileLevel === 0) heading.textContent = sessionRole === "master" ? "মাস্টার প্যানেল" : "অ্যাডমিন প্যানেল";
+          else if (adminMobileLevel === 1) heading.textContent = curTab?.label || "মেনু";
+          else heading.textContent = curSubObj ? curSubObj[1] : (curTab?.label || "অ্যাডমিন");
+        } else {
+          heading.textContent = curSubObj ? `${curTab?.label || ""} › ${curSubObj[1]}` : (curTab?.label || "অ্যাডমিন প্যানেল");
+        }
       }
+      if (backBtn && mobIcon) {
+        const showBack = isMobile && adminMobileLevel > 0;
+        backBtn.classList.toggle("hidden", !showBack);
+        backBtn.classList.toggle("flex", showBack);
+        mobIcon.classList.toggle("hidden", showBack);
+      }
+      if (window.lucide) lucide.createIcons();
     }
 
     function changeAdminInstitutionType(newType) {
@@ -7803,15 +8220,7 @@
       showToast("প্রতিষ্ঠানের ধরন ও নিয়ম আপডেট হয়েছে");
     }
 
-    function renderSubTabsRow(items, activeKey, setterVar) {
-      return `
-        <div class="flex flex-nowrap overflow-x-auto no-scrollbar gap-1.5 pb-1">
-          ${items.map(([k, lbl]) => `
-            <button type="button" onclick="${setterVar}='${k}'; renderAdminBody();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-all ${activeKey === k ? 'brand-bg text-white shadow-sm' : 'edu-subtle text-zinc-500 hover:border-[var(--brand)]'}">${lbl}</button>
-          `).join("")}
-        </div>
-      `;
-    }
+    function renderSubTabsRow() { return ""; }
 
     function renderInnerToggle(items, activeKey, setterVar) {
       return `
@@ -7839,6 +8248,63 @@
       const teacherDatalist = `<datalist id="teachers-datalist">${(state.teachers || []).map((x) => `<option value="${x.name}"></option>`).join("")}</datalist>`;
       const editDir = (adminEditLang === "ar" || adminEditLang === "ur") ? "rtl" : "ltr";
       const langHint = "";
+
+      renderAdminTabs();
+
+      // MOBILE TELEGRAM-STYLE 3-LEVEL DRILL-DOWN (Level 0: Main Menu, Level 1: Sub Menu)
+      if (window.innerWidth < 640 && adminMobileLevel < 2) {
+        const allowed = getAllowedAdminTabs();
+        const inboxCount = (state?.feedbackConfig?.items?.length || 0) + (state?.specialModules?.qa?.items || []).filter((x) => !x.published).length;
+        if (adminMobileLevel === 0) {
+          body.innerHTML = `
+            <div class="space-y-4 text-sm">
+              ${isSamplePreview ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-400 font-semibold">আপনি ডেমো স্যাম্পল মোডে আছেন — পরিবর্তন স্থায়ীভাবে সেভ হবে না।</div>` : ""}
+              <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits((state.students || []).length)}</p></div>
+                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
+                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
+              </div>
+              <div class="edu-subtle rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-[#1F1F24]">
+                ${allowed.map((tab) => {
+                  const subs = getAdminSubItemsFor(tab.id);
+                  const subPreview = subs.slice(0, 3).map((x) => x[1]).join(" • ");
+                  return `
+                  <button type="button" onclick="selectAdminNav('${tab.id}', '', true)" class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-start hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <span class="w-9 h-9 rounded-2xl brand-soft brand-text flex items-center justify-center shrink-0"><i data-lucide="${tab.icon}" class="w-4 h-4"></i></span>
+                      <div class="min-w-0">
+                        <p class="font-bold text-sm truncate">${tab.label}</p>
+                        ${subPreview ? `<p class="text-[11px] text-zinc-500 truncate mt-0.5">${subPreview}</p>` : ''}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      ${tab.id === 'special' && inboxCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">${toBnDigits(inboxCount)}</span>` : ''}
+                      <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400"></i>
+                    </div>
+                  </button>`;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        } else {
+          const subs = getAdminSubItemsFor(activeAdminTab);
+          body.innerHTML = `
+            <div class="edu-subtle rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-[#1F1F24] text-sm">
+              ${subs.map(([sk, slbl, sic]) => `
+                <button type="button" onclick="selectAdminNav('${activeAdminTab}', '${sk}', true)" class="w-full px-4 py-4 flex items-center justify-between gap-3 text-start hover:bg-zinc-200/40 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-9 h-9 rounded-2xl brand-soft brand-text flex items-center justify-center shrink-0"><i data-lucide="${sic || 'circle'}" class="w-4 h-4"></i></span>
+                    <span class="font-bold text-sm truncate">${slbl}</span>
+                  </div>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+                </button>
+              `).join("")}
+            </div>
+          `;
+        }
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
 
       // =================================================================
       // TAB 1: DASHBOARD (HOME)
@@ -7941,19 +8407,10 @@
                   </div>
                   <div>
                     <label class="block text-zinc-500 mb-1">শিক্ষার্থী ধরন</label>
-                    <select onchange="state.studentMode=this.value; if(this.value==='ছাত্র ও ছাত্রী'||this.value==='ছাত্র ও ছাত্রী — পৃথক শাখা'){ state.lowerClassCoEd=false; } saveState(); renderAll(); renderAdminBody();" class="edu-input w-full px-3.5 py-2.5 rounded-xl">
-                      ${["শুধু ছাত্র", "শুধু ছাত্রী", "ছাত্র ও ছাত্রী", "ছাত্র ও ছাত্রী — পৃথক শাখা", ...(state.studentMode === "শুধু ছাত্র (নূরানিতে ছাত্রীসহ)" ? ["শুধু ছাত্র (নূরানিতে ছাত্রীসহ)"] : [])].map((m) => `<option value="${m}" ${state.studentMode === m ? 'selected' : ''}>${m}</option>`).join("")}
+                    <select onchange="state.studentMode=this.value; state.lowerClassCoEd=false; saveState(); renderAll(); renderAdminBody();" class="edu-input w-full px-3.5 py-2.5 rounded-xl">
+                      ${["শুধু ছাত্র", "শুধু ছাত্রী", "ছাত্র ও ছাত্রী", "ছাত্র ও ছাত্রী — পৃথক শাখা"].map((m) => `<option value="${m}" ${state.studentMode === m ? 'selected' : ''}>${m}</option>`).join("")}
                     </select>
                   </div>
-                  ${(state.studentMode === "শুধু ছাত্র" || state.studentMode === "শুধু ছাত্রী") ? `
-                    <div class="sm:col-span-2 edu-card rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
-                      <label class="inline-flex items-center gap-2 font-semibold cursor-pointer shrink-0">
-                        <input type="checkbox" ${state.lowerClassCoEd ? 'checked' : ''} onchange="state.lowerClassCoEd=this.checked; saveState(); renderAll(); renderAdminBody();" class="accent-[var(--brand)]" />
-                        <span>নিম্ন শ্রেণিতে ছাত্র-ছাত্রী উভয়ই অধ্যয়ন করে</span>
-                      </label>
-                      ${state.lowerClassCoEd ? `<input dir="${editDir}" value="${String(getAdminFieldVal('lowerClassCoEdRange', state.lowerClassCoEdRange || '')).replace(/"/g, '&quot;')}" oninput="setAdminFieldVal('lowerClassCoEdRange', this.value, (v)=>{ state.lowerClassCoEdRange=v; })" placeholder="${isMad ? 'যেমন: মক্তব ও নূরানী' : 'যেমন: ১ম – ৫ম শ্রেণি'}" class="edu-input flex-1 px-3 py-1.5 rounded-lg" />` : ''}
-                    </div>
-                  ` : ""}
                   <div><label class="block text-zinc-500 mb-1">${meta.codeLabel}</label><input value="${state.codeValue}" oninput="state.codeValue=this.value; saveState(); renderAll();" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
                   ${!isMad ? `<div><label class="block text-zinc-500 mb-1">এমপিও কোড</label><input value="${state.mpoCode || ''}" oninput="state.mpoCode=this.value; saveState(); renderAll();" placeholder="ঐচ্ছিক" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>` : ""}
                   <div><label class="block text-zinc-500 mb-1">প্রতিষ্ঠাকাল</label><input value="${state.estYear}" oninput="state.estYear=this.value; saveState(); renderAll();" class="edu-input w-full px-3.5 py-2.5 rounded-xl" /></div>
@@ -8262,7 +8719,7 @@
 
                 ${renderBulkBarHtml("teachers", state.teachers.map((_, i) => i))}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  ${state.teachers.map((x, i) => `<div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2.5 min-w-0">${renderBulkCheckHtml("teachers", i)}<img src="${x.photo || getSmartAvatar(x.gender === 'শিক্ষিকা' ? 'female' : 'male')}" class="w-9 h-9 rounded-xl object-cover edu-subtle shrink-0" /><div class="min-w-0"><p class="font-bold truncate">${getEditItemField(x, 'name') || x.name}</p><p class="text-zinc-500 truncate">${getEditItemField(x, 'designation') || x.designation}${(getEditItemField(x, 'dept') || x.dept) ? ` • ${getEditItemField(x, 'dept') || x.dept}` : ''}</p></div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('teacher', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="softDeleteItem('teachers', ${i}, 'শিক্ষক')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div></div>`).join("")}
+                  ${state.teachers.map((x, i) => `<div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2.5 min-w-0">${renderBulkCheckHtml("teachers", i)}<span class="w-5 h-5 rounded-full edu-subtle text-[10px] font-bold flex items-center justify-center shrink-0 text-zinc-500">${toBnDigits(i + 1)}</span><img src="${x.photo || getSmartAvatar(x.gender === 'শিক্ষিকা' ? 'female' : 'male')}" class="w-9 h-9 rounded-xl object-cover edu-subtle shrink-0" /><div class="min-w-0"><p class="font-bold truncate">${getEditItemField(x, 'name') || x.name}</p><p class="text-zinc-500 truncate">${getEditItemField(x, 'designation') || x.designation}${(getEditItemField(x, 'dept') || x.dept) ? ` • ${getEditItemField(x, 'dept') || x.dept}` : ''}</p></div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('teacher', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="softDeleteItem('teachers', ${i}, 'শিক্ষক')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div></div>`).join("")}
                 </div>
               </div>
             ` : ""}
@@ -8441,7 +8898,6 @@
                           </div>
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
-                          <button type="button" onclick="downloadNoticePosterPng('${n.id}')" class="px-2.5 py-1 rounded-full brand-soft brand-text font-semibold cursor-pointer">পোস্টার</button>
                           <button type="button" onclick="openAdminEditPopup('notice', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button>
                           <button type="button" onclick="softDeleteItem('notices', ${i}, 'নোটিশ')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
                         </div>
@@ -8759,10 +9215,10 @@
                       </select>
                       <input id="lt-title" dir="${el && el.lang === 'ar' ? 'rtl' : 'ltr'}" value="${el ? String(el.title || '').replace(/"/g, '&quot;') : ''}" required placeholder="লেখার শিরোনাম *" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2 text-sm" />
                       <input id="lt-cat" list="lit-cats" value="${el ? el.category : ''}" required placeholder="বিভাগ • গদ্য / পদ্য / দেয়ালিকা *" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                      <datalist id="lit-cats"><option value="দেয়ালিকা"></option><option value="গদ্য"></option><option value="পদ্য"></option><option value="প্রবন্ধ"></option><option value="সম্পাদকীয়"></option><option value="সীরাত"></option><option value="কবিতা"></option></datalist>
+                      <datalist id="lit-cats"><option value="পদ্য"></option><option value="গদ্য"></option><option value="কৌতুক"></option><option value="বাণী"></option><option value="সম্পাদকীয়"></option><option value="প্রবন্ধ"></option><option value="গল্প"></option><option value="কবিতা"></option><option value="সীরাত"></option><option value="দেয়ালিকা"></option></datalist>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input id="lt-author" dir="${el && el.lang === 'ar' ? 'rtl' : 'ltr'}" data-ac-person="1" data-ac-desig="lt-role" value="${el ? String(el.author || '').replace(/"/g, '&quot;') : ''}" required placeholder="লেখকের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="lt-author" dir="${el && el.lang === 'ar' ? 'rtl' : 'ltr'}" data-ac-person="1" data-ac-scope="author" data-ac-desig="lt-role" value="${el ? String(el.author || '').replace(/"/g, '&quot;') : ''}" required placeholder="লেখকের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
                       <input id="lt-role" dir="${el && el.lang === 'ar' ? 'rtl' : 'ltr'}" value="${el ? String(el.authorRole || '').replace(/"/g, '&quot;') : ''}" placeholder="পরিচয় • শিক্ষক বা শ্রেণি" class="edu-input px-3.5 py-2.5 rounded-xl" />
                     </div>
                     <textarea id="lt-body" dir="${el && el.lang === 'ar' ? 'rtl' : 'ltr'}" rows="5" required placeholder="মূল লেখা লিখুন *" class="edu-input w-full px-3.5 py-2.5 rounded-xl">${el ? el.body : ''}</textarea>
@@ -8890,6 +9346,9 @@
                     ${[...new Set([...(state.academicYears || ["২০২৬"]), ...(es?.sessionYear ? [es.sessionYear] : [])])].map((yr) => `<option value="${yr}" ${(es?.sessionYear || (state.academicYears || ["২০২৬"])[0]) === yr ? 'selected' : ''}>বর্ষ: ${yr}</option>`).join("")}
                   </select>
                   <select id="st-class" required onchange="prefillAutoStudentIds()" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">${classOptionsHtml(es ? es.className : '')}</select>
+                  <select id="st-gender" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">
+                    ${["ছাত্র", "ছাত্রী"].map((g) => `<option value="${g}" ${(es?.gender || (state.studentMode === 'শুধু ছাত্রী' ? 'ছাত্রী' : 'ছাত্র')) === g ? 'selected' : ''}>${g}</option>`).join("")}
+                  </select>
                   <input id="st-name" value="${es ? es.name : ''}" required placeholder="শিক্ষার্থীর নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
                   <input id="st-father" value="${es ? (es.father || '') : ''}" placeholder="পিতার নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
                   <input id="st-roll" value="${es ? es.roll : ''}" placeholder="রোল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
@@ -8897,7 +9356,7 @@
                   <input id="st-gphone" value="${es ? (es.guardianPhone || '') : ''}" placeholder="অভিভাবকের মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
                   <input id="st-blood" value="${es ? (es.bloodGroup || '') : ''}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
                   <input id="st-section" value="${es ? (es.section || '') : ''}" placeholder="শাখা বা শিফট" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-address" value="${es ? (es.address || '') : ''}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-3" />
+                  <input id="st-address" value="${es ? (es.address || '') : ''}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
                   <div class="sm:col-span-3 flex flex-wrap items-center gap-2">
                     <img id="st-photo-prev" src="${es?.photo || ''}" class="${es?.photo ? '' : 'hidden'} w-10 h-10 rounded-xl object-cover edu-card shrink-0" />
                     <label class="px-3.5 py-2 rounded-full edu-card font-semibold cursor-pointer">ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 260, (u)=>{ window._tempStudentPhoto=u; setLivePreviewImg('st-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
@@ -8907,9 +9366,15 @@
                 </form>
 
                 ${(() => {
-                  const stPairs = studentsList.map((st, i) => ({ st, i })).filter(({ st }) => (!activeStudentYearFilter || st.sessionYear === activeStudentYearFilter) && (!activeStudentClassFilter || st.className === activeStudentClassFilter));
+                  const sq = activeStudentSearch.trim().toLowerCase();
+                  const stPairs = studentsList.map((st, i) => ({ st, i })).filter(({ st }) =>
+                    (!activeStudentYearFilter || st.sessionYear === activeStudentYearFilter)
+                    && (!activeStudentClassFilter || st.className === activeStudentClassFilter)
+                    && (!sq || String(st.name || '').toLowerCase().includes(sq) || normalizeDigits(st.roll).includes(normalizeDigits(sq)) || normalizeDigits(st.studentId).includes(normalizeDigits(sq)))
+                  );
                   const stClasses = [...new Set(studentsList.map((s) => s.className).filter(Boolean))];
                   const fltHtml = `
+                    <input value="${_escAttr(activeStudentSearch)}" oninput="activeStudentSearch=this.value; renderAdminBody(); const el=document.getElementById('adm-st-search'); if(el){ el.focus(); el.setSelectionRange(el.value.length, el.value.length); }" id="adm-st-search" placeholder="নাম, রোল বা আইডি খুঁজুন" class="edu-input px-3 py-1.5 rounded-full w-40 sm:w-48" />
                     <select onchange="activeStudentYearFilter=this.value; _bulkSelectedIndices.clear(); renderAdminBody();" class="edu-input px-3 py-1.5 rounded-full font-semibold">
                       <option value="">সকল শিক্ষাবর্ষ</option>
                       ${[...new Set([...(state.academicYears || []), ...studentsList.map((s) => s.sessionYear).filter(Boolean)])].map((yr) => `<option value="${yr}" ${activeStudentYearFilter === yr ? 'selected' : ''}>${yr}</option>`).join("")}
@@ -8921,12 +9386,13 @@
                   `;
                   return renderBulkBarHtml("students", stPairs.map((x) => x.i), fltHtml) + `
                     <div class="space-y-2">
-                      ${stPairs.map(({ st, i }) => `
+                      ${stPairs.map(({ st, i }, sIdx) => `
                         <div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
-                          <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1" onclick="openAdminStudentProfile(${i})">
                             ${renderBulkCheckHtml("students", i)}
+                            <span class="w-6 h-6 rounded-full edu-subtle text-[10px] font-bold flex items-center justify-center shrink-0 text-zinc-500">${toBnDigits(sIdx + 1)}</span>
                             ${st.photo ? `<img src="${st.photo}" class="w-9 h-9 rounded-xl object-cover edu-subtle shrink-0" />` : ''}
-                            <div class="min-w-0"><p class="font-bold text-sm truncate">${st.name} • রোল ${st.roll}</p><p class="text-zinc-500 truncate">${st.className}${st.sessionYear ? ` • ${st.sessionYear}` : ''}${st.studentId ? ` • ${idLbl}: ${st.studentId}` : ''}${st.father ? ` • পিতা: ${st.father}` : ''}</p></div>
+                            <div class="min-w-0"><p class="font-bold text-sm truncate">${st.name} • রোল ${st.roll}</p><p class="text-zinc-500 truncate">${st.className}${st.gender ? ` • ${st.gender}` : ''}${st.sessionYear ? ` • ${st.sessionYear}` : ''}${st.studentId ? ` • ${idLbl}: ${st.studentId}` : ''}</p></div>
                           </div>
                           <div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('student', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="softDeleteItem('students', ${i}, 'শিক্ষার্থী')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div>
                         </div>
@@ -9008,9 +9474,9 @@
                 const fltHtml = resClasses.length > 1 ? `<select onchange="activeResultClassFilter=this.value; _bulkSelectedIndices.clear(); renderAdminBody();" class="edu-input px-3 py-1.5 rounded-full font-semibold"><option value="">সকল শ্রেণি</option>${resClasses.map((c) => `<option value="${_escAttr(c)}" ${activeResultClassFilter === c ? 'selected' : ''}>${_escHtml(c)}</option>`).join("")}</select>` : "";
                 return renderBulkBarHtml("results", resPairs.map((x) => x.i), fltHtml) + `
                   <div class="space-y-2">
-                    ${resPairs.map(({ r, i }) => {
+                    ${resPairs.map(({ r, i }, rIdx) => {
                       const ev = evaluateResult(r);
-                      return `<div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2.5 min-w-0">${renderBulkCheckHtml("results", i)}<div class="min-w-0"><p class="font-bold text-sm truncate">${r.name} • রোল ${r.roll}</p><p class="text-zinc-500">${r.examName} ${r.year || ''} • ${r.className} • মোট ${toBnDigits(ev.total)} • <strong class="${ev.passed ? 'text-emerald-500' : 'text-red-500'}">${ev.grade}</strong></p></div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('result', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="softDeleteItem('results', ${i}, 'ফলাফল')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div></div>`;
+                      return `<div class="edu-card rounded-2xl p-3 flex justify-between items-center gap-2 text-xs"><div class="flex items-center gap-2.5 min-w-0">${renderBulkCheckHtml("results", i)}<span class="w-5 h-5 rounded-full edu-subtle text-[10px] font-bold flex items-center justify-center shrink-0 text-zinc-500">${toBnDigits(rIdx + 1)}</span><div class="min-w-0"><p class="font-bold text-sm truncate">${r.name} • রোল ${r.roll}</p><p class="text-zinc-500">${r.examName} ${r.year || ''} • ${r.className} • মোট ${toBnDigits(ev.total)} • <strong class="${ev.passed ? 'text-emerald-500' : 'text-red-500'}">${ev.grade}</strong></p></div></div><div class="flex gap-1 shrink-0"><button type="button" onclick="openAdminEditPopup('result', ${i})" class="px-2.5 py-1 rounded-full edu-subtle cursor-pointer">এডিট</button><button type="button" onclick="softDeleteItem('results', ${i}, 'ফলাফল')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button></div></div>`;
                     }).join("")}
                   </div>
                 `;
@@ -9147,13 +9613,14 @@
                 ${renderCsvToolbarHtml("meals", "CSV দিয়ে একসাথে ৭ দিনের খাবার তালিকা যুক্ত করুন")}
                 <div class="space-y-2">
                   ${DAYS_LIST.map((dayName, idx) => {
-                    const row = (sm.boarding.meals || []).find((m) => m.day === dayName) || sm.boarding.meals[idx] || { day: dayName, breakfast: "", lunch: "", snack: "", dinner: "" };
+                    const row = (sm.boarding.meals || []).find((m) => m.day === dayName) || sm.boarding.meals[idx] || { day: dayName, breakfast: "", morningSnack: "", lunch: "", snack: "", dinner: "" };
                     return `
-                    <div class="edu-card rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-5 gap-2 items-center text-xs">
+                    <div class="edu-card rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-6 gap-2 items-center text-xs">
                       <span class="font-bold brand-text">${dayName}</span>
                       <input dir="${editDir}" value="${String(getEditItemField(row, 'breakfast')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','breakfast',this.value)" placeholder="সকালের নাস্তা" class="edu-input px-2.5 py-1.5 rounded-lg" />
+                      <input dir="${editDir}" value="${String(getEditItemField(row, 'morningSnack')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','morningSnack',this.value)" placeholder="হালকা নাস্তা • ঐচ্ছিক" class="edu-input px-2.5 py-1.5 rounded-lg" />
                       <input dir="${editDir}" value="${String(getEditItemField(row, 'lunch')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','lunch',this.value)" placeholder="দুপুরের খাবার" class="edu-input px-2.5 py-1.5 rounded-lg" />
-                      <input dir="${editDir}" value="${String(getEditItemField(row, 'snack')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','snack',this.value)" placeholder="বিকেলের নাস্তা" class="edu-input px-2.5 py-1.5 rounded-lg" />
+                      <input dir="${editDir}" value="${String(getEditItemField(row, 'snack')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','snack',this.value)" placeholder="বিকেলের নাস্তা • ঐচ্ছিক" class="edu-input px-2.5 py-1.5 rounded-lg" />
                       <input dir="${editDir}" value="${String(getEditItemField(row, 'dinner')).replace(/"/g, '&quot;')}" oninput="update7DayMeal(${idx},'${dayName}','dinner',this.value)" placeholder="রাতের খাবার" class="edu-input px-2.5 py-1.5 rounded-lg" />
                     </div>`;
                   }).join("")}
@@ -9344,7 +9811,20 @@
             ${activeSpecialSubTab === "alumni" ? `
               <div class="space-y-4 text-xs">
                 <label class="edu-subtle rounded-2xl p-4 flex items-center gap-2.5 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.alumniEnabled ? 'checked' : ''} onchange="state.visibility.alumniEnabled=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>প্রাক্তন শিক্ষার্থী তালিকা চালু রাখুন</span></label>
-                ${state.alumni.map((a, i) => `<div class="edu-card rounded-xl p-3 flex justify-between items-center"><div><strong>${a.name}</strong> • ব্যাচ ${a.batch}${a.profession ? ` • ${a.profession}` : ''}</div><div class="flex gap-1.5">${!a.approved ? `<button type="button" onclick="state.alumni[${i}].approved=true; saveState(); renderAdminBody();" class="px-3 py-1 rounded-full brand-bg text-white cursor-pointer">অনুমোদন</button>` : `<span class="text-emerald-500 font-semibold">অনুমোদিত</span>`}<button type="button" onclick="state.alumni.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div></div>`).join("") || `<p class="text-zinc-500 text-center py-4">কোনো নিবন্ধন নেই</p>`}
+                <form onsubmit="addAdminAlumniRecord(event)" class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input id="adm-al-name" data-ac-person="1" data-ac-scope="alumni" data-ac-batch="adm-al-batch" data-ac-desig="adm-al-dept" data-ac-phone="adm-al-phone" data-ac-photo-var="window._tempAlumniPhoto" data-ac-preview="adm-al-photo-prev" required placeholder="প্রাক্তন শিক্ষার্থীর নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <input id="adm-al-batch" required placeholder="ব্যাচ বা সাল *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <input id="adm-al-dept" placeholder="সর্বশেষ শ্রেণি বা বিভাগ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <input id="adm-al-prof" placeholder="বর্তমান পেশা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <input id="adm-al-phone" placeholder="মোবাইল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <div class="flex items-center gap-2">
+                    <img id="adm-al-photo-prev" src="" class="hidden w-9 h-9 rounded-lg object-cover edu-card shrink-0" />
+                    <button type="submit" class="flex-1 py-2.5 rounded-full brand-bg text-white font-semibold cursor-pointer">+ যুক্ত করুন</button>
+                  </div>
+                </form>
+                <div class="space-y-2">
+                  ${state.alumni.map((a, i) => `<div class="edu-card rounded-xl p-3 flex justify-between items-center gap-2"><div class="min-w-0"><strong class="truncate block">${a.name}</strong><span class="text-zinc-500">ব্যাচ ${a.batch}${a.dept ? ` • ${a.dept}` : ''}${a.profession ? ` • ${a.profession}` : ''}</span></div><div class="flex gap-1.5 shrink-0">${!a.approved ? `<button type="button" onclick="state.alumni[${i}].approved=true; saveState(); renderAdminBody();" class="px-3 py-1 rounded-full brand-bg text-white cursor-pointer">অনুমোদন</button>` : `<span class="text-emerald-500 font-semibold">অনুমোদিত</span>`}<button type="button" onclick="state.alumni.splice(${i},1); saveState(); renderAdminBody();" class="text-red-500 cursor-pointer">মুছুন</button></div></div>`).join("") || `<p class="text-zinc-500 text-center py-4">কোনো প্রাক্তন শিক্ষার্থী যুক্ত করা হয়নি</p>`}
+                </div>
               </div>
             ` : ""}
           </div>
@@ -9361,174 +9841,132 @@
 
             ${activeDesignSubTab === "theme" ? `
               <div class="space-y-4 text-xs">
-                <!-- Card 1: 4 Site Layout Templates with Visual Wireframes -->
+                <!-- Card 1: Compact Site Layout Templates (Balanced Proportions) -->
                 <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
                   <h4 class="font-bold text-sm brand-text">সাইট লেআউট ও টেমপ্লেট</h4>
-                  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl">
                     ${SITE_TEMPLATES.map((tpl) => {
                       const active = (state.siteTemplate || "modern") === tpl.id;
                       const wire = tpl.id === "modern"
-                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800 relative overflow-hidden">
-                             <div class="w-10 h-10 rounded-full blur-md opacity-40 absolute -top-3 -right-3" style="background:var(--brand-fill)"></div>
-                             <div class="h-2.5 w-4/5 mx-auto rounded-full bg-zinc-800 border border-zinc-700"></div>
-                             <div class="grid grid-cols-3 gap-1.5 flex-1 mt-1.5"><div class="col-span-2 rounded-lg bg-zinc-900 border border-zinc-800 p-1 space-y-1"><div class="h-1.5 w-3/4 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-1/2 rounded-full bg-zinc-700"></div></div><div class="rounded-lg bg-zinc-800/80"></div></div>
+                        ? `<div class="aspect-[16/10] rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800 relative overflow-hidden">
+                             <div class="w-9 h-9 rounded-full blur-md opacity-40 absolute -top-2 -right-2" style="background:var(--brand-fill)"></div>
+                             <div class="h-2 w-4/5 mx-auto rounded-full bg-zinc-800 border border-zinc-700"></div>
+                             <div class="grid grid-cols-3 gap-1 flex-1 mt-1.5"><div class="col-span-2 rounded-md bg-zinc-900 border border-zinc-800 p-1 space-y-1"><div class="h-1.5 w-3/4 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-1/2 rounded-full bg-zinc-700"></div></div><div class="rounded-md bg-zinc-800/80"></div></div>
                            </div>`
                         : tpl.id === "classic"
-                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-700">
-                             <div class="h-2.5 w-full rounded bg-zinc-800 border-t-2" style="border-color:var(--brand)"></div>
-                             <div class="flex-1 mt-1.5 rounded border border-zinc-700 border-t-2 p-1.5 flex flex-col items-center justify-center gap-1" style="border-top-color:var(--brand)">
-                               <div class="w-3.5 h-3.5 rounded-full" style="background:var(--brand-fill)"></div>
-                               <div class="h-1.5 w-2/3 rounded bg-zinc-400"></div>
-                               <div class="h-1 w-1/2 rounded bg-zinc-700"></div>
+                        ? `<div class="aspect-[16/10] rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-700">
+                             <div class="h-2 w-full rounded bg-zinc-800 border-t-2" style="border-color:var(--brand)"></div>
+                             <div class="flex-1 mt-1.5 rounded border border-zinc-700 border-t-2 p-1 flex flex-col items-center justify-center gap-1" style="border-top-color:var(--brand)">
+                               <div class="w-3 h-3 rounded-full" style="background:var(--brand-fill)"></div>
+                               <div class="h-1 w-2/3 rounded bg-zinc-400"></div>
                              </div>
                            </div>`
                         : tpl.id === "editorial"
-                        ? `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800">
-                             <div class="flex items-center justify-between border-b border-zinc-800 pb-1"><div class="h-1.5 w-1/3 bg-zinc-300"></div><div class="h-1.5 w-1/4" style="background:var(--brand-fill)"></div></div>
-                             <div class="space-y-1 py-1"><div class="h-2 w-4/5 bg-zinc-200"></div><div class="h-1 w-full bg-zinc-700"></div><div class="h-1 w-3/5 bg-zinc-700"></div></div>
-                             <div class="grid grid-cols-3 gap-1 pt-1 border-t border-zinc-800"><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div><div class="h-2.5 bg-zinc-900 border border-zinc-800"></div></div>
+                        ? `<div class="aspect-[16/10] rounded-xl bg-zinc-950/90 p-2 flex flex-col justify-between border border-zinc-800">
+                             <div class="flex items-center justify-between border-b border-zinc-800 pb-1"><div class="h-1 w-1/3 bg-zinc-300"></div><div class="h-1 w-1/4" style="background:var(--brand-fill)"></div></div>
+                             <div class="space-y-1 py-0.5"><div class="h-1.5 w-4/5 bg-zinc-200"></div><div class="h-1 w-full bg-zinc-700"></div></div>
+                             <div class="grid grid-cols-3 gap-1 pt-1 border-t border-zinc-800"><div class="h-2 bg-zinc-900 border border-zinc-800"></div><div class="h-2 bg-zinc-900 border border-zinc-800"></div><div class="h-2 bg-zinc-900 border border-zinc-800"></div></div>
                            </div>`
-                        : `<div class="h-20 rounded-xl bg-zinc-950/90 p-2 flex flex-col gap-1.5 border border-zinc-800">
-                             <div class="h-5 rounded-lg bg-zinc-900 border border-zinc-800 px-1.5 flex items-center justify-between"><div class="h-1.5 w-1/2 rounded-full" style="background:var(--brand-fill)"></div><div class="w-2.5 h-2.5 rounded-full bg-zinc-700"></div></div>
-                             <div class="grid grid-cols-4 gap-1 flex-1"><div class="col-span-2 rounded-lg bg-zinc-900 border border-zinc-800"></div><div class="rounded-lg bg-zinc-900 border border-zinc-800"></div><div class="rounded-lg" style="background:var(--brand-soft); border:1px solid var(--brand-border)"></div></div>
+                        : `<div class="aspect-[16/10] rounded-xl bg-zinc-950/90 p-2 flex flex-col gap-1 border border-zinc-800">
+                             <div class="h-4 rounded bg-zinc-900 border border-zinc-800 px-1.5 flex items-center justify-between"><div class="h-1 w-1/2 rounded-full" style="background:var(--brand-fill)"></div><div class="w-2 h-2 rounded-full bg-zinc-700"></div></div>
+                             <div class="grid grid-cols-4 gap-1 flex-1"><div class="col-span-2 rounded bg-zinc-900 border border-zinc-800"></div><div class="rounded bg-zinc-900 border border-zinc-800"></div><div class="rounded" style="background:var(--brand-soft); border:1px solid var(--brand-border)"></div></div>
                            </div>`;
                       return `
-                      <button type="button" onclick="state.siteTemplate='${tpl.id}'; saveState(); renderAll(); renderAdminBody(); showToast('${tpl.name} লেআউট চালু হয়েছে');" class="edu-card rounded-2xl p-2.5 text-start space-y-2 transition-all cursor-pointer ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                      <button type="button" onclick="state.siteTemplate='${tpl.id}'; saveState(); renderAll(); renderAdminBody(); showToast('${tpl.name} লেআউট চালু হয়েছে');" class="edu-card rounded-2xl p-2 text-start space-y-1.5 transition-all cursor-pointer ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
                         ${wire}
-                        <p class="font-bold text-xs flex items-center justify-between gap-1"><span>${tpl.name}</span>${active ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 brand-text shrink-0"></i>` : ''}</p>
+                        <p class="font-bold text-[11px] flex items-center justify-between gap-1"><span>${tpl.name}</span>${active ? `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 brand-text shrink-0"></i>` : ''}</p>
                       </button>`;
                     }).join("")}
                   </div>
                 </div>
 
-                <!-- Card 2: Solid & Gradient Brand Color Picker -->
-                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
+                <!-- Card 2: Simple Unified Brand Color + Auto Color From Logo + Single Gradient Switch -->
+                <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h4 class="font-bold text-sm brand-text">থিম কালার ও গ্রেডিয়েন্ট</h4>
-                    <div class="inline-flex p-0.5 rounded-full edu-card">
-                      <button type="button" onclick="state.brandGradientEnabled=false; saveState(); renderAll(); renderAdminBody();" class="px-3 py-1 rounded-full font-bold cursor-pointer ${!state.brandGradientEnabled ? 'brand-bg text-white' : 'text-zinc-500'}">সলিড রঙ</button>
-                      <button type="button" onclick="state.brandGradientEnabled=true; saveState(); renderAll(); renderAdminBody();" class="px-3 py-1 rounded-full font-bold cursor-pointer ${state.brandGradientEnabled ? 'brand-bg text-white' : 'text-zinc-500'}">গ্রেডিয়েন্ট</button>
+                    <h4 class="font-bold text-sm brand-text">থিম কালার</h4>
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${state.logo ? `<button type="button" onclick="applyColorFromLogo()" class="px-3 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer flex items-center gap-1.5"><i data-lucide="wand-2" class="w-3.5 h-3.5 brand-text"></i><span>লোগোর রঙ</span></button>` : ""}
+                      <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full edu-card font-semibold cursor-pointer">
+                        <input type="checkbox" ${state.brandGradientEnabled ? 'checked' : ''} onchange="state.brandGradientEnabled=this.checked; state.brandColor2=computeHarmoniousShade(state.brandColor); saveState(); renderAll(); renderAdminBody();" class="accent-[var(--brand)]" />
+                        <span>গ্রেডিয়েন্ট</span>
+                      </label>
                     </div>
                   </div>
 
-                  ${!state.brandGradientEnabled ? `
-                    <div class="flex flex-wrap items-center gap-3">
-                      ${THEME_PRESETS.map((p) => `
-                        <button type="button" onclick="state.brandColor='${p.hex}'; saveState(); renderAll(); renderAdminBody();" class="flex flex-col items-center gap-1 cursor-pointer group">
-                          <span class="w-9 h-9 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${state.brandColor === p.hex ? 'ring-2 ring-offset-2 ring-[var(--brand)] dark:ring-offset-zinc-950' : ''}" style="background:${p.hex}">
-                            ${state.brandColor === p.hex ? `<i data-lucide="check" class="w-4 h-4 text-white"></i>` : ''}
-                          </span>
-                          <span class="text-[11px] font-medium text-zinc-500">${p.name}</span>
-                        </button>
-                      `).join("")}
-                      <label class="flex flex-col items-center gap-1 cursor-pointer">
-                        <span class="w-9 h-9 rounded-full edu-card border-2 border-dashed border-zinc-400 flex items-center justify-center overflow-hidden">
-                          <input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; saveState(); renderAll();" class="w-8 h-8 bg-transparent cursor-pointer border-0" />
+                  <div class="flex flex-wrap items-center gap-3">
+                    ${THEME_PRESETS.map((p) => {
+                      const bg = state.brandGradientEnabled ? `linear-gradient(135deg, ${p.hex}, ${computeHarmoniousShade(p.hex)})` : p.hex;
+                      return `
+                      <button type="button" onclick="state.brandColor='${p.hex}'; state.brandColor2=computeHarmoniousShade('${p.hex}'); saveState(); renderAll(); renderAdminBody();" class="flex flex-col items-center gap-1 cursor-pointer group">
+                        <span class="w-9 h-9 rounded-full flex items-center justify-center transition-transform group-hover:scale-105 ${state.brandColor === p.hex ? 'ring-2 ring-offset-2 ring-[var(--brand)] dark:ring-offset-zinc-950' : ''}" style="background:${bg}">
+                          ${state.brandColor === p.hex ? `<i data-lucide="check" class="w-4 h-4 text-white"></i>` : ''}
                         </span>
-                        <span class="text-[11px] font-medium text-zinc-500">কাস্টম</span>
-                      </label>
-                    </div>
-                  ` : `
-                    <div class="space-y-3">
-                      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                        ${GRADIENT_PRESETS.map((gp) => {
-                          const active = state.brandColor === gp.c1 && state.brandColor2 === gp.c2;
-                          return `
-                          <button type="button" onclick="state.brandColor='${gp.c1}'; state.brandColor2='${gp.c2}'; state.brandGradientEnabled=true; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-2xl p-2 flex flex-col items-center gap-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
-                            <span class="w-full h-7 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg, ${gp.c1}, ${gp.c2})">
-                              ${active ? `<i data-lucide="check" class="w-3.5 h-3.5 text-white"></i>` : ''}
-                            </span>
-                            <span class="text-[11px] font-semibold text-zinc-500 truncate">${gp.name}</span>
-                          </button>`;
-                        }).join("")}
-                      </div>
-                      <div class="edu-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
-                        <span class="font-semibold text-zinc-500">কাস্টম ২-রঙের গ্রেডিয়েন্ট:</span>
-                        <div class="flex items-center gap-2.5">
-                          <label class="inline-flex items-center gap-1.5 cursor-pointer"><span>রঙ ১</span><input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; saveState(); renderAll();" class="w-7 h-7 rounded-lg bg-transparent cursor-pointer border-0" /></label>
-                          <span class="text-zinc-500">→</span>
-                          <label class="inline-flex items-center gap-1.5 cursor-pointer"><span>রঙ ২</span><input type="color" value="${state.brandColor2 || '#E11D48'}" oninput="state.brandColor2=this.value; saveState(); renderAll();" class="w-7 h-7 rounded-lg bg-transparent cursor-pointer border-0" /></label>
-                          <span class="w-16 h-6 rounded-full" style="background:linear-gradient(135deg, ${state.brandColor}, ${state.brandColor2 || state.brandColor})"></span>
-                        </div>
-                      </div>
-                    </div>
-                  `}
+                        <span class="text-[11px] font-medium text-zinc-500">${p.name}</span>
+                      </button>`;
+                    }).join("")}
+                    <label class="flex flex-col items-center gap-1 cursor-pointer">
+                      <span class="w-9 h-9 rounded-full edu-card border-2 border-dashed border-zinc-400 flex items-center justify-center overflow-hidden">
+                        <input type="color" value="${state.brandColor}" oninput="state.brandColor=this.value; state.brandColor2=computeHarmoniousShade(this.value); saveState(); renderAll();" class="w-8 h-8 bg-transparent cursor-pointer border-0" />
+                      </span>
+                      <span class="text-[11px] font-medium text-zinc-500">কাস্টম</span>
+                    </label>
+                  </div>
                 </div>
 
-                <!-- Card 3: Compact Balanced 2-Column Visual Wireframe Selectors -->
+                <!-- Card 3: Compact Balanced Visual Selectors (Never Stretched Wide!) -->
                 <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-4">
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-2xl">
                     <div class="space-y-2">
-                      <p class="font-bold text-sm brand-text">হিরো লেআউট</p>
+                      <p class="font-bold text-zinc-500">হিরো লেআউট</p>
                       <div class="grid grid-cols-3 gap-2">
                         ${[
-                          ["split", "পাশাপাশি", `<div class="h-14 rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 grid grid-cols-2 gap-1.5 items-center"><div class="space-y-1"><div class="h-1.5 w-4/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-full rounded-full bg-zinc-700"></div><div class="h-2 w-1/2 rounded-full" style="background:var(--brand-fill)"></div></div><div class="h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`],
-                          ["center", "মাঝখানে", `<div class="h-14 rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 flex flex-col items-center justify-center gap-1"><div class="h-1.5 w-3/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-4/5 rounded-full bg-zinc-700"></div><div class="h-4 w-4/5 rounded bg-zinc-800 border border-zinc-700 mt-0.5"></div></div>`],
-                          ["banner", "ফুল ব্যানার", `<div class="h-14 rounded-lg bg-gradient-to-tr from-zinc-950 via-zinc-800 to-zinc-700 border border-zinc-700 p-2 flex flex-col justify-end gap-1 relative overflow-hidden"><div class="h-1.5 w-3/5 rounded-full bg-white"></div><div class="h-1 w-2/5 rounded-full" style="background:var(--brand-fill)"></div></div>`]
+                          ["split", "পাশাপাশি", `<div class="aspect-[4/3] rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 grid grid-cols-2 gap-1 items-center"><div class="space-y-1"><div class="h-1.5 w-4/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-full rounded-full bg-zinc-700"></div><div class="h-1.5 w-2/3 rounded-full" style="background:var(--brand-fill)"></div></div><div class="h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`],
+                          ["center", "মাঝখানে", `<div class="aspect-[4/3] rounded-lg bg-zinc-950/90 border border-zinc-800 p-1.5 flex flex-col items-center justify-center gap-1"><div class="h-1.5 w-3/5 rounded-full" style="background:var(--brand-fill)"></div><div class="h-1 w-4/5 rounded-full bg-zinc-700"></div><div class="h-3.5 w-4/5 rounded bg-zinc-800 border border-zinc-700"></div></div>`],
+                          ["banner", "ফুল ব্যানার", `<div class="aspect-[4/3] rounded-lg bg-gradient-to-tr from-zinc-950 via-zinc-800 to-zinc-700 border border-zinc-700 p-1.5 flex flex-col justify-end gap-1"><div class="h-1.5 w-3/5 rounded-full bg-white"></div><div class="h-1 w-2/5 rounded-full" style="background:var(--brand-fill)"></div></div>`]
                         ].map(([k, lbl, wire]) => {
                           const active = (state.heroLayout || "split") === k;
                           return `
-                          <button type="button" onclick="state.heroLayout='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                          <button type="button" onclick="state.heroLayout='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-1.5 text-center space-y-1 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)] border-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
                             ${wire}
-                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                            <p class="font-bold text-[10px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
                           </button>`;
                         }).join("")}
                       </div>
                     </div>
 
                     <div class="space-y-2">
-                      <p class="font-bold text-sm brand-text">কার্ড শ্যাডো ও ডেপথ</p>
+                      <p class="font-bold text-zinc-500">কার্ড শ্যাডো ও ডেপথ</p>
                       <div class="grid grid-cols-3 gap-2">
                         ${[
-                          ["soft", "নরম শ্যাডো", `<div class="h-14 rounded-lg bg-zinc-900/70 p-2.5 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700 shadow-md"></div></div>`],
-                          ["deep", "গভীর শ্যাডো", `<div class="h-14 rounded-lg bg-zinc-950 p-2.5 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-[var(--brand-border)] shadow-xl"></div></div>`],
-                          ["none", "ফ্ল্যাট", `<div class="h-14 rounded-lg bg-zinc-950 p-2.5 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-900 border border-zinc-700"></div></div>`]
+                          ["soft", "নরম শ্যাডো", `<div class="aspect-[4/3] rounded-lg bg-zinc-900/70 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700 shadow-md"></div></div>`],
+                          ["deep", "গভীর শ্যাডো", `<div class="aspect-[4/3] rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-[var(--brand-border)] shadow-xl"></div></div>`],
+                          ["none", "ফ্ল্যাট", `<div class="aspect-[4/3] rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-900 border border-zinc-700"></div></div>`]
                         ].map(([k, lbl, wire]) => {
                           const active = (state.cardShadow || "soft") === k;
                           return `
-                          <button type="button" onclick="state.cardShadow='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1.5 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                          <button type="button" onclick="state.cardShadow='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-1.5 text-center space-y-1 cursor-pointer transition-all ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
                             ${wire}
-                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                            <p class="font-bold text-[10px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
                           </button>`;
                         }).join("")}
                       </div>
                     </div>
                   </div>
 
-                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-3 border-t border-zinc-200 dark:border-zinc-800">
-                    <div class="space-y-2">
-                      <p class="font-bold text-zinc-500">হিরো স্ট্যাট কার্ড</p>
-                      <div class="grid grid-cols-2 gap-2">
-                        ${[
-                          ["glass", "স্বচ্ছ গ্লাস", `<div class="h-11 rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-white/15 backdrop-blur-sm border border-white/25"></div></div>`],
-                          ["solid", "সলিড কার্ড", `<div class="h-11 rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`]
-                        ].map(([k, lbl, wire]) => {
-                          const active = (state.heroStatsStyle || "glass") === k;
-                          return `
-                          <button type="button" onclick="state.heroStatsStyle='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
-                            ${wire}
-                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
-                          </button>`;
-                        }).join("")}
-                      </div>
-                    </div>
-
-                    <div class="space-y-2">
-                      <p class="font-bold text-zinc-500">ভিজিটরের ডিফল্ট থিম</p>
-                      <div class="grid grid-cols-3 gap-2">
-                        ${[
-                          ["system", "ডিভাইস", `<div class="h-11 rounded-lg overflow-hidden border border-zinc-700 grid grid-cols-2"><div class="bg-zinc-950"></div><div class="bg-[#FBF8F1]"></div></div>`],
-                          ["dark", "ডার্ক", `<div class="h-11 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center"><i data-lucide="moon" class="w-4 h-4 text-zinc-300"></i></div>`],
-                          ["light", "লাইট", `<div class="h-11 rounded-lg bg-[#FBF8F1] border border-zinc-300 flex items-center justify-center"><i data-lucide="sun" class="w-4 h-4 text-amber-500"></i></div>`]
-                        ].map(([k, lbl, wire]) => {
-                          const active = (state.defaultTheme || "system") === k;
-                          return `
-                          <button type="button" onclick="state.defaultTheme='${k}'; safeLSRemove('uz_edu_theme'); saveState(); applyInitialTheme(); renderAdminBody();" class="edu-card rounded-xl p-2 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
-                            ${wire}
-                            <p class="font-bold text-[11px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
-                          </button>`;
-                        }).join("")}
-                      </div>
+                  <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 max-w-xs space-y-2">
+                    <p class="font-bold text-zinc-500">হিরো স্ট্যাট কার্ড</p>
+                    <div class="grid grid-cols-2 gap-2">
+                      ${[
+                        ["glass", "স্বচ্ছ গ্লাস", `<div class="aspect-[16/9] rounded-lg bg-gradient-to-br from-zinc-800 to-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-white/15 backdrop-blur-sm border border-white/25"></div></div>`],
+                        ["solid", "সলিড কার্ড", `<div class="aspect-[16/9] rounded-lg bg-zinc-950 p-2 flex items-center justify-center"><div class="w-full h-full rounded bg-zinc-800 border border-zinc-700"></div></div>`]
+                      ].map(([k, lbl, wire]) => {
+                        const active = (state.heroStatsStyle || "glass") === k;
+                        return `
+                        <button type="button" onclick="state.heroStatsStyle='${k}'; saveState(); renderAll(); renderAdminBody();" class="edu-card rounded-xl p-1.5 text-center space-y-1 cursor-pointer ${active ? 'ring-2 ring-[var(--brand)]' : 'hover:border-[var(--brand)]'}">
+                          ${wire}
+                          <p class="font-bold text-[10px] ${active ? 'brand-text' : 'text-zinc-500'}">${lbl}</p>
+                        </button>`;
+                      }).join("")}
                     </div>
                   </div>
                 </div>
@@ -9536,42 +9974,42 @@
                 <!-- Card 4: Logo, Hero & Share Preview Images with Live Thumbnails -->
                 <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
                   <h4 class="font-bold text-sm brand-text">লোগো ও প্রিভিউ ছবি</h4>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
                     <div class="edu-card rounded-2xl p-3 space-y-2.5 flex flex-col justify-between">
-                      <div class="h-28 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
-                        ${state.logo ? `<img src="${state.logo}" alt="Logo" class="h-20 w-20 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shadow-sm" />` : `<i data-lucide="image" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
+                      <div class="h-24 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
+                        ${state.logo ? `<img src="${state.logo}" alt="Logo" class="h-18 w-18 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shadow-sm" />` : `<i data-lucide="image" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-xs truncate">লোগো</span>
                         <div class="flex gap-1 shrink-0">
-                          <label class="px-3 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
-                          ${state.logo ? `<button type="button" onclick="state.logo=''; saveState(); renderAll(); renderAdminBody();" class="px-2.5 py-1.5 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
+                          <label class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
+                          ${state.logo ? `<button type="button" onclick="state.logo=''; saveState(); renderAll(); renderAdminBody();" class="px-2 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
                         </div>
                       </div>
                     </div>
 
                     <div class="edu-card rounded-2xl p-3 space-y-2.5 flex flex-col justify-between">
-                      <div class="h-28 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
+                      <div class="h-24 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
                         ${state.heroPhoto ? `<img src="${state.heroPhoto}" alt="Hero" class="w-full h-full object-cover" />` : `<i data-lucide="image" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-xs truncate">হিরো ছবি</span>
                         <div class="flex gap-1 shrink-0">
-                          <label class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1000, (u)=>{ state.heroPhoto=u; saveState(); renderAll(); renderAdminBody(); showToast('হিরো ছবি আপডেট হয়েছে'); })" /></label>
-                          ${state.heroPhoto ? `<button type="button" onclick="state.heroPhoto=''; saveState(); renderAll(); renderAdminBody();" class="px-2.5 py-1.5 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
+                          <label class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1000, (u)=>{ state.heroPhoto=u; saveState(); renderAll(); renderAdminBody(); showToast('হিরো ছবি আপডেট হয়েছে'); })" /></label>
+                          ${state.heroPhoto ? `<button type="button" onclick="state.heroPhoto=''; saveState(); renderAll(); renderAdminBody();" class="px-2 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
                         </div>
                       </div>
                     </div>
 
                     <div class="edu-card rounded-2xl p-3 space-y-2.5 flex flex-col justify-between">
-                      <div class="h-28 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
+                      <div class="h-24 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
                         ${state.shareImage ? `<img src="${state.shareImage}" alt="Share" class="w-full h-full object-cover" />` : `<i data-lucide="share-2" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
                       </div>
                       <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-xs truncate">শেয়ার প্রিভিউ ছবি</span>
+                        <span class="font-bold text-xs truncate">শেয়ার ছবি</span>
                         <div class="flex gap-1 shrink-0">
-                          <label class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1200, (u)=>{ state.shareImage=u; saveState(); renderAdminBody(); showToast('শেয়ার প্রিভিউ ছবি সেভ হয়েছে'); }, 'share')" /></label>
-                          ${state.shareImage ? `<button type="button" onclick="state.shareImage=''; saveState(); renderAdminBody();" class="px-2.5 py-1.5 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
+                          <label class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 1200, (u)=>{ state.shareImage=u; saveState(); renderAdminBody(); showToast('শেয়ার প্রিভিউ ছবি সেভ হয়েছে'); }, 'share')" /></label>
+                          ${state.shareImage ? `<button type="button" onclick="state.shareImage=''; saveState(); renderAdminBody();" class="px-2 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
                         </div>
                       </div>
                     </div>
@@ -9695,7 +10133,7 @@
                   ${isMad ? `<label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${state.visibility.hijriDate ? 'checked' : ''} onchange="state.visibility.hijriDate=this.checked; saveState(); renderAll();" class="accent-[var(--brand)]" /><span>হিজরি তারিখ</span></label>` : ""}
                 </div>
                 <div class="space-y-2">
-                  ${state.sectionOrder.map((secKey, idx) => ({ secKey, idx })).filter(({ secKey }) => !(isMad && secKey === "sports")).map(({ secKey, idx }) => `
+                  ${state.sectionOrder.map((secKey, idx) => ({ secKey, idx })).filter(({ secKey }) => secKey !== "feedback" && !(isMad && secKey === "sports")).map(({ secKey, idx }) => `
                     <div class="edu-card rounded-xl p-2.5 flex flex-wrap items-center gap-2">
                       <input type="checkbox" ${state.visibility[secKey] !== false ? 'checked' : ''} onchange="state.visibility['${secKey}']=this.checked; saveState(); renderAll();" class="accent-[var(--brand)] cursor-pointer" />
                       <input value="${(state.sectionTitles && state.sectionTitles[secKey]) || ''}" oninput="state.sectionTitles['${secKey}']=this.value; saveState(); renderAll();" placeholder="${SECTION_META[secKey]?.label || secKey}" class="edu-input flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg" />
@@ -10214,7 +10652,7 @@
             </div>
             <input id="pe-title" dir="${lDir}" value="${_escAttr(it.title)}" required placeholder="লেখার শিরোনাম *" class="edu-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input id="pe-author" dir="${lDir}" data-ac-person="1" data-ac-desig="pe-role" value="${_escAttr(it.author)}" required placeholder="লেখকের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+              <input id="pe-author" dir="${lDir}" data-ac-person="1" data-ac-scope="author" data-ac-desig="pe-role" value="${_escAttr(it.author)}" required placeholder="লেখকের নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-role" dir="${lDir}" value="${_escAttr(it.authorRole)}" placeholder="পরিচয়" class="edu-input px-3.5 py-2.5 rounded-xl" />
             </div>
             <textarea id="pe-body" dir="${lDir}" rows="6" required placeholder="মূল লেখা *" class="edu-input w-full px-3.5 py-2.5 rounded-xl">${_escHtml(it.body)}</textarea>
@@ -10233,6 +10671,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select id="pe-year" class="edu-input px-3 py-2.5 rounded-xl">${[...new Set([...(state.academicYears || ["২০২৬"]), ...(it.sessionYear ? [it.sessionYear] : [])])].map((yr) => `<option value="${_escAttr(yr)}" ${it.sessionYear === yr ? 'selected' : ''}>${_escHtml(yr)}</option>`).join("")}</select>
               <select id="pe-class" required class="edu-input px-3 py-2.5 rounded-xl">${clsOpts(it.className)}</select>
+              <select id="pe-gender" class="edu-input px-3 py-2.5 rounded-xl"><option value="ছাত্র" ${(it.gender || 'ছাত্র') === 'ছাত্র' ? 'selected' : ''}>ছাত্র</option><option value="ছাত্রী" ${it.gender === 'ছাত্রী' ? 'selected' : ''}>ছাত্রী</option></select>
               <input id="pe-name" value="${_escAttr(it.name)}" required placeholder="শিক্ষার্থীর নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-father" value="${_escAttr(it.father)}" placeholder="পিতার নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-roll" value="${_escAttr(it.roll)}" required placeholder="রোল নম্বর *" class="edu-input px-3.5 py-2.5 rounded-xl" />
@@ -10358,7 +10797,10 @@
           </form>
         </div>
       `;
-      document.getElementById("admin-edit-modal").classList.remove("hidden");
+      const em = document.getElementById("admin-edit-modal");
+      const wasHidden = em.classList.contains("hidden");
+      em.classList.remove("hidden");
+      if (wasHidden) _pushUiLayerHistory("admin-edit");
       if (window.lucide) lucide.createIcons();
     }
 
@@ -10495,6 +10937,7 @@
         const obj = state.students[idx]; if (!obj) return;
         obj.sessionYear = document.getElementById("pe-year").value.trim();
         obj.className = document.getElementById("pe-class").value.trim();
+        obj.gender = document.getElementById("pe-gender")?.value || "ছাত্র";
         obj.name = document.getElementById("pe-name").value.trim();
         obj.father = document.getElementById("pe-father").value.trim();
         obj.roll = document.getElementById("pe-roll").value.trim();
@@ -10786,6 +11229,7 @@
         name: document.getElementById("st-name").value.trim(),
         father: document.getElementById("st-father").value.trim(),
         className: cls,
+        gender: document.getElementById("st-gender")?.value || (state.studentMode === "শুধু ছাত্রী" ? "ছাত্রী" : "ছাত্র"),
         roll,
         studentId,
         sessionYear: yr,
@@ -10798,6 +11242,61 @@
       if (editingStudentIdx >= 0) { state.students[editingStudentIdx] = obj; editingStudentIdx = -1; } else state.students.unshift(obj);
       window._tempStudentPhoto = "";
       logActivity(`শিক্ষার্থী তালিকা আপডেট • ${obj.name}`); saveState(); renderAdminBody(); showToast(`সংরক্ষিত • রোল ${roll} • আইডি ${studentId}`);
+    }
+
+    function addAdminAlumniRecord(e) {
+      e.preventDefault();
+      const item = {
+        id: "al" + Date.now(),
+        name: document.getElementById("adm-al-name").value.trim(),
+        batch: document.getElementById("adm-al-batch").value.trim(),
+        dept: document.getElementById("adm-al-dept").value.trim(),
+        profession: document.getElementById("adm-al-prof").value.trim(),
+        phone: document.getElementById("adm-al-phone").value.trim(),
+        photo: window._tempAlumniPhoto || "",
+        approved: true
+      };
+      if (!item.name) return;
+      state.alumni.unshift(item);
+      window._tempAlumniPhoto = "";
+      logActivity(`প্রাক্তন শিক্ষার্থী যুক্ত • ${item.name}`);
+      saveState(); renderAll(); renderAdminBody(); showToast("প্রাক্তন শিক্ষার্থী যুক্ত হয়েছে");
+    }
+
+    function openAdminStudentProfile(idx) {
+      const st = (state.students || [])[idx]; if (!st) return;
+      const meta = INSTITUTION_META[state.type] || INSTITUTION_META.school;
+      const stResults = (state.results || []).filter((r) =>
+        (st.studentId && r.studentId && normalizeDigits(r.studentId) === normalizeDigits(st.studentId))
+        || (r.className === st.className && normalizeDigits(r.roll) === normalizeDigits(st.roll))
+      );
+      openUniversalModal(`
+        <div class="space-y-4 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base brand-text">শিক্ষার্থীর সংক্ষিপ্ত প্রোফাইল</h3>
+            <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="edu-subtle rounded-2xl p-4 flex items-center gap-3.5">
+            <img src="${st.photo || getSmartAvatar(st.gender === 'ছাত্রী' ? 'female' : 'male')}" class="w-16 h-16 rounded-2xl object-cover edu-card shrink-0" />
+            <div class="space-y-1 min-w-0">
+              <p class="font-extrabold text-base truncate">${_escHtml(st.name)}</p>
+              <p class="font-semibold brand-text">${_escHtml(st.className)} • রোল ${fmtNum(st.roll)}${st.gender ? ` • ${st.gender}` : ''}</p>
+              <p class="text-zinc-500">${[st.sessionYear ? `শিক্ষাবর্ষ: ${st.sessionYear}` : '', st.studentId ? `${meta.studentIdLabel}: ${st.studentId}` : '', st.father ? `পিতা: ${st.father}` : ''].filter(Boolean).join(' • ')}</p>
+              ${st.guardianPhone ? `<p class="text-zinc-500">অভিভাবক: ${fmtNum(st.guardianPhone)}</p>` : ''}
+            </div>
+          </div>
+          <div class="space-y-2">
+            <p class="font-bold text-zinc-500">পরীক্ষার ফলাফল (${toBnDigits(stResults.length)}টি)</p>
+            ${stResults.map((r) => {
+              const ev = evaluateResult(r);
+              return `<div class="edu-card rounded-xl p-3 flex items-center justify-between gap-2"><span><strong>${_escHtml(r.examName)} ${r.year || ''}</strong> • ${_escHtml(r.className)}</span><span class="font-bold ${ev.passed ? 'text-emerald-500' : 'text-red-500'}">মোট ${toBnDigits(ev.total)} • ${ev.grade}</span></div>`;
+            }).join("") || `<p class="text-zinc-500 text-center py-3 edu-subtle rounded-xl">কোনো ফলাফল যুক্ত নেই</p>`}
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeUniversalModal(); openAdminEditPopup('student', ${idx});" class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">তথ্য সম্পাদনা</button>
+          </div>
+        </div>
+      `);
     }
 
     // =====================================================================
@@ -10839,10 +11338,12 @@
         if (!isNaN(expMs)) daysLeft = Math.ceil((expMs - Date.now()) / 86400000);
       }
       const isExpired = plan === "expired" || (plan !== "free" && daysLeft !== null && daysLeft < 0);
-      const isWarning = !isExpired && plan !== "free" && daysLeft !== null && daysLeft >= 0 && daysLeft <= 15;
+      const isUrgent = !isExpired && plan !== "free" && daysLeft !== null && daysLeft >= 0 && daysLeft <= 15;
+      const isNotice = !isExpired && plan !== "free" && daysLeft !== null && daysLeft > 15 && daysLeft <= 30;
+      const isWarning = isUrgent || isNotice;
       const isLocked = Boolean(isExpired && sub.lockOnExpiry && sessionRole !== "master");
       const label = isExpired ? "মেয়াদোত্তীর্ণ" : (plan === "active" ? "সক্রিয়" : "ফ্রি");
-      return { plan, expiresAt, daysLeft, isWarning, isExpired, isLocked, label, contactNote: String(sub.contactNote || "").trim() };
+      return { plan, expiresAt, daysLeft, isUrgent, isNotice, isWarning, isExpired, isLocked, label, contactNote: String(sub.contactNote || "").trim() };
     }
 
     function renderAdminSubscriptionBanner() {
@@ -10859,10 +11360,17 @@
             ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
           </div>
         `;
-      } else {
+      } else if (st.isUrgent) {
         box.innerHTML = `
           <div class="rounded-2xl px-4 py-2.5 bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-400 text-xs font-bold flex flex-wrap items-center justify-between gap-2">
-            <span>পোর্টালের মেয়াদ আর ${toBnDigits(st.daysLeft)} দিন বাকি আছে • মেয়াদ: ${fmtNum(st.expiresAt)}</span>
+            <span>জরুরি রিমাইন্ডার • মেয়াদ আর ${toBnDigits(st.daysLeft)} দিন বাকি • ${fmtNum(st.expiresAt)}</span>
+            ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="rounded-2xl px-4 py-2.5 brand-soft border brand-border brand-text text-xs font-bold flex flex-wrap items-center justify-between gap-2">
+            <span>মেয়াদ রিমাইন্ডার • আর ${toBnDigits(st.daysLeft)} দিন বাকি • ${fmtNum(st.expiresAt)}</span>
             ${st.contactNote ? `<span class="font-semibold">${_escHtml(st.contactNote)}</span>` : ''}
           </div>
         `;
@@ -11282,7 +11790,7 @@
       (state.specialModules?.fund?.accounts || []).forEach((it) => { ["bankName", "fundName", "accountTitle", "branch"].forEach((f) => addObjField(it, f)); });
       (state.specialModules?.qa?.items || []).forEach((it) => { ["category", "question", "answer", "answerer"].forEach((f) => addObjField(it, f)); });
       (state.specialModules?.boarding?.cooks || []).forEach((it) => { addObjField(it, "name"); addObjField(it, "role"); });
-      (state.specialModules?.boarding?.meals || []).forEach((it) => { ["breakfast", "lunch", "snack", "dinner"].forEach((f) => addObjField(it, f)); });
+      (state.specialModules?.boarding?.meals || []).forEach((it) => { ["breakfast", "morningSnack", "lunch", "snack", "dinner"].forEach((f) => addObjField(it, f)); });
       (state.specialModules?.boarding?.fees || []).forEach((it) => { addObjField(it, "title"); addObjField(it, "amount"); });
       if (Array.isArray(state.specialModules?.boarding?.rules)) {
         state.specialModules.boarding.rules = state.specialModules.boarding.rules.map((r) => typeof r === "string" ? { text: r } : r);
@@ -11490,32 +11998,56 @@
     let _acActiveInput = null;
     let _acCurrentMatches = [];
 
-    function getKnownPeopleList() {
+    function getKnownPeopleList(scope = "staff") {
       const map = new Map();
       const pushPerson = (p) => {
         if (!p) return;
         const nm = String(p.name || "").trim();
         if (!nm) return;
-        const key = nm.toLowerCase();
-        const prev = map.get(key);
-        if (!prev) {
+        const key = nm.toLowerCase() + "|" + (p.badge || "");
+        if (!map.has(key)) {
           map.set(key, {
             name: nm,
             nameEn: p.nameEn || "",
             phone: String(p.phone || "").trim(),
             photo: p.photo || "",
             designation: String(p.designation || p.title || "").trim(),
+            batch: String(p.batch || "").trim(),
             dept: String(p.dept || "").trim(),
-            gender: p.gender || "শিক্ষক"
+            gender: p.gender || "শিক্ষক",
+            badge: p.badge || ""
           });
-        } else {
-          if (!prev.phone && p.phone) prev.phone = String(p.phone).trim();
-          if (!prev.photo && p.photo) prev.photo = p.photo;
-          if (!prev.designation && (p.designation || p.title)) prev.designation = String(p.designation || p.title).trim();
         }
       };
-      (state?.teachers || []).forEach(pushPerson);
-      (state?.committee || []).forEach(pushPerson);
+
+      if (scope === "alumni" || scope === "alumni-public") {
+        const curYr = (state?.academicYears || [])[0] || "";
+        const allSt = state?.students || [];
+        const prevSt = curYr ? allSt.filter((s) => s.sessionYear && s.sessionYear !== curYr) : [];
+        const pool = prevSt.length ? prevSt : allSt;
+        pool.forEach((st) => pushPerson({
+          name: st.name,
+          designation: st.className || "",
+          batch: st.sessionYear || "",
+          phone: scope === "alumni" ? (st.guardianPhone || "") : "",
+          photo: scope === "alumni" ? (st.photo || "") : "",
+          gender: st.gender === "ছাত্রী" ? "শিক্ষিকা" : "শিক্ষক",
+          badge: st.sessionYear || "শিক্ষার্থী"
+        }));
+        return [...map.values()];
+      }
+
+      (state?.teachers || []).forEach((x) => pushPerson({ ...x, badge: "শিক্ষক" }));
+      if (scope === "author") {
+        (state?.students || []).forEach((st) => pushPerson({
+          name: st.name,
+          designation: st.className ? `${st.className}${st.roll ? ` • রোল ${st.roll}` : ""}` : "শিক্ষার্থী",
+          photo: st.photo || "",
+          gender: st.gender === "ছাত্রী" ? "শিক্ষিকা" : "শিক্ষক",
+          badge: "শিক্ষার্থী"
+        }));
+      }
+      (state?.committee || []).forEach((x) => pushPerson({ ...x, badge: "কমিটি" }));
       if (state?.head) pushPerson(state.head);
       if (state?.chair) pushPerson(state.chair);
       if (state?.founder) pushPerson(state.founder);
@@ -11553,14 +12085,17 @@
     function showPersonSuggestFor(inp) {
       const pop = document.getElementById("uz-person-suggest");
       if (!pop || !inp) return;
-      const people = getKnownPeopleList();
+      const scope = inp.getAttribute("data-ac-scope") || "staff";
+      const people = getKnownPeopleList(scope);
       if (!people.length) { hidePersonSuggest(); return; }
       const q = String(inp.value || "").trim().toLowerCase();
+      if ((scope === "alumni" || scope === "alumni-public") && q.length < 1) { hidePersonSuggest(); return; }
       const matches = q
         ? people.filter((p) =>
             p.name.toLowerCase().includes(q)
             || (p.nameEn && p.nameEn.toLowerCase().includes(q))
             || (p.designation && p.designation.toLowerCase().includes(q))
+            || (p.batch && p.batch.toLowerCase().includes(q))
             || (p.dept && p.dept.toLowerCase().includes(q))
             || (p.phone && normalizeDigits(p.phone).includes(normalizeDigits(q)))
           ).slice(0, 8)
@@ -11573,10 +12108,9 @@
         <button type="button" onmousedown="event.preventDefault(); applyPersonSuggestion(${idx});" class="w-full px-2.5 py-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900 flex items-center gap-2.5 text-start transition-colors cursor-pointer">
           <img src="${p.photo || getSmartAvatar(p.gender === 'শিক্ষিকা' ? 'female' : 'male')}" class="w-8 h-8 rounded-lg object-cover shrink-0 edu-subtle" />
           <div class="min-w-0 flex-1">
-            <p class="font-bold text-xs truncate">${_escHtml(p.name)}</p>
-            <p class="text-[10px] text-zinc-500 truncate">${_escHtml([p.designation, p.phone].filter(Boolean).join(" • "))}</p>
+            <p class="font-bold text-xs truncate">${_escHtml(p.name)}${p.badge ? ` <span class="text-[10px] brand-text font-semibold">• ${_escHtml(p.badge)}</span>` : ''}</p>
+            <p class="text-[10px] text-zinc-500 truncate">${_escHtml([p.designation, p.batch, p.phone].filter(Boolean).join(" • "))}</p>
           </div>
-          <span class="text-[10px] brand-text font-semibold shrink-0">অটো-ফিল</span>
         </button>
       `).join("");
       positionPersonSuggest(inp);
@@ -11652,9 +12186,14 @@
           const pe = document.getElementById(phoneId);
           if (pe) { pe.value = p.phone; pe.dispatchEvent(new Event("input", { bubbles: true })); }
         }
+        const batchId = inp.getAttribute("data-ac-batch") || "";
+        if (batchId && p.batch) {
+          const be = document.getElementById(batchId);
+          if (be) { be.value = p.batch; be.dispatchEvent(new Event("input", { bubbles: true })); }
+        }
         if (desigId && p.designation) {
           const de = document.getElementById(desigId);
-          if (de && !de.value.trim()) { de.value = p.designation; de.dispatchEvent(new Event("input", { bubbles: true })); }
+          if (de) { de.value = p.designation; de.dispatchEvent(new Event("input", { bubbles: true })); }
         }
         if (photoVar && p.photo) {
           _setPhotoVarPath(photoVar, p.photo);
