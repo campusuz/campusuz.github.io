@@ -49,12 +49,12 @@
       --brand-contrast: #FFFFFF;
       --brand-soft: rgba(234, 88, 12, 0.14);
       --brand-border: rgba(234, 88, 12, 0.34);
-      --bg-canvas: #FBF8F1;
-      --bg-card: #FFFDF8;
-      --bg-subtle: #F3EDE0;
-      --text-main: #1C1917;
-      --text-muted: #6B655D;
-      --border-color: #E6DEC8;
+      --bg-canvas: #F4F5F7;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF0F3;
+      --text-main: #09090B;
+      --text-muted: #52525B;
+      --border-color: #E2E5EA;
     }
 
     html.dark {
@@ -170,7 +170,7 @@
     }
 
     /* Slim Kayes-Style Floating Glass Pill Header */
-    section[id], #academic {
+    section[id], #academic, #cw-top {
       scroll-margin-top: 90px;
     }
     .uz-header-pill {
@@ -196,9 +196,9 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.82), 0 0 24px rgba(var(--brand-rgb), 0.18);
     }
 
-    /* Desktop Liquid Sliding Pill Nav */
-    #uz-desktop-nav { position: relative; }
-    #uz-nav-slider {
+    /* Desktop Liquid Sliding Pill Nav (Portal + Root Welcome Site) */
+    #uz-desktop-nav, #cw-desktop-nav { position: relative; }
+    #uz-nav-slider, #cw-nav-slider {
       position: absolute;
       top: 0;
       bottom: 0;
@@ -692,7 +692,7 @@
       transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .uz-faq-item.open .uz-faq-answer { grid-template-rows: 1fr; }
-    .uz-faq-answer > div { overflow: hidden; }
+    .uz-faq-answer > div { overflow: hidden; min-height: 0; }
     .uz-faq-item.open .uz-faq-chevron { transform: rotate(180deg); }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -800,193 +800,8 @@
     </div>
   </div>
 
-  <!-- CAMPUS ROOT WELCOME HOME SCREEN (MINIMAL STYLE — NO SUBLINES, NO BRACKETS, NO BLINKING DOTS) -->
-  <div id="campus-welcome-screen" class="hidden min-h-screen flex flex-col">
-    <!-- Floating Pill Header -->
-    <header class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
-      <div class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-3 sm:px-4 py-1.5 min-h-[50px] flex items-center justify-between gap-3">
-        <a href="#cw-top" class="flex items-center gap-2.5 min-w-0">
-          <span class="w-8 h-8 rounded-full bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden p-1.5 shadow-md">
-            <img src="data:image/png;base64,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" alt="Campus" class="w-full h-full object-contain" />
-          </span>
-          <span class="font-extrabold text-base tracking-tight">Campus</span>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-1 text-[13px] font-medium text-zinc-600 dark:text-zinc-300">
-          <a href="#cw-features" class="px-3 py-1.5 rounded-full hover:text-[var(--brand)] transition-colors">সুবিধাসমূহ</a>
-          <a href="#cw-demos" class="px-3 py-1.5 rounded-full hover:text-[var(--brand)] transition-colors">লাইভ ডেমো</a>
-          <a href="#cw-steps" class="px-3 py-1.5 rounded-full hover:text-[var(--brand)] transition-colors">শুরুর ধাপ</a>
-        </nav>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন" class="w-8 h-8 rounded-full edu-card flex items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
-            <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block brand-text"></i>
-            <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-zinc-700"></i>
-          </button>
-          <button type="button" onclick="openRootRegistration()" class="px-4 py-1.5 rounded-full brand-bg text-white text-xs font-bold shadow-md hover:opacity-95 cursor-pointer">
-            পোর্টাল তৈরি করুন
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Welcome Content -->
-    <main id="cw-top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14 sm:space-y-16">
-      <!-- Hero Card -->
-      <section class="edu-card uz-dot-grid rounded-3xl p-6 sm:p-10 lg:p-14 relative overflow-hidden">
-        <div class="uz-hero-aura-a"></div>
-        <div class="uz-hero-aura-b"></div>
-        <div class="relative z-10 max-w-3xl space-y-6">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full brand-soft brand-text border brand-border text-xs font-bold">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>মাদ্রাসা, স্কুল, কলেজ ও বিশ্ববিদ্যালয়</span>
-          </div>
-
-          <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
-            শিক্ষাপ্রতিষ্ঠানের পূর্ণাঙ্গ ডিজিটাল পোর্টাল
-          </h1>
-
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" onclick="openRootRegistration()" class="px-6 py-3 rounded-full brand-bg text-white text-sm font-bold shadow-lg hover:opacity-95 cursor-pointer inline-flex items-center gap-2">
-              <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>পোর্টাল তৈরি করুন</span>
-            </button>
-            <a href="#cw-demos" class="px-6 py-3 rounded-full edu-subtle hover:border-[var(--brand)] text-sm font-bold inline-flex items-center gap-2 transition-colors">
-              <i data-lucide="eye" class="w-4 h-4 brand-text"></i>
-              <span>লাইভ ডেমো দেখুন</span>
-            </a>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-zinc-200/80 dark:border-[#1F1F24] text-xs">
-            <div class="edu-subtle rounded-2xl p-3.5">
-              <p class="font-extrabold text-base brand-text">৫ ধরন</p>
-              <p class="text-zinc-500 mt-0.5">প্রতিষ্ঠান কাঠামো</p>
-            </div>
-            <div class="edu-subtle rounded-2xl p-3.5">
-              <p class="font-extrabold text-base brand-text">৫ ভাষা</p>
-              <p class="text-zinc-500 mt-0.5">স্বয়ংক্রিয় অনুবাদ</p>
-            </div>
-            <div class="edu-subtle rounded-2xl p-3.5">
-              <p class="font-extrabold text-base brand-text">রিয়েল-টাইম</p>
-              <p class="text-zinc-500 mt-0.5">ক্লাউড সিঙ্ক</p>
-            </div>
-            <div class="edu-subtle rounded-2xl p-3.5">
-              <p class="font-extrabold text-base brand-text">১-ক্লিক</p>
-              <p class="text-zinc-500 mt-0.5">মার্কশিট ও রুটিন</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Features Grid -->
-      <section id="cw-features" class="space-y-5">
-        <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">এক পোর্টালে সব ব্যবস্থা</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="megaphone" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">ডিজিটাল নোটিশ ও রুটিন</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">জরুরি ঘোষণা, শ্রেণিভিত্তিক ক্লাস রুটিন, পরীক্ষার সময়সূচি ও ছুটির ক্যালেন্ডার।</p>
-          </div>
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="award" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">শিক্ষার্থী ও অনলাইন ফলাফল</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">কওমি মুমতাজ ও সাধারণ গ্রেডিং স্কেলে অটো মার্কশিট, মেধাতালিকা ও পিডিএফ প্রিন্ট।</p>
-          </div>
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="layers" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">বিভাগ, শিক্ষক ও সাহিত্য</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">আলাদা বিভাগ পেজ, বিভাগ অনুযায়ী শিক্ষক তালিকা ও ভাষাভিত্তিক দেয়ালিকা।</p>
-          </div>
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="utensils" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">বোর্ডিং, দারুল ইফতা ও অনুদান</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">৭ দিনের খাবার তালিকা, আবাসিক নিয়ম, ফতোয়া প্রশ্নোত্তর ও QR অনুদান তথ্য।</p>
-          </div>
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="languages" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">বাংলা, ইংরেজি ও আরবি</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">বাংলায় তথ্য লিখলেই ইংরেজি, আরবি, উর্দু ও হিন্দিতে অটো অনুবাদ।</p>
-          </div>
-          <div class="edu-card rounded-3xl p-5 space-y-2.5">
-            <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="sliders" class="w-5 h-5"></i></span>
-            <h3 class="font-bold text-base">সহজ মোবাইল অ্যাডমিন প্যানেল</h3>
-            <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">ফোন থেকেই ছবি আপলোড, CSV এন্ট্রি, লোগোর রঙ সেট ও ৩০ দিনের রিসাইকেল বিন।</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Live Demo Samples -->
-      <section id="cw-demos" class="space-y-5">
-        <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">লাইভ স্যাম্পল দেখুন</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button type="button" onclick="switchSampleMode('qawmi')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5"></i></span>
-              <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
-            </div>
-            <h3 class="font-bold text-base">কওমি মাদ্রাসা</h3>
-            <p class="text-xs text-zinc-500">জামাত, দারুল ইফতা, বোর্ডিং, মুমতাজ গ্রেডিং ও আরবি সাপোর্ট।</p>
-          </button>
-
-          <button type="button" onclick="switchSampleMode('alia')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-2xl bg-teal-500/15 text-teal-500 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></span>
-              <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
-            </div>
-            <h3 class="font-bold text-base">আলিয়া মাদ্রাসা</h3>
-            <p class="text-xs text-zinc-500">ইবতেদায়ী থেকে কামিল, বিজ্ঞান শাখা, নোটিশ ও বোর্ড লিংক।</p>
-          </button>
-
-          <button type="button" onclick="switchSampleMode('school')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
-            <div class="flex items-center justify-between">
-              <span class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-500 flex items-center justify-center"><i data-lucide="school" class="w-5 h-5"></i></span>
-              <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
-            </div>
-            <h3 class="font-bold text-base">স্কুল ও কলেজ</h3>
-            <p class="text-xs text-zinc-500">বিজ্ঞান-বাণিজ্য-মানবিক, খেলাধুলা, বোর্ড ফলাফল ও ম্যাগাজিন।</p>
-          </button>
-        </div>
-      </section>
-
-      <!-- 3 Steps + CTA -->
-      <section id="cw-steps" class="edu-card rounded-3xl p-6 sm:p-8 space-y-6">
-        <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">কীভাবে চালু করবেন</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
-          <div class="edu-subtle rounded-2xl p-4 space-y-1.5">
-            <span class="inline-flex w-7 h-7 rounded-full brand-bg text-white text-xs font-extrabold items-center justify-center">১</span>
-            <p class="font-bold">পোর্টাল নিবন্ধন</p>
-            <p class="text-xs text-zinc-500">নিজস্ব ইউজারনেম, জিমেইল, পাসওয়ার্ড ও প্রতিষ্ঠানের মূল তথ্য দিন।</p>
-          </div>
-          <div class="edu-subtle rounded-2xl p-4 space-y-1.5">
-            <span class="inline-flex w-7 h-7 rounded-full brand-bg text-white text-xs font-extrabold items-center justify-center">২</span>
-            <p class="font-bold">অ্যাডমিন প্যানেলে সাজানো</p>
-            <p class="text-xs text-zinc-500">লোগো, শিক্ষক, বিভাগ, রুটিন ও নোটিশ নিজের মতো সাজিয়ে নিন।</p>
-          </div>
-          <div class="edu-subtle rounded-2xl p-4 space-y-1.5">
-            <span class="inline-flex w-7 h-7 rounded-full brand-bg text-white text-xs font-extrabold items-center justify-center">৩</span>
-            <p class="font-bold">অনুমোদন ও লাইভ</p>
-            <p class="text-xs text-zinc-500">যাচাই ও অনুমোদনের পর পোর্টাল লিংক ও শেয়ার প্রিভিউ চালু হবে।</p>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-200/70 dark:border-[#1F1F24]">
-          <button type="button" onclick="openRootRegistration()" class="px-6 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer">
-            এখনই পোর্টাল তৈরি করুন
-          </button>
-          <a href="https://wa.me/8801822295407" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-bold inline-flex items-center gap-2">
-            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i>
-            <span>হোয়াটসঅ্যাপে যোগাযোগ</span>
-          </a>
-        </div>
-      </section>
-    </main>
-
-    <!-- Minimal Footer -->
-    <footer class="border-t border-zinc-200 dark:border-[#1F1F24] py-6 px-4 text-center text-xs text-zinc-500">
-      <p id="welcome-master-trigger" class="select-none cursor-default">
-        <strong class="font-semibold text-zinc-600 dark:text-zinc-300">Campus</strong> • From <span class="brand-text font-semibold">UZverse</span>
-      </p>
-    </footer>
-  </div>
+  <!-- CAMPUS ROOT WELCOME HOME SCREEN (DYNAMIC CMS + MULTILINGUAL + MOTION ENGINE) -->
+  <div id="campus-welcome-screen" class="hidden min-h-screen flex flex-col"></div>
 
   <!-- FIRST-TIME ONBOARDING & REGISTRATION SCREEN -->
   <div id="onboarding-screen" class="hidden min-h-screen flex items-center justify-center p-4 sm:p-6">
@@ -1014,14 +829,18 @@
         <form onsubmit="handleOnboardingEmailSubmit(event)" class="space-y-3">
           <div id="ob-slug-wrap" class="space-y-1.5">
             <div class="flex items-center edu-input rounded-2xl px-3.5 py-2.5 gap-1.5 focus-within:border-[var(--brand)]">
-              <span class="text-xs text-zinc-500 shrink-0 select-none">?p=</span>
-              <input id="ob-slug" type="text" required placeholder="পোর্টালের ইংরেজি ইউজারনেম • যেমন usmania" oninput="checkOnboardingSlugLive(this.value)" class="bg-transparent flex-1 text-sm outline-none min-w-0" />
+              <span class="text-xs text-zinc-500 font-semibold shrink-0 select-none">?p=</span>
+              <input id="ob-slug" type="text" required autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="url" placeholder="ইউজারনেম • usmania" onkeydown="preventSlugBadKeys(event)" oninput="handleStrictSlugInput(this)" class="bg-transparent flex-1 text-sm outline-none min-w-0 lowercase" />
             </div>
-            <p id="ob-slug-hint" class="hidden text-[11px] font-semibold px-1"></p>
+            <div id="ob-slug-preview-box" class="hidden px-3 py-2 rounded-xl edu-subtle text-[11px] space-y-0.5">
+              <p class="text-zinc-500 truncate">লিংক: <strong id="ob-slug-url-preview" class="brand-text font-semibold"></strong></p>
+              <p id="ob-slug-hint" class="font-semibold"></p>
+            </div>
+            <p id="ob-slug-warn" class="hidden text-[11px] text-amber-500 font-semibold px-1"></p>
           </div>
           <input id="ob-gmail" type="email" required placeholder="প্রতিষ্ঠানের জিমেইল লিখুন" class="edu-input w-full px-4 py-3 rounded-2xl text-sm" />
           <div class="relative">
-            <input id="ob-password" type="password" minlength="4" required placeholder="অ্যাডমিন পাসওয়ার্ড সেট করুন" class="edu-input w-full px-4 pr-11 py-3 rounded-2xl text-sm" />
+            <input id="ob-password" type="password" minlength="6" required placeholder="পাসওয়ার্ড সেট করুন • ন্যূনতম ৬ অক্ষর" class="edu-input w-full px-4 pr-11 py-3 rounded-2xl text-sm" />
             <button type="button" onclick="togglePassVis('ob-password', this)" aria-label="পাসওয়ার্ড দেখুন" class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer">
               <i data-lucide="eye" class="w-4 h-4"></i>
             </button>
@@ -1048,12 +867,7 @@
           </button>
         </div>
 
-        <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-zinc-500">লাইভ স্যাম্পল:</span>
-          <button type="button" onclick="switchSampleMode('qawmi')" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] cursor-pointer">কওমি মাদ্রাসা</button>
-          <button type="button" onclick="switchSampleMode('alia')" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] cursor-pointer">আলিয়া মাদ্রাসা</button>
-          <button type="button" onclick="switchSampleMode('school')" class="px-3 py-1 rounded-full edu-subtle hover:border-[var(--brand)] cursor-pointer">স্কুল ও কলেজ</button>
-        </div>
+
       </div>
 
       <!-- Step 2: Choose Institution Type Explicitly -->
@@ -3787,6 +3601,7 @@
         fbAuth.onAuthStateChanged((user) => { fbUser = user || null; if (sessionRole === "master" && activeAdminTab === "master") renderAdminBody(); });
         cloudConnected = true;
         cloudStatusMsg = `ক্লাউড সংযুক্ত • ${cfg.projectId}`;
+        await loadRootConfigFromCloud();
         await subscribePortalCloud();
         if (!silent) showToast("ফায়ারবেস ক্লাউড সংযুক্ত হয়েছে");
         return true;
@@ -3900,6 +3715,7 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "send_email",
+            secret: rootConfig?.webhookSecret || "",
             to: targetEmail,
             subject: `[${state.name || "Campus"}] ${subject}`,
             body: bodyText
@@ -3958,7 +3774,7 @@
         const res = await fetch(webhook, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ filename: filename || ("campus-" + Date.now()), mimeType: mimeType || "image/jpeg", base64: base64DataUrl, folder })
+          body: JSON.stringify({ secret: rootConfig?.webhookSecret || "", filename: filename || ("campus-" + Date.now()), mimeType: mimeType || "image/jpeg", base64: base64DataUrl, folder })
         });
         const json = JSON.parse(await res.text());
         if (json && json.ok && json.url) { showToast("গুগল ড্রাইভে আপলোড সম্পন্ন"); return json; }
@@ -4611,44 +4427,562 @@
     // =====================================================================
     // 6. ONBOARDING FLOW (INLINE MULTILINGUAL BOX — NO EXTRA CLUTTER)
     // =====================================================================
+
+    // =====================================================================
+    // 6A. ROOT SITE CMS CONFIG & MULTILINGUAL WELCOME RENDER ENGINE
+    // =====================================================================
+    const ROOT_CFG_STORAGE_KEY = "uz_campus_root_cfg_v1";
+    const ROOT_UI_I18N = {
+      bn: {
+        nav_home: "হোম", nav_features: "সুবিধাসমূহ", nav_demos: "লাইভ ডেমো", nav_showcase: "প্রতিষ্ঠানসমূহ", nav_steps: "শুরুর ধাপ", nav_faq: "প্রশ্নোত্তর",
+        cta_create: "পোর্টাল তৈরি করুন", cta_create_now: "এখনই পোর্টাল তৈরি করুন", cta_demo: "লাইভ ডেমো দেখুন", cta_wa: "হোয়াটসঅ্যাপে যোগাযোগ",
+        sec_features: "এক পোর্টালে সব ব্যবস্থা", sec_demos: "লাইভ স্যাম্পল দেখুন", sec_showcase: "যুক্ত প্রতিষ্ঠানসমূহ", sec_steps: "কীভাবে চালু করবেন", sec_faq: "সাধারণ প্রশ্নোত্তর",
+        demo_qawmi: "কওমি মাদ্রাসা", demo_qawmi_d: "জামাত, দারুল ইফতা, বোর্ডিং, মুমতাজ গ্রেডিং ও আরবি সাপোর্ট।",
+        demo_alia: "আলিয়া মাদ্রাসা", demo_alia_d: "ইবতেদায়ী থেকে কামিল, বিজ্ঞান শাখা, নোটিশ ও বোর্ড লিংক।",
+        demo_school: "স্কুল ও কলেজ", demo_school_d: "বিজ্ঞান-বাণিজ্য-মানবিক, খেলাধুলা, বোর্ড ফলাফল ও ম্যাগাজিন।",
+        visit_portal: "ভিজিট করুন", swipe: "সোয়াইপ করুন →", announcement: "ঘোষণা"
+      },
+      en: {
+        nav_home: "Home", nav_features: "Features", nav_demos: "Live Demos", nav_showcase: "Institutions", nav_steps: "How It Works", nav_faq: "FAQ",
+        cta_create: "Create Portal", cta_create_now: "Create Portal Now", cta_demo: "View Live Demos", cta_wa: "Contact on WhatsApp",
+        sec_features: "Everything in One Portal", sec_demos: "Explore Live Demos", sec_showcase: "Featured Institutions", sec_steps: "How to Get Started", sec_faq: "Frequently Asked Questions",
+        demo_qawmi: "Qawmi Madrasah", demo_qawmi_d: "Jamat system, Darul Ifta, boarding, Mumtaz grading & Arabic support.",
+        demo_alia: "Alia Madrasah", demo_alia_d: "Ibtedayi to Kamil, science group, notices & board links.",
+        demo_school: "School & College", demo_school_d: "Science-Commerce-Arts, sports, board results & wall magazine.",
+        visit_portal: "Visit Portal", swipe: "Swipe →", announcement: "Notice"
+      },
+      ar: {
+        nav_home: "الرئيسية", nav_features: "المميزات", nav_demos: "نماذج حية", nav_showcase: "المؤسسات", nav_steps: "خطوات البدء", nav_faq: "الأسئلة الشائعة",
+        cta_create: "إنشاء بوابة", cta_create_now: "أنشئ بوابتك الآن", cta_demo: "معاينة النماذج", cta_wa: "تواصل عبر واتساب",
+        sec_features: "كل شيء في بوابة واحدة", sec_demos: "تصفح النماذج الحية", sec_showcase: "المؤسسات المسجلة", sec_steps: "كيف تبدأ", sec_faq: "الأسئلة الشائعة",
+        demo_qawmi: "المدرسة القومية", demo_qawmi_d: "نظام الصفوف، دار الإفتاء، السكن الداخلي، تقدير ممتاز ودعم العربية.",
+        demo_alia: "المدرسة العالية", demo_alia_d: "من الابتدائي إلى الكامل، القسم العلمي، الإعلانات وروابط المجلس.",
+        demo_school: "المدارس والكليات", demo_school_d: "العلوم والتجارة والآداب، الرياضة، نتائج المجلس والمجلة.",
+        visit_portal: "زيارة البوابة", swipe: "اسحب ←", announcement: "إعلان"
+      }
+    };
+
+    function createDefaultRootConfig() {
+      return {
+        brandColor: "#EA580C",
+        announcementEnabled: false,
+        announcementText: "",
+        announcementLink: "",
+        heroBadge: "মাদ্রাসা, স্কুল, কলেজ ও বিশ্ববিদ্যালয়",
+        heroBadgeEn: "Madrasah, School, College & University",
+        heroBadgeAr: "المدارس والمعاهد والكليات والجامعات",
+        heroTitle: "শিক্ষাপ্রতিষ্ঠানের পূর্ণাঙ্গ ডিজিটাল পোর্টাল",
+        heroTitleEn: "Complete Digital Portal for Educational Institutions",
+        heroTitleAr: "البوابة الرقمية المتكاملة للمؤسسات التعليمية",
+        stats: [
+          { val: "৫ ধরন", valEn: "5 Types", valAr: "٥ أنواع", label: "প্রতিষ্ঠান কাঠামো", labelEn: "Institution Modes", labelAr: "أنماط المؤسسات" },
+          { val: "৫ ভাষা", valEn: "5 Languages", valAr: "٥ لغات", label: "স্বয়ংক্রিয় অনুবাদ", labelEn: "Auto Translation", labelAr: "ترجمة تلقائية" },
+          { val: "রিয়েল-টাইম", valEn: "Real-Time", valAr: "فوري", label: "ক্লাউড সিঙ্ক", labelEn: "Cloud Sync", labelAr: "مزامنة سحابية" },
+          { val: "১-ক্লিক", valEn: "1-Click", valAr: "نقرة واحدة", label: "মার্কশিট ও রুটিন", labelEn: "Marksheet & Routine", labelAr: "النتائج والجدول" }
+        ],
+        features: [
+          { icon: "megaphone", title: "ডিজিটাল নোটিশ ও রুটিন", titleEn: "Digital Notice & Routine", titleAr: "الإعلانات والجدول الرقمي", desc: "জরুরি ঘোষণা, শ্রেণিভিত্তিক ক্লাস রুটিন, পরীক্ষার সময়সূচি ও ছুটির ক্যালেন্ডার।", descEn: "Urgent alerts, class-wise routines, exam schedules and holiday calendars.", descAr: "إعلانات عاجلة وجداول الحصص والامتحانات وتقويم الإجازات." },
+          { icon: "award", title: "শিক্ষার্থী ও অনলাইন ফলাফল", titleEn: "Students & Online Results", titleAr: "الطلاب والنتائج الإلكترونية", desc: "কওমি মুমতাজ ও সাধারণ গ্রেডিং স্কেলে অটো মার্কশিট, মেধাতালিকা ও পিডিএফ প্রিন্ট।", descEn: "Automatic marksheets, merit lists and PDF printing for Qawmi and General grading.", descAr: "كشوف درجات تلقائية وقوائم المتفوقين وطباعة PDF." },
+          { icon: "layers", title: "বিভাগ, শিক্ষক ও সাহিত্য", titleEn: "Departments, Faculty & Literature", titleAr: "الأقسام والأساتذة والأدب", desc: "আলাদা বিভাগ পেজ, বিভাগ অনুযায়ী শিক্ষক তালিকা ও ভাষাভিত্তিক দেয়ালিকা।", descEn: "Dedicated department pages, department-sorted faculty and multilingual wall magazine.", descAr: "صفحات مخصصة للأقسام وهيئة التدريس والمجلة الحائطية." },
+          { icon: "utensils", title: "বোর্ডিং, দারুল ইফতা ও অনুদান", titleEn: "Boarding, Darul Ifta & Donation", titleAr: "السكن ودار الإفتاء والتبرعات", desc: "৭ দিনের খাবার তালিকা, আবাসিক নিয়ম, ফতোয়া প্রশ্নোত্তর ও QR অনুদান তথ্য।", descEn: "7-day meal chart, hostel rules, Q&A portal and QR donation details.", descAr: "جدول الطعام الأسبوعي ونظام السكن ودار الإفتاء ومعلومات التبرع." },
+          { icon: "languages", title: "বাংলা, ইংরেজি ও আরবি", titleEn: "Bangla, English & Arabic", titleAr: "البنغالية والإنجليزية والعربية", desc: "বাংলায় তথ্য লিখলেই ইংরেজি, আরবি, উর্দু ও হিন্দিতে অটো অনুবাদ।", descEn: "Write in Bangla and translate automatically into English, Arabic, Urdu & Hindi.", descAr: "اكتب بالبنغالية مع ترجمة تلقائية للعربية والإنجليزية والأردية." },
+          { icon: "sliders", title: "সহজ মোবাইল অ্যাডমিন প্যানেল", titleEn: "Mobile-First Admin Panel", titleAr: "لوحة تحكم سهلة للجوال", desc: "ফোন থেকেই ছবি আপলোড, CSV এন্ট্রি, লোগোর রঙ সেট ও ৩০ দিনের রিসাইকেল বিন।", descEn: "Upload photos, import CSV, match logo colors and restore from 30-day recycle bin.", descAr: "رفع الصور واستيراد البيانات ومطابقة ألوان الشعار من الجوال." }
+        ],
+        steps: [
+          { title: "পোর্টাল নিবন্ধন", titleEn: "Register Portal", titleAr: "تسجيل البوابة", desc: "নিজস্ব ইউজারনেম, জিমেইল, পাসওয়ার্ড ও প্রতিষ্ঠানের মূল তথ্য দিন।", descEn: "Choose a unique username, email, password and basic details.", descAr: "اختر اسم مستخدم فريداً وأدخل البيانات الأساسية للمؤسسة." },
+          { title: "অ্যাডমিন প্যানেলে সাজানো", titleEn: "Customize Content", titleAr: "تخصيص المحتوى", desc: "লোগো, শিক্ষক, বিভাগ, রুটিন ও নোটিশ নিজের মতো সাজিয়ে নিন।", descEn: "Add logo, teachers, departments, routines and notices easily.", descAr: "أضف الشعار والأساتذة والأقسام والجداول والإعلانات بسهولة." },
+          { title: "অনুমোদন ও লাইভ", titleEn: "Approval & Go Live", titleAr: "الموافقة والنشر", desc: "যাচাই ও অনুমোদনের পর পোর্টাল লিংক ও শেয়ার প্রিভিউ চালু হবে।", descEn: "Once verified, your live portal link and share preview activate immediately.", descAr: "بعد التحقق والموافقة يصبح رابط بوابتك متاحاً للجميع." }
+        ],
+        faqs: [
+          { q: "মোবাইল ফোন থেকেই কি পুরো পোর্টাল পরিচালনা করা যাবে?", qEn: "Can the entire portal be managed from a smartphone?", qAr: "هل يمكن إدارة البوابة بالكامل من الهاتف؟", a: "হ্যাঁ, কোনো কম্পিউটার ছাড়াই সাধারণ মোবাইল ফোন থেকে নোটিশ, রুটিন, ছবি ও রেজাল্ট সবকিছু আপডেট করা যায়।", aEn: "Yes, notices, routines, photos and results can all be managed smoothly from any phone.", aAr: "نعم، يمكن تحديث الإعلانات والجداول والصور والنتائج بسهولة من أي هاتف." },
+          { q: "নতুন পোর্টাল চালু হতে কত সময় লাগে?", qEn: "How long does it take to launch a portal?", qAr: "كم يستغرق إطلاق البوابة الجديدة؟", a: "নিবন্ধন করার সাথে সাথেই ড্রাফট পোর্টাল তৈরি হয়ে যায় এবং অনুমোদনের পর তাৎক্ষণিক সবার জন্য লাইভ হয়ে যায়।", aEn: "Your draft portal is created instantly upon registration and goes live right after approval.", aAr: "تُنشأ البوابة فوراً عند التسجيل وتُفعّل للجميع فور الموافقة." },
+          { q: "ভবিষ্যতে প্রতিষ্ঠানের লোগো, রঙ বা তথ্য বদলানো যাবে কি?", qEn: "Can we change the logo, colors or data later?", qAr: "هل يمكن تعديل الشعار والألوان والبيانات لاحقاً؟", a: "হ্যাঁ, প্রতিষ্ঠানের অ্যাডমিন প্যানেল থেকে যেকোনো সময় লোগো, থিম রঙ, টেমপ্লেট ও যেকোনো তথ্য পরিবর্তন করা যাবে।", aEn: "Yes, admins can update the logo, colors, templates and any information anytime.", aAr: "نعم، يمكن للمشرف تعديل الشعار والألوان والقوالب والبيانات في أي وقت." }
+        ],
+        showShowcase: true,
+        showcaseIds: [],
+        supportWhatsApp: CAMPUS_CLOUD_DEFAULTS.supportWhatsApp || "8801822295407",
+        facebookUrl: "https://www.facebook.com/UZverse",
+        contactEmail: "",
+        previewWorkerUrl: CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl || "https://campus-preview.campus-uzverse.workers.dev/",
+        driveWebhook: CAMPUS_CLOUD_DEFAULTS.driveWebhook || "",
+        webhookSecret: ""
+      };
+    }
+
+    let rootConfig = createDefaultRootConfig();
+    let _masterInstCache = [];
+    let _masterInstSearch = "";
+    let _masterInstFilter = "all";
+    let _rootShowcaseCache = [];
+
+    function loadRootConfigLocal() {
+      try {
+        const raw = safeLSGet(ROOT_CFG_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          rootConfig = { ...createDefaultRootConfig(), ...parsed };
+          if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
+          if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
+          if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
+        }
+      } catch (e) {}
+    }
+    loadRootConfigLocal();
+
+    async function loadRootConfigFromCloud() {
+      if (!fbDb || !cloudConnected) return;
+      try {
+        const snap = await fbDb.collection("campus_portals").doc("__root_site__").get();
+        if (snap.exists && snap.data()?.payload) {
+          rootConfig = { ...createDefaultRootConfig(), ...snap.data().payload };
+          if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
+          if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
+          if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
+          safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(rootConfig));
+          if (!URL_PORTAL_ID && !isSamplePreview && !window._rootShowingReg) renderRootWelcomeSite();
+        }
+        if (!URL_PORTAL_ID && !isSamplePreview && rootConfig.showShowcase && Array.isArray(rootConfig.showcaseIds) && rootConfig.showcaseIds.length) {
+          const list = [];
+          await Promise.all(rootConfig.showcaseIds.slice(0, 8).map(async (pid) => {
+            try {
+              const s = await fbDb.collection("campus_portals").doc(pid).get();
+              if (s.exists && s.data()?.payload && s.data().payload.approvalStatus !== "pending") {
+                const p = s.data().payload;
+                list.push({ id: pid, name: p.name || pid, type: INSTITUTION_META[p.type]?.label || "", addr: p.address || "", logo: p.logo || "" });
+              }
+            } catch (e) {}
+          }));
+          _rootShowcaseCache = list;
+          if (!window._rootShowingReg) renderRootWelcomeSite();
+        }
+      } catch (e) {}
+    }
+
+    async function saveRootConfig(silent = false) {
+      safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(rootConfig));
+      if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
+      if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
+      if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
+      if (fbDb && cloudConnected) {
+        try {
+          await fbDb.collection("campus_portals").doc("__root_site__").set({
+            payload: rootConfig,
+            isRootConfig: true,
+            updatedAt: Date.now(),
+            updatedByClient: syncClientId
+          });
+          if (!silent) showToast("মূল সাইটের তথ্য ক্লাউডে সেভ হয়েছে");
+        } catch (e) {
+          if (!silent) showToast("লোকাল সেভ হয়েছে — ক্লাউডে সেভ করতে সমস্যা হয়েছে");
+        }
+      } else if (!silent) {
+        showToast("মূল সাইটের তথ্য সেভ হয়েছে");
+      }
+      if (!URL_PORTAL_ID && !isSamplePreview) {
+        applyBrandColor(rootConfig.brandColor || "#EA580C");
+        renderRootWelcomeSite();
+      }
+    }
+
+    function _rt(key) {
+      const lang = ["bn", "en", "ar"].includes(currentLang) ? currentLang : "bn";
+      return ROOT_UI_I18N[lang]?.[key] || ROOT_UI_I18N.bn[key] || key;
+    }
+
+    function _rField(obj, base) {
+      if (!obj) return "";
+      if (currentLang === "en" && obj[base + "En"]) return obj[base + "En"];
+      if (currentLang === "ar" && obj[base + "Ar"]) return obj[base + "Ar"];
+      return obj[base] || "";
+    }
+
+    function toggleRootLangMenu(force) {
+      const m = document.getElementById("cw-lang-menu");
+      if (!m) return;
+      if (typeof force === "boolean") m.classList.toggle("hidden", !force);
+      else m.classList.toggle("hidden");
+    }
+
+    function toggleRootDrawer(show) {
+      const d = document.getElementById("cw-mobile-drawer");
+      if (!d) return;
+      d.classList.toggle("hidden", !show);
+      if (window.lucide && show) lucide.createIcons();
+    }
+
+    function selectRootLanguage(code) {
+      if (!["bn", "en", "ar"].includes(code)) return;
+      currentLang = code;
+      safeLSSet("campus_lang", code);
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === "ar" ? "rtl" : "ltr";
+      toggleRootLangMenu(false);
+      renderRootWelcomeSite();
+      showToast(LANG_META[code]?.name || code);
+    }
+
+    function renderRootWelcomeSite() {
+      const wrap = document.getElementById("campus-welcome-screen");
+      if (!wrap) return;
+      const rc = rootConfig || createDefaultRootConfig();
+      const lang = ["bn", "en", "ar"].includes(currentLang) ? currentLang : "bn";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      applyBrandColor(rc.brandColor || "#EA580C");
+
+      const waNum = formatBdWhatsAppNumber(rc.supportWhatsApp || CAMPUS_CLOUD_DEFAULTS.supportWhatsApp || "8801822295407");
+      const showSc = Boolean(rc.showShowcase && _rootShowcaseCache.length);
+      const navItems = [
+        ["cw-top", _rt("nav_home")],
+        ["cw-features", _rt("nav_features")],
+        ["cw-demos", _rt("nav_demos")],
+        ...(showSc ? [["cw-showcase", _rt("nav_showcase")]] : []),
+        ["cw-steps", _rt("nav_steps")],
+        ...((rc.faqs || []).length ? [["cw-faq", _rt("nav_faq")]] : [])
+      ];
+
+      wrap.innerHTML = `
+        <!-- Floating Pill Header -->
+        <header class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
+          <div id="cw-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-3 sm:px-4 py-1.5 min-h-[50px] flex items-center justify-between gap-2 sm:gap-3">
+            <a href="#cw-top" class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0 overflow-hidden p-1.5 shadow-md">
+                <img src="${CAMPUS_BRAND_LOGO}" alt="Campus" class="w-full h-full object-contain" />
+              </span>
+              <span class="font-extrabold text-base tracking-tight">Campus</span>
+            </a>
+
+            <nav id="cw-desktop-nav" class="hidden lg:flex items-center gap-0.5 text-[13px] font-medium text-zinc-600 dark:text-zinc-300 relative">
+              <div id="cw-nav-slider"></div>
+              ${navItems.map(([id, lbl], idx) => `<a href="#${id}" data-section="${id}" class="uz-nav-link ${idx === 0 ? 'uz-nav-active' : ''}">${lbl}</a>`).join("")}
+            </nav>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="relative hidden sm:block">
+                <button type="button" onclick="toggleRootLangMenu()" aria-label="ভাষা" class="w-8 h-8 rounded-full edu-card flex items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
+                  <i data-lucide="languages" class="w-3.5 h-3.5 brand-text"></i>
+                </button>
+                <div id="cw-lang-menu" class="hidden absolute right-0 rtl:right-auto rtl:left-0 mt-2.5 w-36 edu-card rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5 text-xs">
+                  ${[["bn","বাংলা"],["en","English"],["ar","العربية"]].map(([c, l]) => `
+                    <button type="button" onclick="selectRootLanguage('${c}')" class="w-full px-3 py-2 rounded-xl font-semibold flex items-center justify-between cursor-pointer ${lang === c ? 'brand-soft brand-text font-bold' : 'hover:bg-zinc-100 dark:hover:bg-zinc-900'}">
+                      <span>${l}</span>${lang === c ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+              <button type="button" onclick="toggleTheme()" aria-label="থিম পরিবর্তন" class="hidden sm:flex w-8 h-8 rounded-full edu-card items-center justify-center hover:border-[var(--brand)] transition-colors cursor-pointer">
+                <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block brand-text"></i>
+                <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-zinc-700"></i>
+              </button>
+              <button type="button" onclick="openRootRegistration()" class="px-3.5 sm:px-4 py-1.5 rounded-full brand-bg text-white text-xs font-bold shadow-md hover:opacity-95 cursor-pointer">
+                ${_rt("cta_create")}
+              </button>
+              <button type="button" onclick="toggleRootDrawer(true)" aria-label="মেনু" class="lg:hidden w-8 h-8 rounded-full edu-card flex items-center justify-center cursor-pointer">
+                <i data-lucide="menu" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Root Mobile Slide Drawer -->
+        <div id="cw-mobile-drawer" class="hidden fixed inset-0 z-50 lg:hidden">
+          <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="toggleRootDrawer(false)"></div>
+          <div class="uz-drawer-panel absolute right-0 top-0 bottom-0 w-72 max-w-[84vw] edu-card p-5 flex flex-col justify-between gap-5 overflow-y-auto">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+                <div class="flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-full bg-zinc-950 border border-zinc-800 flex items-center justify-center p-1.5"><img src="${CAMPUS_BRAND_LOGO}" alt="Campus" class="w-full h-full object-contain" /></span>
+                  <span class="font-extrabold text-sm">Campus</span>
+                </div>
+                <button type="button" onclick="toggleRootDrawer(false)" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                ${[["bn","বাংলা"],["en","EN"],["ar","عربي"]].map(([c, l]) => `
+                  <button type="button" onclick="selectRootLanguage('${c}'); toggleRootDrawer(false);" class="py-2 rounded-full font-bold cursor-pointer ${lang === c ? 'brand-bg text-white' : 'edu-subtle'}">${l}</button>
+                `).join("")}
+              </div>
+              <button type="button" onclick="toggleTheme()" class="w-full py-2.5 px-3 rounded-full edu-subtle text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block brand-text"></i>
+                <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-zinc-700"></i>
+                <span class="hidden dark:inline">${t("theme_light")}</span>
+                <span class="inline dark:hidden">${t("theme_dark")}</span>
+              </button>
+              <div class="space-y-1 border-t border-zinc-200 dark:border-zinc-800 pt-3 text-sm font-medium">
+                ${navItems.map(([id, lbl]) => `<a href="#${id}" onclick="toggleRootDrawer(false)" class="block px-3 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-900">${lbl}</a>`).join("")}
+              </div>
+            </div>
+            <button type="button" onclick="toggleRootDrawer(false); openRootRegistration();" class="w-full py-3 rounded-full brand-bg text-white text-xs font-bold shadow-md cursor-pointer">${_rt("cta_create")}</button>
+          </div>
+        </div>
+
+        ${rc.announcementEnabled && rc.announcementText ? `
+          <div class="max-w-5xl w-full mx-auto px-3 sm:px-6 mt-5">
+            <div class="edu-card rounded-full px-3 py-1.5 flex items-center gap-2.5 border brand-border shadow-md">
+              <span class="px-2.5 py-0.5 rounded-full brand-bg text-white text-[11px] font-bold shrink-0">${_rt("announcement")}</span>
+              ${rc.announcementLink
+                ? `<a href="${_escAttr(rc.announcementLink)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-medium truncate hover:text-[var(--brand)] flex-1">${_escHtml(rc.announcementText)}</a>`
+                : `<span class="text-xs sm:text-sm font-medium truncate flex-1">${_escHtml(rc.announcementText)}</span>`}
+            </div>
+          </div>
+        ` : ""}
+
+        <!-- Main Welcome Content -->
+        <main id="cw-top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14 sm:space-y-16">
+          <!-- Hero Card -->
+          <section class="edu-card uz-dot-grid rounded-3xl p-6 sm:p-10 lg:p-14 relative overflow-hidden">
+            <div class="uz-hero-aura-a"></div>
+            <div class="uz-hero-aura-b"></div>
+            <div class="relative z-10 max-w-3xl space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full brand-soft brand-text border brand-border text-xs font-bold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>${_escHtml(_rField(rc, "heroBadge"))}</span>
+              </div>
+
+              <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                ${_escHtml(_rField(rc, "heroTitle"))}
+              </h1>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="button" onclick="openRootRegistration()" class="px-6 py-3 rounded-full brand-bg text-white text-sm font-bold shadow-lg hover:opacity-95 cursor-pointer inline-flex items-center gap-2">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>${_rt("cta_create")}</span>
+                </button>
+                <a href="#cw-demos" class="px-6 py-3 rounded-full edu-subtle hover:border-[var(--brand)] text-sm font-bold inline-flex items-center gap-2 transition-colors">
+                  <i data-lucide="eye" class="w-4 h-4 brand-text"></i>
+                  <span>${_rt("cta_demo")}</span>
+                </a>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-zinc-200/80 dark:border-[#1F1F24] text-xs">
+                ${(rc.stats || []).map((st) => `
+                  <div class="edu-subtle rounded-2xl p-3.5">
+                    <p class="font-extrabold text-base brand-text">${_escHtml(_rField(st, "val"))}</p>
+                    <p class="text-zinc-500 mt-0.5">${_escHtml(_rField(st, "label"))}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- Features Grid -->
+          <section id="cw-features" class="uz-wm-sec space-y-5">
+            <span class="uz-watermark" aria-hidden="true">${_rt("nav_features")}</span>
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">${_rt("sec_features")}</h2>
+              <span class="sm:hidden text-[11px] text-zinc-500">${_rt("swipe")}</span>
+            </div>
+            <div class="uz-mobile-swipe grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${(rc.features || []).map((f) => `
+                <div class="edu-card rounded-3xl p-5 space-y-2.5">
+                  <span class="w-10 h-10 rounded-2xl brand-soft brand-text flex items-center justify-center"><i data-lucide="${_escAttr(f.icon || 'sparkles')}" class="w-5 h-5"></i></span>
+                  <h3 class="font-bold text-base">${_escHtml(_rField(f, "title"))}</h3>
+                  <p class="text-xs sm:text-sm text-zinc-500 leading-relaxed">${_escHtml(_rField(f, "desc"))}</p>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <!-- Live Demo Samples -->
+          <section id="cw-demos" class="uz-wm-sec space-y-5">
+            <span class="uz-watermark" aria-hidden="true">${_rt("nav_demos")}</span>
+            <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">${_rt("sec_demos")}</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <button type="button" onclick="switchSampleMode('qawmi')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5"></i></span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
+                </div>
+                <h3 class="font-bold text-base">${_rt("demo_qawmi")}</h3>
+                <p class="text-xs text-zinc-500">${_rt("demo_qawmi_d")}</p>
+              </button>
+
+              <button type="button" onclick="switchSampleMode('alia')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-2xl bg-teal-500/15 text-teal-500 flex items-center justify-center"><i data-lucide="landmark" class="w-5 h-5"></i></span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
+                </div>
+                <h3 class="font-bold text-base">${_rt("demo_alia")}</h3>
+                <p class="text-xs text-zinc-500">${_rt("demo_alia_d")}</p>
+              </button>
+
+              <button type="button" onclick="switchSampleMode('school')" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 text-start space-y-3 transition-all cursor-pointer group">
+                <div class="flex items-center justify-between">
+                  <span class="w-10 h-10 rounded-2xl bg-blue-500/15 text-blue-500 flex items-center justify-center"><i data-lucide="school" class="w-5 h-5"></i></span>
+                  <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-[var(--brand)]"></i>
+                </div>
+                <h3 class="font-bold text-base">${_rt("demo_school")}</h3>
+                <p class="text-xs text-zinc-500">${_rt("demo_school_d")}</p>
+              </button>
+            </div>
+          </section>
+
+          ${showSc ? `
+            <!-- Live Verified Showcase Institutions -->
+            <section id="cw-showcase" class="uz-wm-sec space-y-5">
+              <span class="uz-watermark" aria-hidden="true">${_rt("nav_showcase")}</span>
+              <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">${_rt("sec_showcase")}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${_rootShowcaseCache.map((sc) => `
+                  <a href="${getPortalDirectUrl(sc.id)}" target="_blank" rel="noopener noreferrer" class="edu-card hover:border-[var(--brand)] rounded-3xl p-5 flex items-center justify-between gap-3 transition-all group">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                      <div class="w-12 h-12 rounded-2xl edu-subtle flex items-center justify-center overflow-hidden shrink-0 p-1">
+                        ${sc.logo ? `<img src="${sc.logo}" alt="${_escAttr(sc.name)}" class="w-full h-full object-contain rounded-xl" />` : `<i data-lucide="building-2" class="w-5 h-5 brand-text"></i>`}
+                      </div>
+                      <div class="min-w-0">
+                        <h3 class="font-bold text-sm sm:text-base truncate group-hover:text-[var(--brand)]">${_escHtml(sc.name)}</h3>
+                        <p class="text-xs text-zinc-500 truncate">${sc.type}${sc.addr ? ` • ${_escHtml(sc.addr)}` : ""}</p>
+                      </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full edu-subtle text-xs font-bold shrink-0 group-hover:text-[var(--brand)]">${_rt("visit_portal")}</span>
+                  </a>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <!-- 3 Steps + CTA -->
+          <section id="cw-steps" class="edu-card rounded-3xl p-6 sm:p-8 space-y-6">
+            <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${_rt("sec_steps")}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm">
+              ${(rc.steps || []).map((st, idx) => `
+                <div class="edu-subtle rounded-2xl p-4 space-y-1.5">
+                  <span class="inline-flex w-7 h-7 rounded-full brand-bg text-white text-xs font-extrabold items-center justify-center">${fmtNum(idx + 1)}</span>
+                  <p class="font-bold">${_escHtml(_rField(st, "title"))}</p>
+                  <p class="text-xs text-zinc-500">${_escHtml(_rField(st, "desc"))}</p>
+                </div>
+              `).join("")}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-200/70 dark:border-[#1F1F24]">
+              <button type="button" onclick="openRootRegistration()" class="px-6 py-2.5 rounded-full brand-bg text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer">
+                ${_rt("cta_create_now")}
+              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                ${rc.facebookUrl ? `<a href="${_escAttr(rc.facebookUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-bold inline-flex items-center gap-1.5"><i data-lucide="facebook" class="w-4 h-4 text-blue-500"></i><span>UZverse</span></a>` : ""}
+                ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs sm:text-sm font-bold inline-flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i><span>${_rt("cta_wa")}</span></a>` : ""}
+              </div>
+            </div>
+          </section>
+
+          ${(rc.faqs || []).length ? `
+            <!-- FAQ Accordion -->
+            <section id="cw-faq" class="uz-wm-sec space-y-5">
+              <span class="uz-watermark" aria-hidden="true">${_rt("nav_faq")}</span>
+              <h2 class="uz-sec-heading text-2xl sm:text-3xl font-bold">${_rt("sec_faq")}</h2>
+              <div class="space-y-3 max-w-4xl">
+                ${rc.faqs.map((fq) => `
+                  <div class="uz-faq-item edu-card rounded-2xl overflow-hidden">
+                    <button type="button" onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-start font-bold text-sm sm:text-base cursor-pointer">
+                      <span>${_escHtml(_rField(fq, "q"))}</span>
+                      <i data-lucide="chevron-down" class="uz-faq-chevron w-4 h-4 brand-text shrink-0 transition-transform duration-300"></i>
+                    </button>
+                    <div class="uz-faq-answer">
+                      <div><p class="px-5 pb-4 text-xs sm:text-sm text-zinc-500 leading-relaxed">${_escHtml(_rField(fq, "a"))}</p></div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          ` : ""}
+        </main>
+
+        <!-- Minimal Footer -->
+        <footer class="border-t border-zinc-200 dark:border-[#1F1F24] py-6 px-4 text-center text-xs text-zinc-500">
+          <p id="welcome-master-trigger" class="select-none cursor-default">
+            <strong class="font-semibold text-zinc-600 dark:text-zinc-300">Campus</strong> • From <span class="brand-text font-semibold">UZverse</span>
+          </p>
+        </footer>
+      `;
+      bindMasterSecretTrigger();
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => { if (window._uzSyncNavSlider) window._uzSyncNavSlider(); }, 60);
+    }
+
+    function preventSlugBadKeys(e) {
+      if (e.key === " ") {
+        e.preventDefault();
+        const w = document.getElementById("ob-slug-warn");
+        if (w) { w.classList.remove("hidden"); w.textContent = "ইউজারনেমে স্পেস দেওয়া যাবে না — ছোট হাতের ইংরেজি অক্ষর লিখুন"; }
+      }
+    }
+
+    function handleStrictSlugInput(inpEl) {
+      const raw = String(inpEl.value || "");
+      const cleaned = raw.toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9-]/g, "").replace(/--+/g, "-").replace(/^-+/, "");
+      const w = document.getElementById("ob-slug-warn");
+      if (raw !== cleaned) {
+        inpEl.value = cleaned;
+        if (w) { w.classList.remove("hidden"); w.textContent = "শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা ও হাইফেন অনুমোদিত"; }
+      } else if (w) {
+        w.classList.add("hidden");
+      }
+      checkOnboardingSlugLive(cleaned);
+    }
+
+    function sanitizeMasterSlugInput(inpEl) {
+      const cleaned = String(inpEl.value || "").toLowerCase().replace(/\s+/g, "").replace(/[^a-z0-9-]/g, "").replace(/--+/g, "-").replace(/^-+/, "");
+      if (inpEl.value !== cleaned) inpEl.value = cleaned;
+      const nm = document.getElementById("master-slug-name")?.value || "";
+      const ar = document.getElementById("master-slug-area")?.value || "";
+      const slug = buildCleanSlug(nm, ar);
+      const pv = document.getElementById("master-slug-live-preview");
+      if (pv) {
+        const host = /^https?:$/i.test(location.protocol) ? (location.host + location.pathname) : "campusuz.github.io/";
+        pv.textContent = slug ? `${host}?p=${slug}` : "";
+        pv.parentElement?.classList.toggle("hidden", !slug);
+      }
+    }
+
     function checkOnboardingSlugLive(rawVal) {
+      const box = document.getElementById("ob-slug-preview-box");
+      const urlEl = document.getElementById("ob-slug-url-preview");
       const hint = document.getElementById("ob-slug-hint");
       const slug = buildCleanSlug(rawVal, "");
-      if (!hint) return;
+      if (!hint || !box) return;
       clearTimeout(_obSlugTimer);
-      if (!slug || slug.length < 3) {
+      if (!slug) {
+        box.classList.add("hidden");
         _obSlugAvailable = false;
-        hint.classList.remove("hidden");
-        hint.className = "text-[11px] font-semibold px-1 text-zinc-500";
+        return;
+      }
+      box.classList.remove("hidden");
+      const host = /^https?:$/i.test(location.protocol) ? (location.host + location.pathname) : "campusuz.github.io/";
+      if (urlEl) urlEl.textContent = `${host}?p=${slug}`;
+      if (slug.length < 3) {
+        _obSlugAvailable = false;
+        hint.className = "font-semibold text-zinc-500";
         hint.textContent = "অন্তত ৩ অক্ষরের ইংরেজি নাম লিখুন";
         return;
       }
-      if (["admin", "master", "studio", "main-campus", "register", "login"].includes(slug)) {
+      if (["admin", "master", "studio", "main-campus", "register", "login", "__root_site__"].includes(slug)) {
         _obSlugAvailable = false;
-        hint.classList.remove("hidden");
-        hint.className = "text-[11px] font-semibold px-1 text-rose-500";
+        hint.className = "font-semibold text-rose-500";
         hint.textContent = "এই ইউজারনেমটি সংরক্ষিত — অন্য নাম দিন";
         return;
       }
       _obSlugAvailable = true;
-      hint.classList.remove("hidden");
-      hint.className = "text-[11px] font-semibold px-1 text-zinc-400";
-      hint.textContent = `লিংক হবে: ?p=${slug}`;
+      hint.className = "font-semibold text-zinc-400";
+      hint.textContent = "যাচাই করা হচ্ছে...";
       if (fbDb && cloudConnected) {
         _obSlugTimer = setTimeout(async () => {
           try {
             const snap = await fbDb.collection("campus_portals").doc(slug).get();
             if (snap.exists) {
               _obSlugAvailable = false;
-              hint.className = "text-[11px] font-semibold px-1 text-rose-500";
+              hint.className = "font-semibold text-rose-500";
               hint.textContent = "এই ইউজারনেমটি আগে ব্যবহৃত হয়েছে — অন্য নাম দিন";
             } else {
               _obSlugAvailable = true;
-              hint.className = "text-[11px] font-semibold px-1 text-emerald-500";
-              hint.textContent = `উপলব্ধ আছে • ?p=${slug}`;
+              hint.className = "font-semibold text-emerald-500";
+              hint.textContent = "ইউজারনেমটি উপলব্ধ আছে";
             }
-          } catch (e) {}
-        }, 450);
+          } catch (e) {
+            hint.className = "font-semibold text-emerald-500";
+            hint.textContent = "লিংক প্রস্তুত";
+          }
+        }, 400);
+      } else {
+        hint.className = "font-semibold text-emerald-500";
+        hint.textContent = "লিংক প্রস্তুত";
       }
     }
 
@@ -4660,7 +4994,7 @@
       const pass = document.getElementById("ob-password").value.trim();
       if (!slug || slug.length < 3) { showToast("অন্তত ৩ অক্ষরের ইংরেজি ইউজারনেম লিখুন"); return; }
       if (!URL_PORTAL_ID && !_obSlugAvailable) { showToast("এই ইউজারনেমটি নেওয়া যাবে না — অন্য নাম দিন"); return; }
-      if (!email || pass.length < 4) { showToast("সঠিক জিমেইল ও ন্যূনতম ৪ অক্ষরের পাসওয়ার্ড দিন"); return; }
+      if (!email || pass.length < 6) { showToast("সঠিক জিমেইল ও ন্যূনতম ৬ অক্ষরের পাসওয়ার্ড দিন"); return; }
       if (!URL_PORTAL_ID && fbDb && cloudConnected) {
         try {
           const snap = await fbDb.collection("campus_portals").doc(slug).get();
@@ -5342,7 +5676,10 @@
         pendEl.classList.add("hidden");
         shellEl.classList.add("hidden");
         const showReg = Boolean(window._rootShowingReg);
-        if (welEl) welEl.classList.toggle("hidden", showReg);
+        if (welEl) {
+          welEl.classList.toggle("hidden", showReg);
+          if (!showReg) renderRootWelcomeSite();
+        }
         obEl.classList.toggle("hidden", !showReg);
         const bkBtn = document.getElementById("ob-back-welcome-btn");
         if (bkBtn) bkBtn.classList.toggle("hidden", !showReg);
@@ -8349,7 +8686,7 @@
             const emHash = await sha256Hex(email);
             const masterEmailHash = CAMPUS_CLOUD_DEFAULTS.masterEmailHash || "";
             const savedEmail = (state.adminEmail || "").toLowerCase();
-            if (masterEmailHash && emHash === masterEmailHash) { sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email }; if (!URL_PORTAL_ID) activeAdminTab = "master"; closeAdminLogin(); openAdminPanel(); return; }
+            if (masterEmailHash && emHash === masterEmailHash) { sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email }; if (!URL_PORTAL_ID) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return; }
             if (savedEmail && email === savedEmail) { sessionRole = "admin"; sessionUser = { name: "প্রতিষ্ঠান অ্যাডমিন", email }; closeAdminLogin(); openAdminPanel(); return; }
             const mod = (state.moderators || []).find((m) => (m.email || "").toLowerCase() === email);
             if (mod) { sessionRole = "moderator"; sessionUser = mod; closeAdminLogin(); openAdminPanel(); return; }
@@ -8371,7 +8708,7 @@
         onboardingSlug = slug;
         const inp = document.getElementById("ob-gmail"), pInp = document.getElementById("ob-password");
         if (!inp.value.trim()) { inp.focus(); showToast("জিমেইল লিখুন"); return; }
-        if (pInp.value.trim().length < 4) { pInp.focus(); showToast("ন্যূনতম ৪ অক্ষরের পাসওয়ার্ড দিন"); return; }
+        if (pInp.value.trim().length < 6) { pInp.focus(); showToast("ন্যূনতম ৬ অক্ষরের পাসওয়ার্ড দিন"); return; }
         proceedOnboardingWithEmail(inp.value.trim(), pInp.value.trim());
       } else {
         const em = document.getElementById("admin-email-input").value.trim(), pw = document.getElementById("admin-password-input").value.trim();
@@ -8404,7 +8741,7 @@
         const okMaster = (masterHash && inHash === masterHash) || (savedEm === em && savedPass && await verifyPasswordMatch(pass, savedPass));
         if (okMaster) {
           loginFailedCount = 0;
-          sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email: em }; if (!URL_PORTAL_ID) activeAdminTab = "master"; closeAdminLogin(); openAdminPanel(); return;
+          sessionRole = "master"; sessionUser = { name: "সুপার অ্যাডমিন", email: em }; if (!URL_PORTAL_ID) activeAdminTab = "master_portals"; closeAdminLogin(); openAdminPanel(); return;
         }
       }
       if (savedEm && em === savedEm && (!savedPass || await verifyPasswordMatch(pass, savedPass))) {
@@ -8432,6 +8769,11 @@
     }
 
     async function saveAndCloseAdminPanel() {
+      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) {
+        await saveRootConfig(false);
+        _closeAdminModalOnly();
+        return;
+      }
       const subSt = getSubscriptionStatus();
       if (subSt.isLocked) {
         showToast("পোর্টালের মেয়াদ শেষ হওয়ায় সেভ বন্ধ আছে — নবায়নের জন্য যোগাযোগ করুন", 3800);
@@ -8461,7 +8803,12 @@
 
     function getAllowedAdminTabs() {
       if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) {
-        return [{ id: "master", label: "মাস্টার ড্যাশবোর্ড", short: "মাস্টার", icon: "shield", allowed: true }];
+        return [
+          { id: "master_portals", label: "প্রতিষ্ঠান তালিকা", short: "প্রতিষ্ঠান", icon: "building-2", allowed: true },
+          { id: "master_create", label: "নতুন পোর্টাল", short: "নতুন", icon: "plus-circle", allowed: true },
+          { id: "master_cms", label: "মূল সাইট এডিট", short: "সাইট", icon: "layout-template", allowed: true },
+          { id: "master_system", label: "সিস্টেম ও সিকিউরিটি", short: "সিকিউরিটি", icon: "shield", allowed: true }
+        ];
       }
       return [
         { id: "home", label: "ড্যাশবোর্ড", short: "হোম", icon: "layout-dashboard", allowed: true },
@@ -8599,7 +8946,8 @@
       modal.classList.remove("hidden");
       if (wasHidden) _pushUiLayerHistory("admin");
       renderAdminTabs(); renderAdminBody();
-      if (cloudConnected && !isSamplePreview) syncCloudInboxToState(false);
+      if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) { loadAllInstitutionsDirectory(true); }
+      else if (cloudConnected && !isSamplePreview) syncCloudInboxToState(false);
     }
     function _closeAdminModalOnly() { hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
     function closeAdminPanel(fromPop = false) {
@@ -8740,11 +9088,19 @@
           body.innerHTML = `
             <div class="space-y-4 text-sm">
               ${isSamplePreview ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-400 font-semibold">আপনি ডেমো স্যাম্পল মোডে আছেন — পরিবর্তন স্থায়ীভাবে সেভ হবে না।</div>` : ""}
-              <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits((state.students || []).length)}</p></div>
-                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
-                <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
-              </div>
+              ${sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview ? `
+                <div id="master-mob-summary" class="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">মোট প্রতিষ্ঠান</p><p class="text-base font-extrabold brand-text">${toBnDigits(_masterInstCache.length)}</p></div>
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">অপেক্ষমাণ</p><p class="text-base font-extrabold">${toBnDigits(_masterInstCache.filter((r) => r.isPending).length)}</p></div>
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">মোট ভিজিটর</p><p class="text-base font-extrabold">${toBnDigits(_masterInstCache.reduce((s, r) => s + r.total, 0))}</p></div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits((state.students || []).length)}</p></div>
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
+                </div>
+              `}
               <div class="edu-subtle rounded-3xl overflow-hidden divide-y divide-zinc-200/70 dark:divide-[#1F1F24]">
                 ${allowed.map((tab) => {
                   const subs = getAdminSubItemsFor(tab.id);
@@ -10591,7 +10947,7 @@
                     <input id="mod-name" required placeholder="নাম *" class="edu-input px-3 py-2 rounded-xl" />
                     <input id="mod-email" type="email" required placeholder="জিমেইল *" class="edu-input px-3 py-2 rounded-xl" />
                     <div class="relative">
-                      <input id="mod-pass" type="password" required minlength="4" placeholder="পাসওয়ার্ড *" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
+                      <input id="mod-pass" type="password" required minlength="6" placeholder="পাসওয়ার্ড *" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
                       <button type="button" onclick="togglePassVis('mod-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
                     </div>
                     <div class="sm:col-span-3 flex flex-wrap gap-3 py-1">
@@ -10609,7 +10965,7 @@
                   <h4 class="font-bold text-sm brand-text">অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h4>
                   <div class="flex flex-wrap gap-2">
                     <div class="relative flex-1 min-w-[180px]">
-                      <input id="new-adm-pass" type="password" minlength="4" placeholder="নতুন পাসওয়ার্ড লিখুন" class="edu-input w-full px-3.5 pr-10 py-2 rounded-xl" />
+                      <input id="new-adm-pass" type="password" minlength="6" placeholder="নতুন পাসওয়ার্ড লিখুন" class="edu-input w-full px-3.5 pr-10 py-2 rounded-xl" />
                       <button type="button" onclick="togglePassVis('new-adm-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i></button>
                     </div>
                     <button type="button" onclick="updateAdminPasswordSafe()" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">আপডেট</button>
@@ -10658,28 +11014,183 @@
       // =================================================================
       // TAB 8: MASTER CONTROL (SUPER ADMIN — CLEAN & SECURE, NO CLUTTER!)
       // =================================================================
-      else if (activeAdminTab === "master" && sessionRole === "master") {
+      else if (sessionRole === "master" && ["master", "master_portals", "master_create", "master_cms", "master_system"].includes(activeAdminTab)) {
         const isRootMaster = !URL_PORTAL_ID && !isSamplePreview;
-        const kb = getStateSizeKB();
-        const kbPct = Math.min(100, Math.round((kb / 950) * 100));
-        const sub = state.subscription || { plan: "free", expiresAt: "", contactNote: "", lockOnExpiry: false };
-        const subSt = getSubscriptionStatus(sub);
-        body.innerHTML = `
-          <div class="space-y-5 text-sm">
-            ${!isRootMaster ? `
+        if (isRootMaster && activeAdminTab === "master_portals") {
+          body.innerHTML = `
+            <div class="space-y-4 text-xs">
+              <div id="master-inst-summary" class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="edu-subtle rounded-2xl p-3"><p class="text-[11px] text-zinc-500">মোট প্রতিষ্ঠান</p><p class="text-lg font-extrabold brand-text">${toBnDigits(_masterInstCache.length)}</p></div>
+                <div class="edu-subtle rounded-2xl p-3"><p class="text-[11px] text-zinc-500">অপেক্ষমাণ</p><p class="text-lg font-extrabold">${toBnDigits(_masterInstCache.filter((r) => r.isPending).length)}</p></div>
+                <div class="edu-subtle rounded-2xl p-3"><p class="text-[11px] text-zinc-500">মোট ভিজিটর</p><p class="text-lg font-extrabold">${toBnDigits(_masterInstCache.reduce((s, r) => s + r.total, 0))}</p></div>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <input id="master-dir-search" value="${_escAttr(_masterInstSearch)}" oninput="_masterInstSearch=this.value; renderMasterInstListOnly();" placeholder="নাম বা আইডি দিয়ে খুঁজুন" class="edu-input flex-1 min-w-[160px] px-3.5 py-2 rounded-full" />
+                  <button type="button" onclick="loadAllInstitutionsDirectory()" class="px-3.5 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">রিফ্রেশ</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${[["all","সব"],["pending","অপেক্ষমাণ"],["active","সক্রিয়"],["free","ফ্রি"],["expired","মেয়াদোত্তীর্ণ"]].map(([k, l]) => `
+                    <button type="button" onclick="_masterInstFilter='${k}'; renderAdminBody();" class="px-3 py-1 rounded-full font-semibold cursor-pointer ${_masterInstFilter === k ? 'brand-bg text-white' : 'edu-card text-zinc-500'}">${l}</button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div id="master-inst-list" class="space-y-2.5 text-zinc-500">তালিকা লোড হচ্ছে...</div>
+            </div>
+          `;
+          setTimeout(() => { if (_masterInstCache.length) renderMasterInstListOnly(); loadAllInstitutionsDirectory(); }, 30);
+        } else if (isRootMaster && activeAdminTab === "master_create") {
+          body.innerHTML = `
+            <div class="space-y-4 text-xs">
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <h4 class="font-bold text-sm brand-text">নতুন প্রতিষ্ঠান লিংক তৈরি</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="master-slug-name" autocapitalize="none" autocomplete="off" spellcheck="false" oninput="sanitizeMasterSlugInput(this)" placeholder="ইংরেজি নাম • usmania" class="edu-input px-3.5 py-2.5 rounded-xl lowercase" />
+                  <input id="master-slug-area" autocapitalize="none" autocomplete="off" spellcheck="false" oninput="sanitizeMasterSlugInput(this)" placeholder="এলাকা • angaria" class="edu-input px-3.5 py-2.5 rounded-xl lowercase" />
+                </div>
+                <div class="hidden px-3 py-2 rounded-xl edu-card text-[11px] text-zinc-500">লিংক: <strong id="master-slug-live-preview" class="brand-text"></strong></div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="checkAndBuildPortalLink(false)" class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">যাচাই ও লিংক কপি</button>
+                  <button type="button" onclick="checkAndBuildPortalLink(true)" class="px-4 py-2 rounded-full edu-card font-semibold cursor-pointer">নতুন ট্যাবে খুলুন</button>
+                </div>
+                <div id="master-slug-status"></div>
+              </div>
+            </div>
+          `;
+        } else if (isRootMaster && activeAdminTab === "master_cms") {
+          const rc = rootConfig || createDefaultRootConfig();
+          body.innerHTML = `
+            <div class="space-y-4 text-xs">
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h4 class="font-bold text-sm brand-text">মূল সাইটের রঙ ও ঘোষণা</h4>
+                  <button type="button" onclick="saveRootConfig(false)" class="px-4 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">সেভ করুন</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${THEME_PRESETS.map((p) => `<button type="button" onclick="rootConfig.brandColor='${p.hex}'; applyBrandColor('${p.hex}'); renderAdminBody();" class="w-8 h-8 rounded-full border-2 cursor-pointer ${rc.brandColor === p.hex ? 'border-zinc-900 dark:border-white scale-110' : 'border-transparent'}" style="background:${p.hex}" title="${p.name}"></button>`).join("")}
+                  <input type="color" value="${_escAttr(rc.brandColor || '#EA580C')}" oninput="rootConfig.brandColor=this.value; applyBrandColor(this.value);" class="w-9 h-8 rounded-lg cursor-pointer bg-transparent" />
+                </div>
+                <div class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
+                  <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                    <input type="checkbox" ${rc.announcementEnabled ? 'checked' : ''} onchange="rootConfig.announcementEnabled=this.checked; renderRootWelcomeSite();" class="accent-[var(--brand)]" />
+                    <span>ওপরে জরুরি ঘোষণা বার দেখান</span>
+                  </label>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input value="${_escAttr(rc.announcementText)}" oninput="rootConfig.announcementText=this.value;" placeholder="ঘোষণার লেখা" class="edu-input px-3 py-2 rounded-xl" />
+                    <input value="${_escAttr(rc.announcementLink)}" oninput="rootConfig.announcementLink=this.value;" placeholder="ঐচ্ছিক লিংক" class="edu-input px-3 py-2 rounded-xl" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <h4 class="font-bold text-sm brand-text">হিরো শিরোনাম ও ট্যাগ</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input value="${_escAttr(rc.heroBadge)}" oninput="rootConfig.heroBadge=this.value;" placeholder="ট্যাগ • বাংলা" class="edu-input px-3 py-2 rounded-xl" />
+                  <input value="${_escAttr(rc.heroBadgeEn)}" oninput="rootConfig.heroBadgeEn=this.value;" placeholder="Badge • English" class="edu-input px-3 py-2 rounded-xl" />
+                  <input dir="rtl" value="${_escAttr(rc.heroBadgeAr)}" oninput="rootConfig.heroBadgeAr=this.value;" placeholder="العربية" class="edu-input px-3 py-2 rounded-xl" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input value="${_escAttr(rc.heroTitle)}" oninput="rootConfig.heroTitle=this.value;" placeholder="মূল শিরোনাম • বাংলা" class="edu-input px-3 py-2 rounded-xl" />
+                  <input value="${_escAttr(rc.heroTitleEn)}" oninput="rootConfig.heroTitleEn=this.value;" placeholder="Headline • English" class="edu-input px-3 py-2 rounded-xl" />
+                  <input dir="rtl" value="${_escAttr(rc.heroTitleAr)}" oninput="rootConfig.heroTitleAr=this.value;" placeholder="العنوان بالعربية" class="edu-input px-3 py-2 rounded-xl" />
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  ${(rc.stats || []).map((st, idx) => `
+                    <div class="edu-card rounded-xl p-2.5 space-y-1.5">
+                      <input value="${_escAttr(st.val)}" oninput="rootConfig.stats[${idx}].val=this.value;" placeholder="মান" class="edu-input w-full px-2.5 py-1.5 rounded-lg font-bold" />
+                      <input value="${_escAttr(st.label)}" oninput="rootConfig.stats[${idx}].label=this.value;" placeholder="বিবরণ" class="edu-input w-full px-2.5 py-1.5 rounded-lg" />
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-sm brand-text">সুবিধাসমূহ</h4>
+                  <button type="button" onclick="rootConfig.features.push({icon:'sparkles',title:'',desc:''}); renderAdminBody();" class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">+ যোগ</button>
+                </div>
+                <div class="space-y-2">
+                  ${(rc.features || []).map((f, i) => `
+                    <div class="edu-card rounded-xl p-3 space-y-2">
+                      <div class="flex items-center gap-2">
+                        <input value="${_escAttr(f.title)}" oninput="rootConfig.features[${i}].title=this.value;" placeholder="শিরোনাম" class="edu-input flex-1 px-3 py-1.5 rounded-lg font-bold" />
+                        <button type="button" onclick="rootConfig.features.splice(${i},1); renderAdminBody();" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
+                      </div>
+                      <textarea rows="2" oninput="rootConfig.features[${i}].desc=this.value;" placeholder="বিবরণ" class="edu-input w-full px-3 py-1.5 rounded-lg">${_escHtml(f.desc)}</textarea>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-sm brand-text">সাধারণ প্রশ্নোত্তর</h4>
+                  <button type="button" onclick="rootConfig.faqs.push({q:'',a:''}); renderAdminBody();" class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">+ প্রশ্ন যোগ</button>
+                </div>
+                <div class="space-y-2">
+                  ${(rc.faqs || []).map((fq, i) => `
+                    <div class="edu-card rounded-xl p-3 space-y-2">
+                      <div class="flex items-center gap-2">
+                        <input value="${_escAttr(fq.q)}" oninput="rootConfig.faqs[${i}].q=this.value;" placeholder="প্রশ্ন" class="edu-input flex-1 px-3 py-1.5 rounded-lg font-bold" />
+                        <button type="button" onclick="rootConfig.faqs.splice(${i},1); renderAdminBody();" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>
+                      </div>
+                      <textarea rows="2" oninput="rootConfig.faqs[${i}].a=this.value;" placeholder="উত্তর" class="edu-input w-full px-3 py-1.5 rounded-lg">${_escHtml(fq.a)}</textarea>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <h4 class="font-bold text-sm brand-text">যোগাযোগ ও হোমপেজ শোকেস</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div><label class="block text-zinc-500 mb-1">হোয়াটসঅ্যাপ নম্বর</label><input value="${_escAttr(rc.supportWhatsApp)}" oninput="rootConfig.supportWhatsApp=this.value.trim();" placeholder="8801822295407" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                  <div><label class="block text-zinc-500 mb-1">ফেসবুক পেজ লিংক</label><input value="${_escAttr(rc.facebookUrl)}" oninput="rootConfig.facebookUrl=this.value.trim();" placeholder="https://www.facebook.com/UZverse" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                </div>
+                <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+                  <input type="checkbox" ${rc.showShowcase ? 'checked' : ''} onchange="rootConfig.showShowcase=this.checked; renderRootWelcomeSite();" class="accent-[var(--brand)]" />
+                  <span>বাছাইকৃত চালু প্রতিষ্ঠান মূল হোমপেজে দেখান</span>
+                </label>
+                <div class="pt-1">
+                  <button type="button" onclick="saveRootConfig(false)" class="w-full py-2.5 rounded-full brand-bg text-white font-bold cursor-pointer">সব পরিবর্তন সেভ ও প্রকাশ করুন</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (isRootMaster && activeAdminTab === "master_system") {
+          const rc = rootConfig || createDefaultRootConfig();
+          body.innerHTML = `
+            <div class="space-y-4 text-xs">
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3">
+                <h4 class="font-bold text-sm brand-text">সার্ভার ও ওয়েবহুক সেটিংস</h4>
+                <div><label class="block text-zinc-500 mb-1">Cloudflare প্রিভিউ ওয়ার্কার লিংক</label><input value="${_escAttr(rc.previewWorkerUrl)}" oninput="rootConfig.previewWorkerUrl=this.value.trim();" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                <div><label class="block text-zinc-500 mb-1">Google Drive ও ইমেইল ওয়েবহুক লিংক</label><input value="${_escAttr(rc.driveWebhook)}" oninput="rootConfig.driveWebhook=this.value.trim();" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                <div><label class="block text-zinc-500 mb-1">ওয়েবহুক সিক্রেট টোকেন • ঐচ্ছিক</label><input value="${_escAttr(rc.webhookSecret || '')}" oninput="rootConfig.webhookSecret=this.value.trim();" placeholder="Apps Script-এ সেট করা গোপন কোড" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                <button type="button" onclick="saveRootConfig(false)" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সেটিংস সেভ করুন</button>
+              </div>
+
+              <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h4 class="font-bold text-sm brand-text">সিকিউরিটি অবস্থা</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div class="edu-card rounded-xl p-3 flex items-center justify-between"><span>ক্লাউড সংযোগ</span><strong class="${cloudConnected ? 'text-emerald-500' : 'text-rose-500'}">${cloudConnected ? 'সংযুক্ত' : 'বিচ্ছিন্ন'}</strong></div>
+                  <div class="edu-card rounded-xl p-3 flex items-center justify-between"><span>Google Auth সেশন</span><strong class="${fbUser ? 'text-emerald-500' : 'text-amber-500'}">${fbUser ? _escHtml(fbUser.email) : 'সক্রিয় নয়'}</strong></div>
+                </div>
+                ${!fbUser ? `<button type="button" onclick="signInFirebaseGoogle(()=>renderAdminBody())" class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">সিকিউরিটি রুলসের জন্য Google Auth সংযুক্ত করুন</button>` : ""}
+              </div>
+            </div>
+          `;
+        } else {
+          const kb = getStateSizeKB();
+          const kbPct = Math.min(100, Math.round((kb / 950) * 100));
+          const sub = state.subscription || { plan: "free", expiresAt: "", contactNote: "", lockOnExpiry: false };
+          const subSt = getSubscriptionStatus(sub);
+          body.innerHTML = `
+            <div class="space-y-5 text-sm">
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div class="edu-subtle rounded-2xl p-3.5">
-                  <p class="text-zinc-500">আজকের ভিজিটর</p>
-                  <p class="text-lg font-extrabold brand-text mt-0.5">${toBnDigits(_portalAnalyticsCache.daily)}</p>
-                </div>
-                <div class="edu-subtle rounded-2xl p-3.5">
-                  <p class="text-zinc-500">মাসিক ভিজিটর</p>
-                  <p class="text-lg font-extrabold mt-0.5">${toBnDigits(_portalAnalyticsCache.monthly)}</p>
-                </div>
-                <div class="edu-subtle rounded-2xl p-3.5">
-                  <p class="text-zinc-500">মোট ভিজিটর</p>
-                  <p class="text-lg font-extrabold mt-0.5">${toBnDigits(_portalAnalyticsCache.total)}</p>
-                </div>
+                <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">আজকের ভিজিটর</p><p class="text-lg font-extrabold brand-text mt-0.5">${toBnDigits(_portalAnalyticsCache.daily)}</p></div>
+                <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">মাসিক ভিজিটর</p><p class="text-lg font-extrabold mt-0.5">${toBnDigits(_portalAnalyticsCache.monthly)}</p></div>
+                <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">মোট ভিজিটর</p><p class="text-lg font-extrabold mt-0.5">${toBnDigits(_portalAnalyticsCache.total)}</p></div>
                 <div class="edu-subtle rounded-2xl p-3.5 space-y-1.5">
                   <div class="flex items-center justify-between"><span class="text-zinc-500">স্টোরেজ</span><span class="font-bold ${kbPct > 80 ? 'text-rose-500' : 'brand-text'}">${toBnDigits(kb)} KB</span></div>
                   <div class="w-full h-2 rounded-full edu-card overflow-hidden"><div class="h-full ${kbPct > 80 ? 'bg-rose-500' : 'brand-bg'}" style="width:${Math.max(4, kbPct)}%"></div></div>
@@ -10700,54 +11211,18 @@
                       <option value="expired" ${sub.plan === 'expired' ? 'selected' : ''}>মেয়াদোত্তীর্ণ</option>
                     </select>
                   </div>
-                  <div>
-                    <label class="block text-zinc-500 mb-1">মেয়াদ শেষের তারিখ</label>
-                    <input type="date" value="${_escAttr(sub.expiresAt)}" onchange="state.subscription.expiresAt=this.value; saveState(); renderAdminBody();" class="edu-input w-full px-3 py-2 rounded-xl" />
-                  </div>
-                  <div>
-                    <label class="block text-zinc-500 mb-1">নবায়ন যোগাযোগ</label>
-                    <input value="${_escAttr(sub.contactNote)}" oninput="state.subscription.contactNote=this.value; saveState();" placeholder="নবায়নের নম্বর বা বার্তা" class="edu-input w-full px-3 py-2 rounded-xl" />
-                  </div>
+                  <div><label class="block text-zinc-500 mb-1">মেয়াদ শেষের তারিখ</label><input type="date" value="${_escAttr(sub.expiresAt)}" onchange="state.subscription.expiresAt=this.value; saveState(); renderAdminBody();" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
+                  <div><label class="block text-zinc-500 mb-1">নবায়ন যোগাযোগ</label><input value="${_escAttr(sub.contactNote)}" oninput="state.subscription.contactNote=this.value; saveState();" placeholder="নবায়নের নম্বর বা বার্তা" class="edu-input w-full px-3 py-2 rounded-xl" /></div>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
-                    <input type="checkbox" ${sub.lockOnExpiry ? 'checked' : ''} onchange="state.subscription.lockOnExpiry=this.checked; saveState();" class="accent-[var(--brand)]" />
-                    <span>মেয়াদ শেষে অ্যাডমিন সেভ বন্ধ</span>
-                  </label>
+                  <label class="inline-flex items-center gap-2 font-semibold cursor-pointer"><input type="checkbox" ${sub.lockOnExpiry ? 'checked' : ''} onchange="state.subscription.lockOnExpiry=this.checked; saveState();" class="accent-[var(--brand)]" /><span>মেয়াদ শেষে অ্যাডমিন সেভ বন্ধ</span></label>
                   <div class="flex flex-wrap gap-1.5">
                     ${state.approvalStatus === "pending" ? `<button type="button" onclick="approveCurrentPortalAndEmail()" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white font-semibold cursor-pointer">অনুমোদন ও মেইল</button>` : ""}
                     <button type="button" onclick="sendPortalWelcomeEmail(getActivePortalId(), state)" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">স্বাগতম মেইল পাঠান</button>
                   </div>
                 </div>
               </div>
-            ` : ""}
 
-            <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="font-bold text-sm brand-text">নতুন প্রতিষ্ঠান লিংক তৈরি</h4>
-                ${!isRootMaster ? `<span class="text-zinc-500">পোর্টাল: <strong class="brand-text">${getActivePortalId()}</strong></span>` : ""}
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input id="master-slug-name" placeholder="ইংরেজি নাম বা কোড • যেমন usmania" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                <input id="master-slug-area" placeholder="এলাকা • যেমন angaria" class="edu-input px-3.5 py-2.5 rounded-xl" />
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="checkAndBuildPortalLink(false)" class="px-4 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">যাচাই ও লিংক কপি</button>
-                <button type="button" onclick="checkAndBuildPortalLink(true)" class="px-4 py-2 rounded-full edu-card font-semibold cursor-pointer">নতুন ট্যাবে খুলুন</button>
-              </div>
-              <div id="master-slug-status"></div>
-            </div>
-
-            <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="font-bold text-sm brand-text">সকল প্রতিষ্ঠান</h4>
-                <button type="button" onclick="loadAllInstitutionsDirectory()" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">রিফ্রেশ</button>
-              </div>
-              <div id="master-inst-summary" class="grid grid-cols-3 gap-2 text-center hidden"></div>
-              <div id="master-inst-list" class="space-y-2 text-zinc-500">তালিকা লোড হচ্ছে...</div>
-            </div>
-
-            ${!isRootMaster ? `
               <div class="edu-subtle rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
                 <div class="flex items-center justify-between">
                   <h4 class="font-bold text-sm brand-text">মেইনটেন্যান্স ও অ্যাডমিন রিকভারি</h4>
@@ -10760,7 +11235,7 @@
                     <label class="block text-zinc-500 mb-1">অ্যাডমিন পাসওয়ার্ড রিসেট</label>
                     <div class="flex gap-1.5">
                       <div class="relative flex-1">
-                        <input id="master-reset-pass" type="password" minlength="4" placeholder="নতুন পাসওয়ার্ড দিন" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
+                        <input id="master-reset-pass" type="password" minlength="6" placeholder="নতুন পাসওয়ার্ড • ন্যূনতম ৬ অক্ষর" class="edu-input w-full px-3 pr-9 py-2 rounded-xl" />
                         <button type="button" onclick="togglePassVis('master-reset-pass', this)" class="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
                       </div>
                       <button type="button" onclick="masterResetInstPassword()" class="px-3.5 py-2 rounded-xl brand-bg text-white font-semibold cursor-pointer shrink-0">সেট</button>
@@ -10782,10 +11257,9 @@
                   </div>
                 </div>
               </details>
-            ` : ""}
-          </div>
-        `;
-        setTimeout(() => { loadAllInstitutionsDirectory(); }, 40);
+            </div>
+          `;
+        }
       }
       if (activeAdminTab === "academic" && activeAcademicAdminSubTab === "routine" && activeRoutineAdminTab === "class" && (state.routinePeriods || []).length) renderClassRoutineGridRows();
       if (activeAdminTab === "results" && activeResultInnerTab === "settings") loadClassSubjectBoxes(document.getElementById("cs-class")?.value || window._activeCsClass || "");
@@ -11927,10 +12401,10 @@
     async function trackPortalVisit() {
       if (isSamplePreview || !fbDb || !cloudConnected || typeof firebase === "undefined") return;
       const pid = getActivePortalId();
+      if (!pid || pid === "__root_site__") return;
       const keys = getVisitDateKeys();
-      const lsKey = `uz_visited_${pid}`;
+      const lsKey = `uz_visited_v2_${pid}`;
       if (safeLSGet(lsKey) === keys.iso) return;
-      safeLSSet(lsKey, keys.iso);
       try {
         const inc = firebase.firestore.FieldValue.increment(1);
         await fbDb.collection("campus_portals").doc(pid).collection("reactions").doc("__visits__").set({
@@ -11939,6 +12413,10 @@
           [keys.monthKey]: inc,
           lastVisitAt: Date.now()
         }, { merge: true });
+        safeLSSet(lsKey, keys.iso);
+        _portalAnalyticsCache.daily += 1;
+        _portalAnalyticsCache.monthly += 1;
+        _portalAnalyticsCache.total += 1;
       } catch (e) {}
     }
 
@@ -13731,7 +14209,7 @@
     async function masterResetInstPassword() {
       const inp = document.getElementById("master-reset-pass");
       const p = (inp?.value || "").trim();
-      if (p.length < 4) { showToast("ন্যূনতম ৪ অক্ষরের পাসওয়ার্ড দিন"); return; }
+      if (p.length < 6) { showToast("ন্যূনতম ৬ অক্ষরের পাসওয়ার্ড দিন"); return; }
       state.adminPassword = await encodePasswordSafe(p);
       saveState();
       if (inp) inp.value = "";
@@ -14005,18 +14483,170 @@
       } catch (e) { showToast("পোর্টাল মুছে ফেলা যায়নি"); }
     }
 
-    async function loadAllInstitutionsDirectory() {
+    function togglePortalShowcase(portalId) {
+      if (!Array.isArray(rootConfig.showcaseIds)) rootConfig.showcaseIds = [];
+      const idx = rootConfig.showcaseIds.indexOf(portalId);
+      if (idx >= 0) rootConfig.showcaseIds.splice(idx, 1);
+      else rootConfig.showcaseIds.push(portalId);
+      saveRootConfig(true);
+      renderMasterInstListOnly();
+      showToast(idx >= 0 ? "হোমপেজ থেকে সরানো হয়েছে" : "হোমপেজ শোকেসে যুক্ত হয়েছে");
+    }
+
+    async function openQuickMasterSubModal(portalId) {
+      if (!fbDb || !cloudConnected) { showToast("ফায়ারবেস সংযুক্ত নয়"); return; }
+      try {
+        const snap = await fbDb.collection("campus_portals").doc(portalId).get();
+        if (!snap.exists || !snap.data()?.payload) { showToast("পোর্টাল পাওয়া যায়নি"); return; }
+        const p = snap.data().payload;
+        const sub = p.subscription || { plan: "free", expiresAt: "", contactNote: "", lockOnExpiry: false };
+        openUniversalModal(`
+          <form onsubmit="saveQuickMasterSub(event, '${portalId}')" class="space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base brand-text">${_escHtml(p.name || portalId)}</h3>
+              <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-zinc-500 mb-1">স্ট্যাটাস</label>
+                <select id="qms-plan" class="edu-input w-full px-3 py-2 rounded-xl font-semibold">
+                  <option value="free" ${sub.plan === 'free' ? 'selected' : ''}>ফ্রি</option>
+                  <option value="active" ${sub.plan === 'active' ? 'selected' : ''}>সক্রিয়</option>
+                  <option value="expired" ${sub.plan === 'expired' ? 'selected' : ''}>মেয়াদোত্তীর্ণ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-zinc-500 mb-1">মেয়াদ শেষের তারিখ</label>
+                <input id="qms-exp" type="date" value="${_escAttr(sub.expiresAt)}" class="edu-input w-full px-3 py-2 rounded-xl" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-zinc-500 mb-1">নবায়ন যোগাযোগ</label>
+              <input id="qms-note" value="${_escAttr(sub.contactNote)}" placeholder="নবায়নের নম্বর বা বার্তা" class="edu-input w-full px-3 py-2 rounded-xl" />
+            </div>
+            <label class="inline-flex items-center gap-2 font-semibold cursor-pointer">
+              <input id="qms-lock" type="checkbox" ${sub.lockOnExpiry ? 'checked' : ''} class="accent-[var(--brand)]" />
+              <span>মেয়াদ শেষে অ্যাডমিন সেভ বন্ধ</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeUniversalModal()" class="px-4 py-2 rounded-full edu-subtle font-semibold cursor-pointer">বাতিল</button>
+              <button type="submit" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সেভ করুন</button>
+            </div>
+          </form>
+        `);
+      } catch (e) { showToast("তথ্য লোড করা যায়নি"); }
+    }
+
+    async function saveQuickMasterSub(e, portalId) {
+      e.preventDefault();
+      if (!fbDb || !cloudConnected) return;
+      try {
+        const ref = fbDb.collection("campus_portals").doc(portalId);
+        const snap = await ref.get();
+        if (!snap.exists || !snap.data()?.payload) return;
+        const data = snap.data();
+        const prevPlan = data.payload.subscription?.plan || "free";
+        const newPlan = document.getElementById("qms-plan").value;
+        const payload = {
+          ...data.payload,
+          approvalStatus: newPlan === "active" ? "approved" : (data.payload.approvalStatus || "approved"),
+          subscription: {
+            plan: newPlan,
+            expiresAt: document.getElementById("qms-exp").value,
+            contactNote: document.getElementById("qms-note").value.trim(),
+            lockOnExpiry: document.getElementById("qms-lock").checked
+          }
+        };
+        await ref.set({ ...data, payload, updatedAt: Date.now(), updatedByClient: syncClientId }, { merge: true });
+        closeUniversalModal();
+        if (newPlan === "active" && prevPlan !== "active" && payload.adminEmail) {
+          await sendPortalWelcomeEmail(portalId, payload);
+        }
+        loadAllInstitutionsDirectory();
+        showToast("সাবস্ক্রিপশন আপডেট হয়েছে");
+      } catch (err) { showToast("আপডেট করা যায়নি"); }
+    }
+
+    function renderMasterInstListOnly() {
       const box = document.getElementById("master-inst-list");
       const sumBox = document.getElementById("master-inst-summary");
+      const mobSum = document.getElementById("master-mob-summary");
+      const rows = _masterInstCache || [];
+      const pendingCnt = rows.filter((r) => r.isPending).length;
+      const totalVisits = rows.reduce((s, r) => s + r.total, 0);
+
+      const sumHtml = `
+        <div class="edu-subtle rounded-2xl p-2.5 sm:p-3"><p class="text-[11px] text-zinc-500">মোট প্রতিষ্ঠান</p><p class="text-base sm:text-lg font-extrabold brand-text">${toBnDigits(rows.length)}</p></div>
+        <div class="edu-subtle rounded-2xl p-2.5 sm:p-3"><p class="text-[11px] text-zinc-500">অপেক্ষমাণ</p><p class="text-base sm:text-lg font-extrabold ${pendingCnt ? 'text-amber-500' : ''}">${toBnDigits(pendingCnt)}</p></div>
+        <div class="edu-subtle rounded-2xl p-2.5 sm:p-3"><p class="text-[11px] text-zinc-500">মোট ভিজিটর</p><p class="text-base sm:text-lg font-extrabold">${toBnDigits(totalVisits)}</p></div>
+      `;
+      if (sumBox) { sumBox.classList.remove("hidden"); sumBox.innerHTML = sumHtml; }
+      if (mobSum) mobSum.innerHTML = sumHtml;
       if (!box) return;
-      if (!fbDb || !cloudConnected) { box.innerHTML = `<p class="text-red-500">ফায়ারবেস সংযুক্ত নয়</p>`; return; }
-      box.innerHTML = `<p class="text-zinc-400">তালিকা লোড হচ্ছে...</p>`;
+
+      const q = String(_masterInstSearch || "").trim().toLowerCase();
+      const filtered = rows.filter((r) => {
+        if (_masterInstFilter === "pending" && !r.isPending) return false;
+        if (_masterInstFilter === "active" && (r.isPending || r.subSt.plan !== "active" || r.subSt.isExpired)) return false;
+        if (_masterInstFilter === "free" && (r.isPending || r.subSt.plan !== "free")) return false;
+        if (_masterInstFilter === "expired" && !r.subSt.isExpired) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.id.toLowerCase().includes(q) && !r.addr.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<p class="text-zinc-500 text-center py-6 edu-subtle rounded-2xl">কোনো প্রতিষ্ঠান পাওয়া যায়নি</p>`;
+        return;
+      }
+
+      const scIds = Array.isArray(rootConfig?.showcaseIds) ? rootConfig.showcaseIds : [];
+      box.innerHTML = filtered.map((r) => {
+        const dUrl = getPortalDirectUrl(r.id);
+        const pUrl = getPortalPreviewUrl(r.id);
+        const escN = r.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const isSc = scIds.includes(r.id);
+        return `
+        <div class="edu-card rounded-2xl p-3.5 space-y-2.5 ${r.isPending ? 'border-amber-500/40' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <p class="font-bold text-sm text-zinc-900 dark:text-white truncate">${_escHtml(r.name)}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.isPending ? 'bg-amber-500/15 text-amber-500' : (r.subSt.isExpired ? 'bg-rose-500/15 text-rose-500' : (r.subSt.isWarning ? 'bg-amber-500/15 text-amber-500' : 'bg-emerald-500/15 text-emerald-500'))}">${r.isPending ? 'অপেক্ষমাণ' : r.subSt.label}${!r.isPending && r.subSt.expiresAt ? ` • ${fmtNum(r.subSt.expiresAt)}` : ''}</span>
+              </div>
+              <p class="text-[11px] text-zinc-500 truncate">?p=${r.id}${r.type ? ` • ${r.type}` : ''}${r.addr ? ` • ${_escHtml(r.addr)}` : ''}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 shrink-0">
+              ${r.isPending ? `<button type="button" onclick="masterApprovePortalById('${r.id}')" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold cursor-pointer">অনুমোদন</button>` : ""}
+              <button type="button" onclick="openQuickMasterSubModal('${r.id}')" class="px-2.5 py-1 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">সাবস্ক্রিপশন</button>
+              <button type="button" onclick="togglePortalShowcase('${r.id}')" class="px-2.5 py-1 rounded-full font-semibold cursor-pointer ${isSc ? 'brand-soft brand-text' : 'edu-subtle text-zinc-500'}">${isSc ? 'হোমপেজে আছে' : 'হোমপেজে দিন'}</button>
+              <button type="button" onclick="copyTextSafe('${dUrl}', 'পোর্টাল লিংক কপি হয়েছে', this)" class="px-2.5 py-1 rounded-full edu-subtle font-semibold cursor-pointer">কপি</button>
+              <button type="button" onclick="copyTextSafe('${pUrl}', 'প্রিভিউ লিংক কপি হয়েছে', this)" class="px-2.5 py-1 rounded-full edu-subtle font-semibold cursor-pointer">প্রিভিউ</button>
+              <a href="${dUrl}" target="_blank" class="px-3 py-1 rounded-full brand-bg text-white font-semibold">খুলুন</a>
+              <button type="button" onclick="masterDeletePortalById('${r.id}', '${escN}')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 font-semibold cursor-pointer">মুছুন</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-[11px] text-zinc-500">
+            <span class="px-2.5 py-0.5 rounded-full edu-subtle font-semibold">আজ: <strong class="brand-text">${toBnDigits(r.daily)}</strong> • মাসিক: <strong>${toBnDigits(r.monthly)}</strong> • মোট: <strong>${toBnDigits(r.total)}</strong></span>
+            <span class="px-2.5 py-0.5 rounded-full edu-subtle font-semibold ${r.sizeKB > 750 ? 'text-rose-500' : ''}">ডেটা: ${toBnDigits(r.sizeKB)} KB</span>
+            ${r.startedStr ? `<span>শুরু: ${r.startedStr}</span>` : ''}
+            ${r.updatedStr ? `<span class="ml-auto">আপডেট: ${r.updatedStr}</span>` : ''}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadAllInstitutionsDirectory(silent = false) {
+      const box = document.getElementById("master-inst-list");
+      if (!fbDb || !cloudConnected) { if (box && !silent) box.innerHTML = `<p class="text-red-500">ফায়ারবেস সংযুক্ত নয়</p>`; return; }
+      if (box && !silent && !_masterInstCache.length) box.innerHTML = `<p class="text-zinc-400">তালিকা লোড হচ্ছে...</p>`;
       try {
         const snap = await fbDb.collection("campus_portals").get();
-        if (snap.empty) { box.innerHTML = `<p class="text-zinc-500">কোনো প্রতিষ্ঠান পাওয়া যায়নি</p>`; return; }
         const keys = getVisitDateKeys();
         const rawDocs = [];
-        snap.forEach((doc) => rawDocs.push(doc));
+        snap.forEach((doc) => {
+          if (doc.id === "__root_site__" || doc.data()?.isRootConfig) return;
+          rawDocs.push(doc);
+        });
 
         const rows = await Promise.all(rawDocs.map(async (doc) => {
           const data = doc.data() || {};
@@ -14056,48 +14686,9 @@
         }));
 
         rows.sort((a, b) => (b.isPending - a.isPending) || (b.total - a.total));
-        if (sumBox) {
-          const pendingCnt = rows.filter((r) => r.isPending).length;
-          const totalVisits = rows.reduce((s, r) => s + r.total, 0);
-          sumBox.classList.remove("hidden");
-          sumBox.innerHTML = `
-            <div class="edu-card rounded-xl p-2.5"><p class="text-[11px] text-zinc-500">মোট প্রতিষ্ঠান</p><p class="text-base font-extrabold brand-text">${toBnDigits(rows.length)}</p></div>
-            <div class="edu-card rounded-xl p-2.5"><p class="text-[11px] text-zinc-500">অপেক্ষমাণ</p><p class="text-base font-extrabold ${pendingCnt ? 'text-amber-500' : ''}">${toBnDigits(pendingCnt)}</p></div>
-            <div class="edu-card rounded-xl p-2.5"><p class="text-[11px] text-zinc-500">মোট ভিজিটর</p><p class="text-base font-extrabold">${toBnDigits(totalVisits)}</p></div>
-          `;
-        }
-
-        box.innerHTML = rows.map((r) => {
-          const dUrl = getPortalDirectUrl(r.id);
-          const pUrl = getPortalPreviewUrl(r.id);
-          const escN = r.name.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-          return `
-          <div class="edu-card rounded-2xl p-3.5 space-y-2.5 ${r.isPending ? 'border-amber-500/40' : ''}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <p class="font-bold text-sm text-zinc-900 dark:text-white truncate">${_escHtml(r.name)}</p>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.isPending ? 'bg-amber-500/15 text-amber-500' : (r.subSt.isExpired ? 'bg-rose-500/15 text-rose-500' : (r.subSt.isWarning ? 'bg-amber-500/15 text-amber-500' : 'bg-emerald-500/15 text-emerald-500'))}">${r.isPending ? 'অপেক্ষমাণ' : r.subSt.label}${!r.isPending && r.subSt.expiresAt ? ` • ${fmtNum(r.subSt.expiresAt)}` : ''}</span>
-                </div>
-                <p class="text-[11px] text-zinc-500 truncate">?p=${r.id}${r.type ? ` • ${r.type}` : ''}${r.addr ? ` • ${_escHtml(r.addr)}` : ''}</p>
-              </div>
-              <div class="flex flex-wrap gap-1.5 shrink-0">
-                ${r.isPending ? `<button type="button" onclick="masterApprovePortalById('${r.id}')" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold cursor-pointer">অনুমোদন</button>` : ""}
-                <button type="button" onclick="copyTextSafe('${dUrl}', 'পোর্টাল লিংক কপি হয়েছে', this)" class="px-2.5 py-1 rounded-full edu-subtle font-semibold cursor-pointer">কপি</button>
-                <button type="button" onclick="copyTextSafe('${pUrl}', 'প্রিভিউ লিংক কপি হয়েছে', this)" class="px-2.5 py-1 rounded-full edu-subtle font-semibold cursor-pointer">প্রিভিউ</button>
-                <a href="${dUrl}" target="_blank" class="px-3 py-1 rounded-full brand-bg text-white font-semibold">খুলুন</a>
-                <button type="button" onclick="masterDeletePortalById('${r.id}', '${escN}')" class="px-2.5 py-1 rounded-full edu-subtle text-red-500 font-semibold cursor-pointer">মুছুন</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200/70 dark:border-zinc-800 text-[11px] text-zinc-500">
-              <span class="px-2.5 py-0.5 rounded-full edu-subtle font-semibold">আজ: <strong class="brand-text">${toBnDigits(r.daily)}</strong> • মাসিক: <strong>${toBnDigits(r.monthly)}</strong> • মোট: <strong>${toBnDigits(r.total)}</strong></span>
-              <span class="px-2.5 py-0.5 rounded-full edu-subtle font-semibold ${r.sizeKB > 750 ? 'text-rose-500' : ''}">ডেটা: ${toBnDigits(r.sizeKB)} KB</span>
-              ${r.startedStr ? `<span>শুরু: ${r.startedStr}</span>` : ''}
-              ${r.updatedStr ? `<span class="ml-auto">আপডেট: ${r.updatedStr}</span>` : ''}
-            </div>
-          </div>`;
-        }).join("");
-      } catch (e) { box.innerHTML = `<p class="text-red-500">তালিকা লোড করা যায়নি</p>`; }
+        _masterInstCache = rows;
+        renderMasterInstListOnly();
+      } catch (e) { if (box && !silent) box.innerHTML = `<p class="text-red-500">তালিকা লোড করা যায়নি</p>`; }
     }
 
     function exportBackupJson() {
@@ -14117,25 +14708,48 @@
     // 12. LIQUID SLIDING PILL NAV + PARALLAX + SPOTLIGHT & BORDER SHEEN
     // =====================================================================
     (function () {
-      const headerPill = document.getElementById("uz-header-pill");
-
-      function syncNavSlider() {
-        const nav = document.getElementById("uz-desktop-nav");
-        const slider = document.getElementById("uz-nav-slider");
+      function _syncOneNavSlider(navId, sliderId) {
+        const nav = document.getElementById(navId);
+        const slider = document.getElementById(sliderId);
         if (!nav || !slider) return;
+        const navRect = nav.getBoundingClientRect();
+        if (!navRect.width) return;
         const active = nav.querySelector("a.uz-nav-active");
         if (!active) { slider.style.opacity = "0"; return; }
-        const navRect = nav.getBoundingClientRect();
         const actRect = active.getBoundingClientRect();
         slider.style.width = actRect.width + "px";
         slider.style.transform = `translateX(${actRect.left - navRect.left}px)`;
         slider.style.opacity = "1";
       }
+
+      function syncNavSlider() {
+        _syncOneNavSlider("uz-desktop-nav", "uz-nav-slider");
+        _syncOneNavSlider("cw-desktop-nav", "cw-nav-slider");
+      }
       window._uzSyncNavSlider = syncNavSlider;
+
+      function _updateOneNavActive(navSelector) {
+        const navLinks = document.querySelectorAll(`${navSelector} a[data-section]`);
+        if (!navLinks.length) return;
+        let activeId = navLinks[0].dataset.section;
+        const atBottom = (window.innerHeight + (window.scrollY || 0)) >= (document.documentElement.scrollHeight - 40);
+        if (atBottom) {
+          activeId = navLinks[navLinks.length - 1].dataset.section;
+        } else {
+          navLinks.forEach((a) => {
+            const el = document.getElementById(a.dataset.section);
+            if (el && !el.classList.contains("hidden") && el.getBoundingClientRect().top <= 175) activeId = a.dataset.section;
+          });
+        }
+        navLinks.forEach((a) => a.classList.toggle("uz-nav-active", a.dataset.section === activeId));
+      }
 
       function updateScrollUI() {
         const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-        if (headerPill) headerPill.classList.toggle("uz-scrolled", scrollY > 18);
+        const h1 = document.getElementById("uz-header-pill");
+        const h2 = document.getElementById("cw-header-pill");
+        if (h1) h1.classList.toggle("uz-scrolled", scrollY > 18);
+        if (h2) h2.classList.toggle("uz-scrolled", scrollY > 18);
         const topBtn = document.getElementById("scroll-top-btn");
         if (topBtn) {
           const showTop = scrollY >= 420 && window.innerWidth >= 1024;
@@ -14145,14 +14759,8 @@
         const parallaxImg = document.querySelector("#home .uz-parallax-img");
         if (parallaxImg && scrollY < 600) parallaxImg.style.transform = `translate3d(0, ${Math.min(28, scrollY * 0.08)}px, 0) scale(1.04)`;
 
-        const navLinks = document.querySelectorAll("#uz-desktop-nav a[data-section]");
-        if (!navLinks.length) return;
-        let activeId = navLinks[0].dataset.section;
-        navLinks.forEach((a) => {
-          const el = document.getElementById(a.dataset.section);
-          if (el && !el.classList.contains("hidden") && el.getBoundingClientRect().top <= 165) activeId = a.dataset.section;
-        });
-        navLinks.forEach((a) => a.classList.toggle("uz-nav-active", a.dataset.section === activeId));
+        _updateOneNavActive("#uz-desktop-nav");
+        _updateOneNavActive("#cw-desktop-nav");
         syncNavSlider();
       }
 
@@ -14172,7 +14780,7 @@
         : null;
 
       function bindAnimations() {
-        const targets = document.querySelectorAll("#portal-shell main > section:not(#home), #sections-container > section, #portal-shell main .edu-card, #hero-stats-grid > a, #hero-stats-grid > div, #portal-shell footer");
+        const targets = document.querySelectorAll("#portal-shell main > section:not(#home), #sections-container > section, #portal-shell main .edu-card, #hero-stats-grid > a, #hero-stats-grid > div, #portal-shell footer, #campus-welcome-screen main > section, #campus-welcome-screen main .edu-card, #campus-welcome-screen footer");
         targets.forEach((el) => {
           if (el.closest("#universal-modal, #admin-panel-modal, #admin-login-modal, #print-area, #mobile-drawer")) return;
           if (!el.matches("section, footer") && el.id !== "home" && !el.querySelector("iframe")) el.classList.add("uz-spotlight-card");
@@ -14192,6 +14800,8 @@
         schedule();
         const mainEl = document.getElementById("portal-main");
         if (mainEl) new MutationObserver(schedule).observe(mainEl, { childList: true, subtree: true });
+        const welEl = document.getElementById("campus-welcome-screen");
+        if (welEl) new MutationObserver(schedule).observe(welEl, { childList: true, subtree: true });
       });
       window.addEventListener("load", () => { schedule(); setTimeout(syncNavSlider, 150); });
     })();
