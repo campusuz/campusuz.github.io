@@ -7,7 +7,19 @@
   <meta name="description" content="কোনো কোডিং বা কম্পিউটার ছাড়াই মোবাইল ফোন থেকে মাদ্রাসা, স্কুল ও কলেজের নোটিশ, রুটিন, ফলাফল, ভর্তি তথ্য ও ডিজিটাল পোর্টাল পরিচালনা করুন।" />
   <meta name="keywords" content="Campus, UZverse, campusuz, মাদ্রাসা ওয়েবসাইট, কওমি মাদ্রাসা পোর্টাল, আলিয়া মাদ্রাসা ওয়েবসাইট, স্কুল ওয়েবসাইট, কলেজ পোর্টাল, ডিজিটাল নোটিশ বোর্ড, অনলাইন রেজাল্ট" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://campusuz.github.io/" />
+  <link id="uz-canonical" rel="canonical" href="https://campusuz.github.io/" />
+  <script>
+    (function () {
+      try {
+        var sp = new URLSearchParams(window.location.search);
+        var pid = (sp.get("p") || sp.get("portal") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+        if (pid) {
+          var can = document.getElementById("uz-canonical");
+          if (can) can.href = "https://campusuz.github.io/?p=" + encodeURIComponent(pid);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta property="og:site_name" content="Campus • UZverse" />
   <meta property="og:title" content="Campus — শিক্ষাপ্রতিষ্ঠানের পূর্ণাঙ্গ ডিজিটাল পোর্টাল" />
   <meta property="og:description" content="মাদ্রাসা, স্কুল ও কলেজের নোটিশ, রুটিন, ফলাফল, বিভাগ ও শিক্ষার্থী ব্যবস্থাপনা — সবকিছু এক পোর্টালে।" />
@@ -20,7 +32,7 @@
   <meta name="twitter:title" content="Campus — শিক্ষাপ্রতিষ্ঠানের পূর্ণাঙ্গ ডিজিটাল পোর্টাল" />
   <meta name="twitter:description" content="মাদ্রাসা, স্কুল ও কলেজের নোটিশ, রুটিন, ফলাফল, বিভাগ ও শিক্ষার্থী ব্যবস্থাপনা — সবকিছু এক পোর্টালে।" />
   <meta name="twitter:image" content="https://campusuz.github.io/og-preview.png" />
-  <script type="application/ld+json">
+  <script id="uz-root-jsonld" type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -6023,26 +6035,77 @@
 
     function updateDynamicSeoMeta() {
       if (!state || !state.isConfigured) return;
+      const pid = getActivePortalId();
+      const canonicalUrl = URL_PORTAL_ID ? `https://campusuz.github.io/?p=${encodeURIComponent(pid)}` : "https://campusuz.github.io/";
       const name = getDisplayInstName();
-      const desc = getLocalizedField(state.heroDesc, state.heroDescEn, state.heroDescAr) || [state.board, state.address].filter(Boolean).join(" • ") || "Campus — From UZverse";
-      const kwList = [state.name, state.nameEn, state.shortName, state.board, state.address, state.codeValue, state.seoKeywords].filter(Boolean).join(", ");
-      let kwEl = document.querySelector('meta[name="keywords"]');
-      if (!kwEl) { kwEl = document.createElement("meta"); kwEl.name = "keywords"; document.head.appendChild(kwEl); }
-      kwEl.content = kwList;
-      const descEl = document.querySelector('meta[name="description"]');
-      if (descEl) descEl.content = desc;
+      const areaShort = String(state.address || "").split(/[,،]/)[0]?.trim() || "";
+      const titleParts = [state.name || name];
+      if (state.nameEn && state.nameEn !== state.name) titleParts.push(state.nameEn);
+      else if (state.shortName && state.shortName !== state.name) titleParts.push(state.shortName);
+      const seoTitle = titleParts.join(" | ") + (areaShort ? ` — ${areaShort}` : "");
+      if (URL_PORTAL_ID || isSamplePreview) document.title = seoTitle;
+
+      const desc = getLocalizedField(state.heroDesc, state.heroDescEn, state.heroDescAr)
+        || [state.name, state.nameEn, state.board, state.address, "নোটিশ, রুটিন, ফলাফল ও ভর্তি তথ্য"].filter(Boolean).join(" • ");
+
+      // Build partial-name friendly keywords (Bangla + English + Arabic + short name + slug + address parts)
+      const kwParts = [
+        state.name, state.nameEn, state.nameAr, state.shortName, pid,
+        state.board, state.address, state.codeValue, state.seoKeywords,
+        ...(String(state.address || "").split(/[,،]+/).map((x) => x.trim()))
+      ].filter(Boolean);
+      const kwList = [...new Set(kwParts)].join(", ");
+
+      const setMeta = (sel, attr, val) => {
+        if (!val) return;
+        let el = document.querySelector(sel);
+        if (!el) {
+          el = document.createElement("meta");
+          if (sel.includes('property="')) el.setAttribute("property", sel.match(/property="([^"]+)"/)[1]);
+          else if (sel.includes('name="')) el.setAttribute("name", sel.match(/name="([^"]+)"/)[1]);
+          document.head.appendChild(el);
+        }
+        el.setAttribute(attr, val);
+      };
+
+      const canEl = document.getElementById("uz-canonical") || document.querySelector('link[rel="canonical"]');
+      if (canEl) canEl.setAttribute("href", canonicalUrl);
+
+      setMeta('meta[name="keywords"]', "content", kwList);
+      setMeta('meta[name="description"]', "content", desc);
+      setMeta('meta[property="og:title"]', "content", seoTitle);
+      setMeta('meta[property="og:description"]', "content", desc);
+      setMeta('meta[property="og:url"]', "content", canonicalUrl);
+      setMeta('meta[name="twitter:title"]', "content", seoTitle);
+      setMeta('meta[name="twitter:description"]', "content", desc);
+      const ogImg = (state.shareImage || state.heroPhoto || state.logo || "").startsWith("http")
+        ? (state.shareImage || state.heroPhoto || state.logo)
+        : "https://campusuz.github.io/og-preview.png";
+      setMeta('meta[property="og:image"]', "content", ogImg);
+      setMeta('meta[name="twitter:image"]', "content", ogImg);
+
+      // Remove root WebSite schema on individual institution pages so Google focuses on EducationalOrganization
+      const rootLd = document.getElementById("uz-root-jsonld");
+      if (rootLd && URL_PORTAL_ID) rootLd.remove();
 
       let ldEl = document.getElementById("uz-seo-jsonld");
       if (!ldEl) { ldEl = document.createElement("script"); ldEl.id = "uz-seo-jsonld"; ldEl.type = "application/ld+json"; document.head.appendChild(ldEl); }
+      const sameAs = [state.socials?.facebook, state.socials?.youtube, state.socials?.instagram, state.socials?.website].filter((u) => u && /^https?:\/\//i.test(u));
       ldEl.textContent = JSON.stringify({
         "@context": "https://schema.org",
         "@type": "EducationalOrganization",
         "name": state.name || name,
-        "alternateName": [state.nameEn, state.shortName].filter(Boolean),
+        "alternateName": [...new Set([state.nameEn, state.nameAr, state.shortName, pid].filter(Boolean))],
         "description": desc,
         "telephone": state.phone || "",
-        "address": state.address || "",
-        "url": window.location.href
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": state.address || "",
+          "addressCountry": "BD"
+        },
+        "url": canonicalUrl,
+        ...(ogImg ? { "image": ogImg } : {}),
+        ...(sameAs.length ? { "sameAs": sameAs } : {})
       });
     }
 
@@ -11325,6 +11388,7 @@
                 <div class="flex flex-wrap gap-2 pt-1">
                   <button type="button" onclick="saveRootConfig(false)" class="px-5 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">সেটিংস সেভ করুন</button>
                   <button type="button" onclick="testMasterWebhookEmail()" class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">টেস্ট মেইল পাঠান</button>
+                  <button type="button" onclick="downloadMasterSitemapXml()" class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">সব প্রতিষ্ঠানের Sitemap ডাউনলোড</button>
                   ${!fbUser ? `<button type="button" onclick="signInFirebaseGoogle(()=>renderAdminBody())" class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">Google Auth সংযুক্ত করুন</button>` : ""}
                 </div>
               </div>
@@ -14701,6 +14765,33 @@
         if (!snap.exists || !snap.data()?.payload) { showToast("পোর্টাল পাওয়া যায়নি"); return; }
         await sendPortalWelcomeEmail(portalId, snap.data().payload);
       } catch (e) { showToast("তথ্য লোড করা যায়নি"); }
+    }
+
+
+    async function downloadMasterSitemapXml() {
+      const today = new Date().toISOString().slice(0, 10);
+      const urls = [{ loc: "https://campusuz.github.io/", lastmod: today, priority: "1.0" }];
+      if (fbDb && cloudConnected) {
+        try {
+          const snap = await fbDb.collection("campus_portals").get();
+          snap.forEach((doc) => {
+            if (doc.id === "__root_site__" || doc.data()?.isRootConfig) return;
+            const d = doc.data() || {};
+            const p = d.payload || {};
+            if (p.approvalStatus === "pending") return;
+            const lm = d.updatedAt ? new Date(d.updatedAt).toISOString().slice(0, 10) : today;
+            urls.push({ loc: `https://campusuz.github.io/?p=${encodeURIComponent(doc.id)}`, lastmod: lm, priority: "0.9" });
+          });
+        } catch (e) {}
+      }
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+        urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${u.lastmod}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`).join("\n") +
+        `\n</urlset>\n`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([xml], { type: "application/xml" }));
+      a.download = "sitemap.xml";
+      a.click();
+      showToast(`মোট ${toBnDigits(urls.length)}টি লিংকসহ sitemap.xml ডাউনলোড হয়েছে`, 3400);
     }
 
     async function testMasterWebhookEmail() {
