@@ -735,6 +735,89 @@
     .uz-faq-answer > div { overflow: hidden; min-height: 0; }
     .uz-faq-item.open .uz-faq-chevron { transform: rotate(180deg); }
 
+    
+    /* =================================================================
+       PWA INSTALLED APP MODE (GOOGLE MESSAGES TOP BAR + ANIMATED PILL NAV)
+       ================================================================= */
+    html.uz-pwa-mode #portal-web-header { display: none !important; }
+    html.uz-pwa-mode #pwa-top-bar { display: flex !important; }
+    html.uz-pwa-mode #pwa-bottom-nav { display: flex !important; }
+    html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.5rem !important; }
+    html.uz-pwa-mode #floating-contact-bar { bottom: 5.4rem !important; }
+    html.uz-pwa-mode #portal-main { padding-top: 0.9rem !important; }
+
+    .uz-pwa-top-bar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-bottom: 1px solid var(--border-color);
+    }
+    html.dark .uz-pwa-top-bar {
+      background: rgba(0, 0, 0, 0.88);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .uz-pwa-pill-dock {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(var(--brand-rgb), 0.24);
+      box-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.22), 0 0 18px rgba(var(--brand-rgb), 0.10);
+    }
+    html.dark .uz-pwa-pill-dock {
+      background: rgba(14, 14, 17, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 16px 38px -8px rgba(0, 0, 0, 0.90), 0 0 22px rgba(var(--brand-rgb), 0.14);
+    }
+
+    .uz-pwa-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.28s ease,
+                  padding 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  transform 0.2s ease;
+    }
+    .uz-pwa-tab:active { transform: scale(0.94); }
+    .uz-pwa-tab-lbl {
+      display: inline-block;
+      max-width: 0;
+      opacity: 0;
+      margin-left: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.26s ease,
+                  margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .uz-pwa-tab.active {
+      background: var(--brand-fill, var(--brand));
+      color: var(--brand-contrast, #FFFFFF);
+      padding: 0 16px;
+      box-shadow: 0 6px 18px -6px rgba(var(--brand-rgb), 0.55);
+    }
+    .uz-pwa-tab.active .uz-pwa-tab-lbl {
+      max-width: 110px;
+      opacity: 1;
+      margin-left: 7px;
+    }
+    html[dir="rtl"] .uz-pwa-tab.active .uz-pwa-tab-lbl {
+      margin-left: 0;
+      margin-right: 7px;
+    }
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg-canvas); }
     ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 9999px; }
@@ -1000,11 +1083,25 @@
        ===================================================================== -->
   <div id="portal-shell" class="hidden">
 
+    <!-- PWA INSTALLED APP TOP BAR (GOOGLE MESSAGES STYLE — SHOWN IN STANDALONE APP MODE) -->
+    <div id="pwa-top-bar" class="hidden uz-pwa-top-bar sticky top-0 z-40 px-4 py-2.5 min-h-[56px] items-center justify-between gap-3">
+      <a href="#home" id="pwa-top-title" onclick="selectPwaNavTab('home')" class="text-lg font-extrabold tracking-tight truncate flex-1 min-w-0 hover:text-[var(--brand)] transition-colors"></a>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pwa-bell-btn" type="button" onclick="openNotificationCenterModal()" aria-label="নোটিফিকেশন" class="relative w-9 h-9 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer transition-colors">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="pwa-bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow"></span>
+        </button>
+        <button id="pwa-top-logo" type="button" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center overflow-hidden p-0.5 cursor-pointer hover:scale-105 transition-transform shrink-0">
+          <i data-lucide="book-open" class="w-4 h-4 brand-text"></i>
+        </button>
+      </div>
+    </div>
+
     <!-- SLIM KAYES-STYLE FLOATING GLASS PILL HEADER -->
-    <header class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
+    <header id="portal-web-header" class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
       <div id="uz-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[48px] lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden shadow-md cursor-pointer hover:scale-105 transition-transform">
+          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           </button>
           <a href="#home" id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight hover:text-[var(--brand)] transition-colors"></a>
@@ -1064,7 +1161,7 @@
         <div class="space-y-5">
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" id="drawer-logo-box" onclick="toggleMobileMenu(false); openLogoPreviewModal();" aria-label="লোগো দেখুন" class="w-8 h-8 rounded-full brand-bg text-white flex items-center justify-center shrink-0 overflow-hidden cursor-pointer">
+              <button type="button" id="drawer-logo-box" onclick="toggleMobileMenu(false); openLogoPreviewModal();" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 cursor-pointer">
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
               </button>
               <span id="drawer-inst-name" class="font-bold text-sm truncate"></span>
@@ -1110,33 +1207,33 @@
       </div>
     </div>
 
-    <!-- SCHEDULED SMART DYNAMIC NOTICE PILL -->
-    <div id="dynamic-notice-wrap" class="hidden max-w-5xl mx-auto px-3 sm:px-6 mt-5">
-      <div id="dynamic-notice-pill" class="edu-card rounded-full px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2.5 shadow-lg border brand-border" onmouseenter="pauseNoticePill(true)" onmouseleave="pauseNoticePill(false)">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <span class="px-2.5 py-1 rounded-full brand-bg text-white text-[11px] font-bold shrink-0 flex items-center gap-1.5">
-            <i data-lucide="bell-ring" class="w-3 h-3"></i>
-            <span data-i18n="urgent_notice">জরুরি ঘোষণা</span>
-          </span>
-          <button id="dynamic-notice-btn" type="button" class="text-xs sm:text-sm font-medium text-start truncate hover:text-[var(--brand)] transition-colors cursor-pointer flex-1"></button>
-        </div>
-        <div id="dynamic-notice-controls" class="flex items-center gap-1 shrink-0">
-          <button type="button" onclick="stepDynamicNotice(-1)" aria-label="আগের নোটিশ" class="w-7 h-7 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer">
-            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-          </button>
-          <span id="dynamic-notice-counter" class="text-[11px] text-zinc-500 font-semibold px-1 hidden sm:inline"></span>
-          <button type="button" onclick="stepDynamicNotice(1)" aria-label="পরের নোটিশ" class="w-7 h-7 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer">
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- MAIN CONTENT -->
     <main id="portal-main" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 sm:space-y-16 py-7 sm:py-10">
 
       <!-- 1. HERO SECTION -->
       <section id="home" class="edu-card uz-dot-grid rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden"></section>
+
+      <!-- SCHEDULED SMART DYNAMIC NOTICE PILL (RIGHT BELOW HERO) -->
+      <div id="dynamic-notice-wrap" class="hidden !mt-5 sm:!mt-6 max-w-5xl mx-auto">
+        <div id="dynamic-notice-pill" class="edu-card rounded-full px-2.5 sm:px-3.5 py-1.5 flex items-center justify-between gap-2.5 shadow-lg border brand-border" onmouseenter="pauseNoticePill(true)" onmouseleave="pauseNoticePill(false)">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="px-2.5 py-1 rounded-full brand-bg text-white text-[11px] font-bold shrink-0 flex items-center gap-1.5">
+              <i data-lucide="bell-ring" class="w-3 h-3"></i>
+              <span data-i18n="urgent_notice">জরুরি ঘোষণা</span>
+            </span>
+            <button id="dynamic-notice-btn" type="button" class="text-xs sm:text-sm font-medium text-start truncate hover:text-[var(--brand)] transition-colors cursor-pointer flex-1"></button>
+          </div>
+          <div id="dynamic-notice-controls" class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="stepDynamicNotice(-1)" aria-label="আগের নোটিশ" class="w-7 h-7 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer">
+              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+            </button>
+            <span id="dynamic-notice-counter" class="text-[11px] text-zinc-500 font-semibold px-1 hidden sm:inline"></span>
+            <button type="button" onclick="stepDynamicNotice(1)" aria-label="পরের নোটিশ" class="w-7 h-7 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer">
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <!-- SMART BENTO QUICK-HUB (SHOWN IN BENTO TEMPLATE) -->
       <section id="bento-hub-section" class="hidden"></section>
@@ -1341,6 +1438,11 @@
       </div>
     </main>
 
+    <!-- PWA INSTALLED APP ANIMATED BOTTOM PILL NAV (STANDALONE ONLY) -->
+    <nav id="pwa-bottom-nav" aria-label="App Navigation" class="hidden fixed bottom-0 left-0 right-0 z-40 px-3 pt-1 pb-3 justify-center pointer-events-none no-print" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));">
+      <div id="pwa-bottom-pill-track" class="uz-pwa-pill-dock pointer-events-auto max-w-full rounded-full p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+    </nav>
+
     <!-- FLOATING CALL & WHATSAPP BAR -->
     <div id="floating-contact-bar" class="hidden fixed bottom-5 right-4 sm:right-6 z-40 flex flex-col gap-2.5 no-print"></div>
 
@@ -1509,6 +1611,12 @@
   <div id="admin-edit-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5">
     <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeAdminEditPopup()"></div>
     <div id="admin-edit-modal-box" class="uz-modal-sheet relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto edu-card rounded-3xl p-5 sm:p-6 shadow-2xl"></div>
+  </div>
+
+  <!-- INTERACTIVE IMAGE CROP, ZOOM & STRAIGHTEN MODAL (Z-75) -->
+  <div id="uz-cropper-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-5">
+    <div class="absolute inset-0 bg-black/85 backdrop-blur-sm" onclick="closeImageCropper()"></div>
+    <div id="uz-cropper-box" class="uz-modal-sheet relative z-10 w-full max-w-md edu-card rounded-3xl p-5 space-y-4 shadow-2xl"></div>
   </div>
 
   <!-- SMART PERSON AUTOCOMPLETE POPOVER -->
@@ -2852,6 +2960,18 @@
       if (!Array.isArray(s.specialModules.boarding.faqs)) s.specialModules.boarding.faqs = [];
       if (!s.approvalStatus) s.approvalStatus = "approved";
       if (!s.createdAt) s.createdAt = 0;
+      s.subCollectionMode = Boolean(raw?.subCollectionMode);
+      s.studentCountCache = Number(raw?.studentCountCache || (Array.isArray(s.students) ? s.students.length : 0));
+      s.resultCountCache = Number(raw?.resultCountCache || (Array.isArray(s.results) ? s.results.length : 0));
+      s.studentBatchIds = Array.isArray(raw?.studentBatchIds) ? raw.studentBatchIds : [];
+      const ri = (raw?.resultIndex && typeof raw.resultIndex === "object") ? raw.resultIndex : {};
+      s.resultIndex = {
+        years: Array.isArray(ri.years) ? ri.years : [],
+        exams: Array.isArray(ri.exams) ? ri.exams : [],
+        classes: Array.isArray(ri.classes) ? ri.classes : [],
+        batches: Array.isArray(ri.batches) ? ri.batches : []
+      };
+      if (!Array.isArray(s.notificationsFeed)) s.notificationsFeed = [];
 
       // Auto-migrate legacy head/assistant fields into flexible unlimited leaders[] arrays
       const _migrateLeaders = (obj, headLbl, asstLbl) => {
@@ -3572,8 +3692,16 @@
 
     function saveState(skipCloudPush = false) {
       if (isSamplePreview) return;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-      catch (e) { showToast("স্টোরেজ পূর্ণ হয়েছে — গুগল ড্রাইভ যুক্ত করলে ছবি হালকা থাকবে"); }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        try {
+          const lite = { ...state, students: [], results: [] };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
+        } catch (e2) {
+          showToast("ব্রাউজার ক্যাশ পূর্ণ হয়েছে — ক্লাউডে সেভ হচ্ছে");
+        }
+      }
       if (!skipCloudPush && cloudConnected && fbDb && state && state.isConfigured) scheduleCloudPush();
     }
 
@@ -3623,7 +3751,189 @@
       const raw = String(URL_PORTAL_ID || state?.portalId || CAMPUS_CLOUD_DEFAULTS.portalId || "main-campus").trim().toLowerCase();
       return raw.replace(/[^a-z0-9_-]/g, "") || "main-campus";
     }
-    function getStateSizeKB() { try { return Math.round(new TextEncoder().encode(JSON.stringify(state || {})).length / 1024); } catch (e) { return 0; } }
+    let _privateWebhookSecret = "";
+    let _cloudStudentsLoaded = false;
+    let _cloudResultsLoaded = false;
+    let _cloudSubLoading = false;
+    let _loadedResultBatchIds = new Set();
+    let _cloudSubPortalId = "";
+
+    function _fnv1aHash(str) {
+      let h = 2166136261;
+      const s = String(str || "");
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(36);
+    }
+
+    function getCoreStateSizeKB() {
+      try {
+        const copy = { ...(state || {}), students: [], results: [] };
+        delete copy.firebaseConfig; delete copy.driveWebhook;
+        return Math.round(new TextEncoder().encode(JSON.stringify(copy)).length / 1024);
+      } catch (e) { return 0; }
+    }
+    function getStateSizeKB() { return getCoreStateSizeKB(); }
+
+    function _buildStudentBatches(students) {
+      const byClass = new Map();
+      (students || []).forEach((st) => {
+        const cls = String(st?.className || "অন্যান্য").trim() || "অন্যান্য";
+        if (!byClass.has(cls)) byClass.set(cls, []);
+        byClass.get(cls).push(st);
+      });
+      const batches = [];
+      const CHUNK = 250;
+      byClass.forEach((list, cls) => {
+        const h = _fnv1aHash(cls);
+        for (let p = 0; p * CHUNK < list.length; p++) {
+          const items = list.slice(p * CHUNK, (p + 1) * CHUNK);
+          batches.push({ id: `st_${h}_p${p}`, className: cls, part: p, count: items.length, items });
+        }
+      });
+      return batches;
+    }
+
+    function _buildResultBatches(results) {
+      const byKey = new Map();
+      const yearsSet = new Set(), examsSet = new Set(), classesSet = new Set();
+      (results || []).forEach((r) => {
+        const yr = String(r?.year || "").trim();
+        const ex = String(r?.examName || "অন্যান্য").trim() || "অন্যান্য";
+        const cls = String(r?.className || "অন্যান্য").trim() || "অন্যান্য";
+        if (yr) yearsSet.add(yr);
+        if (ex) examsSet.add(ex);
+        if (cls) classesSet.add(cls);
+        const k = `${yr}|${ex}|${cls}`;
+        if (!byKey.has(k)) byKey.set(k, { year: yr, exam: ex, className: cls, list: [] });
+        byKey.get(k).list.push(r);
+      });
+      const batches = [];
+      const CHUNK = 200;
+      byKey.forEach((grp, k) => {
+        const h = _fnv1aHash(k);
+        for (let p = 0; p * CHUNK < grp.list.length; p++) {
+          const items = grp.list.slice(p * CHUNK, (p + 1) * CHUNK);
+          batches.push({ id: `rs_${h}_p${p}`, year: grp.year, exam: grp.exam, className: grp.className, part: p, count: items.length, items });
+        }
+      });
+      const index = {
+        years: [...yearsSet].sort((a, b) => normalizeDigits(b).localeCompare(normalizeDigits(a))),
+        exams: [...examsSet],
+        classes: [...classesSet],
+        batches: batches.map((b) => ({ id: b.id, year: b.year, exam: b.exam, className: b.className, count: b.count }))
+      };
+      return { batches, index };
+    }
+
+    async function _commitFirestoreOps(ops) {
+      if (!fbDb || !ops.length) return;
+      const LIMIT = 400;
+      for (let i = 0; i < ops.length; i += LIMIT) {
+        const batch = fbDb.batch();
+        ops.slice(i, i + LIMIT).forEach((op) => {
+          if (op.type === "delete") batch.delete(op.ref);
+          else batch.set(op.ref, op.data);
+        });
+        await batch.commit();
+      }
+    }
+
+    async function loadPrivateSecretsFromCloud() {
+      if (!fbDb || !cloudConnected || !fbUser) return "";
+      try {
+        const snap = await fbDb.collection("campus_private").doc("master_secrets").get();
+        if (snap.exists && snap.data()?.webhookSecret) {
+          _privateWebhookSecret = String(snap.data().webhookSecret || "").trim();
+          if (rootConfig) rootConfig.webhookSecret = _privateWebhookSecret;
+          return _privateWebhookSecret;
+        }
+      } catch (e) {}
+      return _privateWebhookSecret;
+    }
+
+    async function loadAllSubcollectionsForAdmin(force = false) {
+      if (isSamplePreview || !fbDb || !cloudConnected || !state?.isConfigured) return;
+      if (!state.subCollectionMode && !force) {
+        _cloudStudentsLoaded = true;
+        _cloudResultsLoaded = true;
+        return;
+      }
+      const pid = getActivePortalId();
+      const portalRef = fbDb.collection("campus_portals").doc(pid);
+      const needSt = force || !_cloudStudentsLoaded;
+      const needRs = force || !_cloudResultsLoaded;
+      if (!needSt && !needRs) return;
+      _cloudSubLoading = true;
+      try {
+        if (needSt) {
+          const stSnap = await portalRef.collection("student_batches").get();
+          const allSt = [];
+          const seenIds = [];
+          stSnap.forEach((doc) => {
+            seenIds.push(doc.id);
+            const items = doc.data()?.items;
+            if (Array.isArray(items)) allSt.push(...items);
+          });
+          if (allSt.length || seenIds.length || state.subCollectionMode) {
+            state.students = allSt;
+            state.studentCountCache = allSt.length;
+            state.studentBatchIds = seenIds;
+          }
+          _cloudStudentsLoaded = true;
+        }
+        if (needRs) {
+          const rsSnap = await portalRef.collection("result_batches").get();
+          const allRs = [];
+          _loadedResultBatchIds = new Set();
+          rsSnap.forEach((doc) => {
+            _loadedResultBatchIds.add(doc.id);
+            const items = doc.data()?.items;
+            if (Array.isArray(items)) allRs.push(...items);
+          });
+          if (allRs.length || _loadedResultBatchIds.size || state.subCollectionMode) {
+            state.results = allRs;
+            state.resultCountCache = allRs.length;
+          }
+          _cloudResultsLoaded = true;
+        }
+        saveState(true);
+      } catch (e) {
+        // Permission denied if not logged in via Google Auth
+      } finally {
+        _cloudSubLoading = false;
+        if (sessionRole) renderAdminBody();
+      }
+    }
+
+    async function loadPublicResultBatchesForQuery(yr, ex, cls) {
+      if (isSamplePreview || !fbDb || !cloudConnected || !state?.subCollectionMode || _cloudResultsLoaded) return;
+      const pid = getActivePortalId();
+      const idxBatches = state.resultIndex?.batches || [];
+      const matching = idxBatches.filter((b) =>
+        (!yr || normalizeDigits(b.year || "") === normalizeDigits(yr)) &&
+        (!ex || b.exam === ex) &&
+        (!cls || b.className === cls)
+      );
+      const toFetch = matching.filter((b) => !_loadedResultBatchIds.has(b.id));
+      if (!toFetch.length) return;
+      const portalRef = fbDb.collection("campus_portals").doc(pid);
+      const snaps = await Promise.all(toFetch.map((b) => portalRef.collection("result_batches").doc(b.id).get().catch(() => null)));
+      const existingKeys = new Set((state.results || []).map((r) => `${normalizeDigits(r.year || "")}|${r.examName || ""}|${r.className || ""}|${normalizeDigits(r.roll || "")}|${normalizeDigits(r.studentId || "")}`));
+      snaps.forEach((snap, i) => {
+        if (!snap || !snap.exists) return;
+        _loadedResultBatchIds.add(toFetch[i].id);
+        const items = snap.data()?.items;
+        if (Array.isArray(items)) {
+          items.forEach((r) => {
+            const rk = `${normalizeDigits(r.year || "")}|${r.examName || ""}|${r.className || ""}|${normalizeDigits(r.roll || "")}|${normalizeDigits(r.studentId || "")}`;
+            if (!existingKeys.has(rk)) {
+              existingKeys.add(rk);
+              state.results.push(r);
+            }
+          });
+        }
+      });
+    }
 
     async function initCloudServices(silent = true) {
       if (isSamplePreview) return false;
@@ -3638,10 +3948,20 @@
         fbAuth = fbApp.auth();
         fbDb = fbApp.firestore();
         try { await fbDb.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
-        fbAuth.onAuthStateChanged((user) => { fbUser = user || null; if (sessionRole === "master" && activeAdminTab === "master") renderAdminBody(); });
+        fbAuth.onAuthStateChanged(async (user) => {
+          fbUser = user || null;
+          if (fbUser) {
+            await loadPrivateSecretsFromCloud();
+            if (sessionRole && URL_PORTAL_ID && state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) {
+              loadAllSubcollectionsForAdmin(false);
+            }
+          }
+          if (sessionRole === "master" && (activeAdminTab === "master" || activeAdminTab === "master_system")) renderAdminBody();
+        });
         cloudConnected = true;
         cloudStatusMsg = `ক্লাউড সংযুক্ত • ${cfg.projectId}`;
         await loadRootConfigFromCloud();
+        if (fbAuth.currentUser) { fbUser = fbAuth.currentUser; await loadPrivateSecretsFromCloud(); }
         await subscribePortalCloud();
         if (!silent) showToast("ফায়ারবেস ক্লাউড সংযুক্ত হয়েছে");
         return true;
@@ -3655,7 +3975,23 @@
     function mergeCloudDocIntoState(remoteState) {
       if (!remoteState || typeof remoteState !== "object" || isSamplePreview) return;
       const keepFb = state?.firebaseConfig || "", keepDrive = state?.driveWebhook || "", keepId = getActivePortalId();
+      if (_cloudSubPortalId !== keepId) {
+        _cloudSubPortalId = keepId;
+        _cloudStudentsLoaded = false;
+        _cloudResultsLoaded = false;
+        _loadedResultBatchIds = new Set();
+      }
+      const prevStudents = (_cloudStudentsLoaded && Array.isArray(state?.students)) ? state.students : null;
+      const prevResults = ((_cloudResultsLoaded || _loadedResultBatchIds.size > 0) && Array.isArray(state?.results)) ? state.results : null;
+
       state = normalizeState(remoteState);
+      if (state.subCollectionMode) {
+        if (prevStudents) state.students = prevStudents;
+        if (prevResults) state.results = prevResults;
+      } else {
+        _cloudStudentsLoaded = true;
+        _cloudResultsLoaded = true;
+      }
       if (!state.firebaseConfig && keepFb) state.firebaseConfig = keepFb;
       if (!state.driveWebhook && keepDrive) state.driveWebhook = keepDrive;
       state.portalId = remoteState.portalId || keepId;
@@ -3680,14 +4016,69 @@
 
     async function pushStateToCloud(silent = false) {
       if (isSamplePreview || !fbDb || !cloudConnected) { if (!silent) showToast("ফায়ারবেস সংযুক্ত নয়"); return false; }
-      if (getStateSizeKB() > 950) { showToast("ডেটা ৯৫০ KB ছাড়িয়েছে — বড় ছবি ড্রাইভে আপলোড করুন", 4000); return false; }
+      if (getCoreStateSizeKB() > 950) { showToast("মূল সাইটের ডেটা ৯৫০ KB ছাড়িয়েছে — বড় ছবি ড্রাইভে আপলোড করুন", 4000); return false; }
       try {
+        const pid = getActivePortalId();
+        const portalRef = fbDb.collection("campus_portals").doc(pid);
         const payload = JSON.parse(JSON.stringify(state));
         delete payload.firebaseConfig; delete payload.driveWebhook;
-        await fbDb.collection("campus_portals").doc(getActivePortalId()).set({ payload, updatedAt: Date.now(), updatedByClient: syncClientId, updatedByEmail: fbUser?.email || state.adminEmail || "" });
+
+        const canSyncStudents = _cloudStudentsLoaded || !state.subCollectionMode;
+        const canSyncResults = _cloudResultsLoaded || !state.subCollectionMode;
+        const ops = [];
+        const nowTs = Date.now();
+
+        if (canSyncStudents) {
+          const stBatches = _buildStudentBatches(state.students || []);
+          const newStIds = stBatches.map((b) => b.id);
+          const oldStIds = Array.isArray(state.studentBatchIds) ? state.studentBatchIds : [];
+          stBatches.forEach((b) => {
+            ops.push({ type: "set", ref: portalRef.collection("student_batches").doc(b.id), data: { className: b.className, part: b.part, count: b.count, items: b.items, updatedAt: nowTs } });
+          });
+          oldStIds.forEach((oldId) => {
+            if (!newStIds.includes(oldId)) ops.push({ type: "delete", ref: portalRef.collection("student_batches").doc(oldId) });
+          });
+          payload.studentCountCache = (state.students || []).length;
+          payload.studentBatchIds = newStIds;
+          state.studentCountCache = payload.studentCountCache;
+          state.studentBatchIds = newStIds;
+          _cloudStudentsLoaded = true;
+        }
+        payload.students = [];
+
+        if (canSyncResults) {
+          const built = _buildResultBatches(state.results || []);
+          const newRsIds = built.batches.map((b) => b.id);
+          const oldRsIds = (state.resultIndex?.batches || []).map((b) => b.id);
+          built.batches.forEach((b) => {
+            ops.push({ type: "set", ref: portalRef.collection("result_batches").doc(b.id), data: { year: b.year, exam: b.exam, className: b.className, part: b.part, count: b.count, items: b.items, updatedAt: nowTs } });
+          });
+          oldRsIds.forEach((oldId) => {
+            if (!newRsIds.includes(oldId)) ops.push({ type: "delete", ref: portalRef.collection("result_batches").doc(oldId) });
+          });
+          payload.resultCountCache = (state.results || []).length;
+          payload.resultIndex = built.index;
+          state.resultCountCache = payload.resultCountCache;
+          state.resultIndex = built.index;
+          _loadedResultBatchIds = new Set(newRsIds);
+          _cloudResultsLoaded = true;
+        }
+        payload.results = [];
+        payload.subCollectionMode = true;
+        state.subCollectionMode = true;
+
+        await portalRef.set({ payload, updatedAt: nowTs, updatedByClient: syncClientId, updatedByEmail: fbUser?.email || state.adminEmail || "" });
+        if (ops.length) await _commitFirestoreOps(ops);
+        saveState(true);
         if (!silent) showToast("সমস্ত তথ্য ক্লাউডে সেভ হয়েছে");
         return true;
-      } catch (err) { if (!silent) showToast("ক্লাউড সিঙ্কে সমস্যা হয়েছে"); return false; }
+      } catch (err) {
+        const msg = /permission/i.test(String(err?.code || err?.message || ""))
+          ? "ক্লাউডে সেভের জন্য অনুমোদিত Google অ্যাকাউন্ট দিয়ে লগইন করুন"
+          : "ক্লাউড সিঙ্কে সমস্যা হয়েছে";
+        if (!silent) showToast(msg, 3800);
+        return false;
+      }
     }
 
     async function pullStateFromCloud() {
@@ -3695,7 +4086,11 @@
       try {
         const snap = await fbDb.collection("campus_portals").doc(getActivePortalId()).get();
         if (!snap.exists || !snap.data()?.payload) { showToast("ক্লাউডে কোনো ডেটা নেই"); return; }
+        _cloudStudentsLoaded = false;
+        _cloudResultsLoaded = false;
+        _loadedResultBatchIds = new Set();
         mergeCloudDocIntoState(snap.data().payload);
+        if (sessionRole && state.subCollectionMode) await loadAllSubcollectionsForAdmin(true);
         if (sessionRole) renderAdminBody();
         showToast("ক্লাউড থেকে সর্বশেষ তথ্য আনা হয়েছে");
       } catch (e) { showToast("ক্লাউড থেকে তথ্য আনা যায়নি"); }
@@ -3753,13 +4148,15 @@
       if (!targetEmail) { window._lastEmailError = "জিমেইল ঠিকানা দেওয়া নেই"; return false; }
       if (!webhook) { window._lastEmailError = "ওয়েবহুক লিংক যুক্ত নেই"; return false; }
       if (isSamplePreview) { window._lastEmailError = "ডেমো মোডে মেইল বন্ধ"; return false; }
+      let secretTok = String(_privateWebhookSecret || rootConfig?.webhookSecret || "").trim();
+      if (!secretTok && fbUser) secretTok = await loadPrivateSecretsFromCloud();
       try {
         const res = await fetch(webhook, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "send_email",
-            secret: String(rootConfig?.webhookSecret || "").trim(),
+            secret: secretTok,
             to: targetEmail,
             subject: `[${state?.name || "Campus"}] ${subject}`,
             body: bodyText
@@ -3829,12 +4226,14 @@
     async function uploadFileToDrive(base64DataUrl, filename, mimeType, folder = "media") {
       const webhook = getActiveDriveWebhook();
       if (!webhook || isSamplePreview) return null;
+      let secretTok = String(_privateWebhookSecret || rootConfig?.webhookSecret || "").trim();
+      if (!secretTok && fbUser) secretTok = await loadPrivateSecretsFromCloud();
       try {
         showToast("গুগল ড্রাইভে আপলোড হচ্ছে...", 3200);
         const res = await fetch(webhook, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ secret: rootConfig?.webhookSecret || "", filename: filename || ("campus-" + Date.now()), mimeType: mimeType || "image/jpeg", base64: base64DataUrl, folder })
+          body: JSON.stringify({ secret: secretTok, filename: filename || ("campus-" + Date.now()), mimeType: mimeType || "image/jpeg", base64: base64DataUrl, folder })
         });
         const json = JSON.parse(await res.text());
         if (json && json.ok && json.url) { showToast("গুগল ড্রাইভে আপলোড সম্পন্ন"); return json; }
@@ -4230,9 +4629,9 @@
           <div class="flex justify-end">
             <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
-          <div class="w-56 h-56 sm:w-64 sm:h-64 mx-auto rounded-full edu-subtle border-2 brand-border shadow-2xl overflow-hidden flex items-center justify-center p-4 bg-white dark:bg-zinc-950">
+          <div class="max-w-[290px] w-full mx-auto rounded-3xl edu-subtle border brand-border shadow-2xl overflow-hidden flex items-center justify-center p-4 bg-white dark:bg-zinc-950">
             ${state.logo
-              ? `<img src="${state.logo}" alt="${_escAttr(instDisp)}" class="w-full h-full object-contain" />`
+              ? `<img src="${state.logo}" alt="${_escAttr(instDisp)}" class="max-w-full max-h-64 w-auto h-auto rounded-2xl object-contain" />`
               : `<img src="${CAMPUS_BRAND_LOGO}" alt="${_escAttr(instDisp)}" class="w-36 h-36 object-contain" />`}
           </div>
           <h3 class="text-xl sm:text-2xl font-extrabold leading-snug pb-2">${instDisp}</h3>
@@ -4260,8 +4659,10 @@
       safeLSSet("uz_edu_theme", isDark ? "dark" : "light");
     }
 
-    function compressImageToDataURL(file, maxWidth = 650, quality = 0.78) {
+    function compressImageToDataURL(file, maxWidth = 650, quality = 0.80, preserveAlpha = false) {
       return new Promise((resolve, reject) => {
+        const isPngOrWebp = /png|webp|svg/i.test(file?.type || "") || /\.(png|webp|svg)$/i.test(file?.name || "");
+        const keepPng = Boolean(preserveAlpha || isPngOrWebp);
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
@@ -4269,9 +4670,16 @@
             const canvas = document.createElement("canvas");
             let w = img.width, h = img.height;
             if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            if (keepPng && h > maxWidth) { w = Math.round((w * maxWidth) / h); h = maxWidth; }
             canvas.width = w; canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            const ctx = canvas.getContext("2d");
+            if (!keepPng) { ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h); }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve({
+              dataUrl: keepPng ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", quality),
+              mime: keepPng ? "image/png" : "image/jpeg",
+              ext: keepPng ? ".png" : ".jpg"
+            });
           };
           img.onerror = reject; img.src = e.target.result;
         };
@@ -4279,16 +4687,220 @@
       });
     }
 
-    async function handlePhotoUpload(inputEl, maxWidth, callback, folder = "photos") {
+    async function handlePhotoUpload(inputEl, maxWidth, callback, folder = "photos", preserveAlpha = false) {
       const file = inputEl.files[0]; if (!file) return;
       try {
-        const dataUrl = await compressImageToDataURL(file, maxWidth, 0.78);
+        const res = await compressImageToDataURL(file, maxWidth, 0.80, preserveAlpha || folder === "logo");
+        const cleanName = (file.name || ("img-" + Date.now())).replace(/\.[^.]+$/, "") + res.ext;
         if (getActiveDriveWebhook() && !isSamplePreview) {
-          const uploaded = await uploadFileToDrive(dataUrl, file.name || ("img-" + Date.now() + ".jpg"), "image/jpeg", folder);
+          const uploaded = await uploadFileToDrive(res.dataUrl, cleanName, res.mime, folder);
           if (uploaded && uploaded.url) { callback(uploaded.url); return; }
         }
-        callback(dataUrl);
+        callback(res.dataUrl);
       } catch (e) { showToast("ছবি প্রক্রিয়াকরণে সমস্যা হয়েছে"); }
+    }
+
+    // =====================================================================
+    // INTERACTIVE IMAGE CROP, ZOOM & STRAIGHTEN EDITOR (PORTRAIT & LOGO)
+    // =====================================================================
+    let _cropState = null;
+
+    function openCroppedPhotoUpload(inputEl, opts, callback) {
+      const file = inputEl.files[0]; if (!file) return;
+      inputEl.value = "";
+      const mode = opts?.mode || "portrait"; // "portrait" | "logo"
+      const folder = opts?.folder || (mode === "logo" ? "logo" : "photos");
+      const outSize = opts?.outSize || (mode === "logo" ? 512 : 450);
+      const isAlphaFile = mode === "logo" || /png|webp|svg/i.test(file.type || "") || /\.(png|webp|svg)$/i.test(file.name || "");
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const baseScale = mode === "logo"
+            ? Math.min(280 / img.width, 280 / img.height) * 0.92
+            : Math.max(280 / img.width, 280 / img.height);
+          _cropState = {
+            img, file, mode, folder, outSize, isAlphaFile, callback,
+            baseScale, zoom: 1, rot90: 0, fineRot: 0, dx: 0, dy: 0,
+            dragging: false, startX: 0, startY: 0, origDx: 0, origDy: 0
+          };
+          renderImageCropperModal();
+        };
+        img.onerror = () => showToast("ছবিটি পড়া যায়নি");
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderImageCropperModal() {
+      const wrap = document.getElementById("uz-cropper-modal");
+      const box = document.getElementById("uz-cropper-box");
+      if (!wrap || !box || !_cropState) return;
+      const isLogo = _cropState.mode === "logo";
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-base brand-text">${isLogo ? 'লোগো ঠিক করুন' : 'ছবি ঠিক করুন'}</h3>
+          <button type="button" onclick="closeImageCropper()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <div class="relative rounded-2xl overflow-hidden border-2 brand-border shadow-inner touch-none select-none ${isLogo ? 'bg-[conic-gradient(#d4d4d8_90deg,#f4f4f5_90deg_180deg,#d4d4d8_180deg_270deg,#f4f4f5_270deg)] dark:bg-[conic-gradient(#27272a_90deg,#18181b_90deg_180deg,#27272a_180deg_270deg,#18181b_270deg)] [background-size:16px_16px]' : 'bg-zinc-900'}" style="width:280px;height:280px;">
+            <canvas id="uz-crop-canvas" width="280" height="280" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <div class="pointer-events-none absolute inset-0 border border-white/25 rounded-2xl">
+              <div class="absolute inset-x-0 top-1/3 h-px bg-white/20"></div>
+              <div class="absolute inset-x-0 top-2/3 h-px bg-white/20"></div>
+              <div class="absolute inset-y-0 left-1/3 w-px bg-white/20"></div>
+              <div class="absolute inset-y-0 left-2/3 w-px bg-white/20"></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-zinc-500">আঙুল বা মাউস দিয়ে টেনে ছবিটি ফ্রেমে বসান</p>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-16 text-zinc-500 font-semibold shrink-0">বড় / ছোট</span>
+            <input id="uz-crop-zoom" type="range" min="0.5" max="3" step="0.02" value="${_cropState.zoom}" oninput="updateCropParam('zoom', parseFloat(this.value))" class="flex-1 accent-[var(--brand)] cursor-pointer" />
+            <span id="uz-crop-zoom-val" class="w-10 text-end font-bold text-zinc-500">${toBnDigits(Math.round(_cropState.zoom * 100))}%</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-16 text-zinc-500 font-semibold shrink-0">সোজা করুন</span>
+            <input id="uz-crop-rot" type="range" min="-45" max="45" step="1" value="${_cropState.fineRot}" oninput="updateCropParam('fineRot', parseFloat(this.value))" class="flex-1 accent-[var(--brand)] cursor-pointer" />
+            <span id="uz-crop-rot-val" class="w-10 text-end font-bold text-zinc-500">${toBnDigits(_cropState.fineRot)}°</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="rotateCrop90(-90)" class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer inline-flex items-center gap-1"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i><span>বামে</span></button>
+              <button type="button" onclick="rotateCrop90(90)" class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer inline-flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>ডানে</span></button>
+              <button type="button" onclick="resetCropTransform()" class="px-3 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">রিসেট</button>
+            </div>
+            <button type="button" id="uz-crop-save-btn" onclick="applyImageCropAndUpload()" class="px-5 py-2 rounded-full brand-bg text-white font-bold cursor-pointer">ঠিক আছে</button>
+          </div>
+        </div>
+      `;
+      wrap.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+      bindCropCanvasEvents();
+      drawCropPreview();
+    }
+
+    function bindCropCanvasEvents() {
+      const cvs = document.getElementById("uz-crop-canvas");
+      if (!cvs) return;
+      const getPt = (e) => (e.touches && e.touches[0]) ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : { x: e.clientX, y: e.clientY };
+      const onStart = (e) => {
+        if (!_cropState) return;
+        const pt = getPt(e);
+        _cropState.dragging = true;
+        _cropState.startX = pt.x; _cropState.startY = pt.y;
+        _cropState.origDx = _cropState.dx; _cropState.origDy = _cropState.dy;
+      };
+      const onMove = (e) => {
+        if (!_cropState || !_cropState.dragging) return;
+        if (e.cancelable) e.preventDefault();
+        const pt = getPt(e);
+        _cropState.dx = _cropState.origDx + (pt.x - _cropState.startX);
+        _cropState.dy = _cropState.origDy + (pt.y - _cropState.startY);
+        drawCropPreview();
+      };
+      const onEnd = () => { if (_cropState) _cropState.dragging = false; };
+      cvs.onmousedown = onStart;
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onEnd);
+      cvs.ontouchstart = onStart;
+      cvs.ontouchmove = onMove;
+      cvs.ontouchend = onEnd;
+      _cropState._cleanup = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onEnd);
+      };
+    }
+
+    function updateCropParam(key, val) {
+      if (!_cropState) return;
+      _cropState[key] = val;
+      if (key === "zoom") { const el = document.getElementById("uz-crop-zoom-val"); if (el) el.textContent = toBnDigits(Math.round(val * 100)) + "%"; }
+      if (key === "fineRot") { const el = document.getElementById("uz-crop-rot-val"); if (el) el.textContent = toBnDigits(Math.round(val)) + "°"; }
+      drawCropPreview();
+    }
+
+    function rotateCrop90(deg) {
+      if (!_cropState) return;
+      _cropState.rot90 = (_cropState.rot90 + deg) % 360;
+      drawCropPreview();
+    }
+
+    function resetCropTransform() {
+      if (!_cropState) return;
+      _cropState.zoom = 1; _cropState.rot90 = 0; _cropState.fineRot = 0; _cropState.dx = 0; _cropState.dy = 0;
+      const z = document.getElementById("uz-crop-zoom"), r = document.getElementById("uz-crop-rot");
+      if (z) z.value = 1; if (r) r.value = 0;
+      updateCropParam("zoom", 1); updateCropParam("fineRot", 0);
+    }
+
+    function drawCropToCanvas(cvs, size) {
+      if (!_cropState) return;
+      const ctx = cvs.getContext("2d");
+      const ratio = size / 280;
+      ctx.clearRect(0, 0, size, size);
+      if (!_cropState.isAlphaFile) {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, size, size);
+      }
+      ctx.save();
+      ctx.translate(size / 2 + _cropState.dx * ratio, size / 2 + _cropState.dy * ratio);
+      ctx.rotate(((_cropState.rot90 + _cropState.fineRot) * Math.PI) / 180);
+      const sc = _cropState.baseScale * _cropState.zoom * ratio;
+      ctx.scale(sc, sc);
+      ctx.drawImage(_cropState.img, -_cropState.img.width / 2, -_cropState.img.height / 2);
+      ctx.restore();
+    }
+
+    function drawCropPreview() {
+      const cvs = document.getElementById("uz-crop-canvas");
+      if (cvs) drawCropToCanvas(cvs, 280);
+    }
+
+    function closeImageCropper() {
+      if (_cropState && typeof _cropState._cleanup === "function") _cropState._cleanup();
+      _cropState = null;
+      const wrap = document.getElementById("uz-cropper-modal");
+      if (wrap) wrap.classList.add("hidden");
+    }
+
+    async function applyImageCropAndUpload() {
+      if (!_cropState) return;
+      const btn = document.getElementById("uz-crop-save-btn");
+      if (btn) { btn.disabled = true; btn.textContent = "প্রসেস হচ্ছে..."; }
+      const st = _cropState;
+      try {
+        const outCvs = document.createElement("canvas");
+        outCvs.width = st.outSize; outCvs.height = st.outSize;
+        drawCropToCanvas(outCvs, st.outSize);
+        let dataUrl, mime, ext;
+        if (st.isAlphaFile) {
+          dataUrl = outCvs.toDataURL("image/png");
+          mime = "image/png"; ext = ".png";
+        } else {
+          // Adaptive quality for crisp yet compact portrait photos (~35-65 KB)
+          let q = 0.84;
+          dataUrl = outCvs.toDataURL("image/jpeg", q);
+          while (dataUrl.length > 95000 && q > 0.62) {
+            q -= 0.06;
+            dataUrl = outCvs.toDataURL("image/jpeg", q);
+          }
+          mime = "image/jpeg"; ext = ".jpg";
+        }
+        const cleanName = (st.file.name || ("photo-" + Date.now())).replace(/\.[^.]+$/, "") + ext;
+        let finalUrl = dataUrl;
+        if (getActiveDriveWebhook() && !isSamplePreview) {
+          const uploaded = await uploadFileToDrive(dataUrl, cleanName, mime, st.folder);
+          if (uploaded && uploaded.url) finalUrl = uploaded.url;
+        }
+        const cb = st.callback;
+        closeImageCropper();
+        if (typeof cb === "function") cb(finalUrl);
+      } catch (e) {
+        if (btn) { btn.disabled = false; btn.textContent = "ঠিক আছে"; }
+        showToast("ছবি প্রক্রিয়াকরণে সমস্যা হয়েছে");
+      }
     }
 
     async function handleNoticeAttachmentUpload(inputEl) {
@@ -4469,15 +5081,298 @@
       `;
     }
 
+    let _swReg = null;
+    let _activePwaTab = "home";
+
+    function isStandaloneAppMode() {
+      if (!URL_PORTAL_ID && !isSamplePreview) return false;
+      try {
+        return Boolean(
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true ||
+          URL_PARAMS.get("app") === "1"
+        );
+      } catch (e) { return false; }
+    }
+
+    function syncPwaStandaloneClass() {
+      const isApp = isStandaloneAppMode();
+      document.documentElement.classList.toggle("uz-pwa-mode", isApp);
+      return isApp;
+    }
+
+    async function registerCampusServiceWorker() {
+      if (!("serviceWorker" in navigator)) return null;
+      if (!/^https?:$/i.test(location.protocol)) return null;
+      try {
+        _swReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        return _swReg;
+      } catch (e) { return null; }
+    }
+    registerCampusServiceWorker();
+
     function setupDynamicPwa() {
       try {
-        const manifest = { name: state.name || "Campus", short_name: (state.name || "Campus").slice(0, 16), start_url: ".", display: "standalone", background_color: "#000000", theme_color: state.brandColor || "#EA580C", icons: state.logo ? [{ src: state.logo, sizes: "192x192", type: "image/jpeg" }] : [] };
+        const iconSrc = (state.logo && (state.logo.startsWith("http") || state.logo.startsWith("data:image/"))) ? state.logo : CAMPUS_DEFAULT_FAVICON;
+        const iconType = iconSrc.startsWith("data:image/jpeg") ? "image/jpeg" : "image/png";
+        const manifest = {
+          name: state.name || "Campus",
+          short_name: (state.shortName || state.name || "Campus").slice(0, 18),
+          start_url: window.location.href,
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#000000",
+          theme_color: state.brandColor || "#EA580C",
+          icons: [
+            { src: iconSrc, sizes: "192x192", type: iconType, purpose: "any" },
+            { src: CAMPUS_DEFAULT_FAVICON, sizes: "512x512", type: "image/png", purpose: "maskable" }
+          ]
+        };
         const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
         let link = document.querySelector('link[rel="manifest"]');
         if (!link) { link = document.createElement("link"); link.rel = "manifest"; document.head.appendChild(link); }
         link.href = url;
       } catch (e) {}
     }
+
+    function _notifSeenKey() { return "uz_notif_seen_" + getActivePortalId(); }
+
+    function getPortalNotificationsList() {
+      const list = [];
+      const seen = new Set();
+      (state.notificationsFeed || []).forEach((it) => {
+        if (!it || !it.id || seen.has(it.id)) return;
+        seen.add(it.id);
+        list.push(it);
+      });
+      // Also include latest notices so existing portals immediately have rich notifications
+      (state.notices || []).slice(0, 8).forEach((n) => {
+        const nid = "notice_" + n.id;
+        if (seen.has(nid)) return;
+        seen.add(nid);
+        const tsNum = Number(String(n.id || "").replace(/\D/g, "")) || 0;
+        list.push({
+          id: nid,
+          type: "notice",
+          title: getItemText(n, "title") || n.title || "নতুন নোটিশ",
+          body: (getItemText(n, "body") || n.body || "").slice(0, 120),
+          refId: n.id,
+          date: n.date || "",
+          createdAt: tsNum > 1e12 ? tsNum : 0
+        });
+      });
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      return list.slice(0, 25);
+    }
+
+    function pushPortalNotificationRecord(type, title, body, refId = "") {
+      if (!state || isSamplePreview) return;
+      if (!Array.isArray(state.notificationsFeed)) state.notificationsFeed = [];
+      const id = `${type}_${refId || Date.now()}`;
+      state.notificationsFeed = state.notificationsFeed.filter((x) => x.id !== id);
+      state.notificationsFeed.unshift({
+        id, type,
+        title: String(title || "").slice(0, 110),
+        body: String(body || "").slice(0, 160),
+        refId,
+        date: new Date().toLocaleDateString("bn-BD"),
+        createdAt: Date.now()
+      });
+      if (state.notificationsFeed.length > 25) state.notificationsFeed.length = 25;
+    }
+
+    async function fireRealOsNotification(title, body, refUrl = "") {
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
+      const icon = (state?.logo && state.logo.startsWith("http")) ? state.logo : CAMPUS_DEFAULT_FAVICON;
+      const opts = {
+        body: body || getDisplayInstName(),
+        icon,
+        badge: CAMPUS_DEFAULT_FAVICON,
+        vibrate: [140, 70, 140],
+        tag: "campus-" + getActivePortalId() + "-" + Date.now(),
+        data: { url: refUrl || window.location.href }
+      };
+      try {
+        const reg = _swReg || (navigator.serviceWorker && await navigator.serviceWorker.ready.catch(() => null));
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, opts);
+          return true;
+        }
+        new Notification(title, opts);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function checkAndNotifyIncomingUpdates() {
+      if (!state || !state.isConfigured) return;
+      const items = getPortalNotificationsList();
+      const lastSeenTs = Number(safeLSGet(_notifSeenKey(), "0") || "0");
+      const unread = items.filter((x) => (x.createdAt || 0) > lastSeenTs);
+      const badge = document.getElementById("pwa-bell-badge");
+      if (badge) {
+        badge.classList.toggle("hidden", unread.length === 0);
+        badge.textContent = unread.length > 9 ? "9+" : fmtNum(unread.length);
+      }
+      // Fire real OS notification for genuinely new items arrived after initial visit
+      const pushedKey = "uz_notif_pushed_" + getActivePortalId();
+      const lastPushedTs = Number(safeLSGet(pushedKey, "0") || "0");
+      const newestTs = items[0]?.createdAt || 0;
+      if (lastPushedTs === 0) {
+        safeLSSet(pushedKey, String(newestTs || Date.now()));
+        return;
+      }
+      const fresh = items.filter((x) => (x.createdAt || 0) > lastPushedTs);
+      if (fresh.length > 0 && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        const top = fresh[0];
+        fireRealOsNotification(`${getDisplayInstName()} • ${top.title}`, top.body || "নতুন আপডেট প্রকাশিত হয়েছে", window.location.href);
+        safeLSSet(pushedKey, String(newestTs));
+      }
+    }
+
+    async function enableRealPhoneNotifications() {
+      if (typeof Notification === "undefined") {
+        showToast("আপনার ব্রাউজার নোটিফিকেশন সাপোর্ট করে না");
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          await registerCampusServiceWorker();
+          await fireRealOsNotification(getDisplayInstName(), "নোটিফিকেশন চালু হয়েছে — নতুন নোটিশ ও ফলাফল সরাসরি ফোনে পাবেন।");
+          showToast("ফোন নোটিফিকেশন চালু হয়েছে");
+          openNotificationCenterModal();
+        } else {
+          showToast("নোটিফিকেশন অনুমতি দেওয়া হয়নি — ব্রাউজার সেটিংস থেকে চালু করুন", 3500);
+        }
+      } catch (e) { showToast("নোটিফিকেশন চালু করা যায়নি"); }
+    }
+
+    function openNotificationCenterModal() {
+      const items = getPortalNotificationsList();
+      const newestTs = items[0]?.createdAt || Date.now();
+      safeLSSet(_notifSeenKey(), String(newestTs));
+      const badge = document.getElementById("pwa-bell-badge");
+      if (badge) badge.classList.add("hidden");
+      const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+      openUniversalModal(`
+        <div class="space-y-4 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base brand-text flex items-center gap-2"><i data-lucide="bell" class="w-4 h-4"></i><span>নোটিফিকেশন ও আপডেট</span></h3>
+            <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div class="edu-subtle rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 border brand-border">
+            <div>
+              <p class="font-bold">${perm === 'granted' ? '✓ ফোনে নোটিফিকেশন চালু আছে' : 'ফোনে রিয়েল নোটিফিকেশন চালু করুন'}</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${perm === 'granted' ? 'নতুন নোটিশ বা ফলাফল এলেই ফোনের স্ট্যাটাস বারে চলে আসবে।' : 'নতুন নোটিশ ও রেজাল্টের আপডেট সরাসরি ফোনে পান।'}</p>
+            </div>
+            ${perm === 'granted'
+              ? `<button type="button" onclick="fireRealOsNotification(getDisplayInstName(), 'টেস্ট নোটিফিকেশন সফলভাবে কাজ করছে!')" class="px-3.5 py-1.5 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">টেস্ট করুন</button>`
+              : `<button type="button" onclick="enableRealPhoneNotifications()" class="px-4 py-1.5 rounded-full brand-bg text-white font-bold cursor-pointer">চালু করুন</button>`}
+          </div>
+          <div class="space-y-2 max-h-[55vh] overflow-y-auto">
+            ${items.map((it) => `
+              <button type="button" onclick="closeUniversalModal(); ${it.type === 'notice' && it.refId ? `openNoticePreview('${it.refId}')` : (it.type === 'result' ? `openServiceModal('result')` : '')}" class="w-full text-start edu-card rounded-2xl p-3.5 hover:border-[var(--brand)] transition-colors flex items-start gap-3 cursor-pointer">
+                <span class="w-8 h-8 rounded-xl brand-soft brand-text flex items-center justify-center shrink-0 mt-0.5"><i data-lucide="${it.type === 'result' ? 'award' : 'megaphone'}" class="w-4 h-4"></i></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-bold text-sm truncate">${_escHtml(it.title)}</p>
+                    ${it.date ? `<span class="text-[10px] text-zinc-500 shrink-0">${fmtNum(it.date)}</span>` : ''}
+                  </div>
+                  ${it.body ? `<p class="text-zinc-500 line-clamp-2 mt-0.5">${_escHtml(it.body)}</p>` : ''}
+                </div>
+              </button>
+            `).join("") || `<p class="text-center text-zinc-500 py-8 edu-subtle rounded-2xl">এখনো কোনো নোটিফিকেশন নেই</p>`}
+          </div>
+        </div>
+      `);
+    }
+
+    function renderPwaAppChrome() {
+      const isApp = syncPwaStandaloneClass();
+      if (!isApp) return;
+      const instDisp = getDisplayInstName();
+      const shortDisp = (currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : instDisp;
+      const topTitle = document.getElementById("pwa-top-title");
+      const topLogo = document.getElementById("pwa-top-logo");
+      if (topTitle) topTitle.textContent = shortDisp;
+      if (topLogo) {
+        topLogo.innerHTML = state.logo
+          ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-[10px] object-contain" />`
+          : `<i data-lucide="book-open" class="w-4 h-4 brand-text"></i>`;
+      }
+
+      const track = document.getElementById("pwa-bottom-pill-track");
+      if (!track) return;
+      const hasDepts = state.visibility.departments !== false && (state.departments || []).length > 0;
+      const hasQa = isMadrasahType(state.type) && state.specialModules?.qa?.enabled;
+      const hasLit = state.visibility.literature !== false && (state.literature || []).length > 0;
+
+      const tabs = [
+        { id: "home", icon: "home", label: t("nav_home") },
+        { id: "routine", icon: "calendar-clock", label: currentLang === "en" ? "Routine" : (currentLang === "ar" ? "الجدول" : "রুটিন") },
+        { id: "result", icon: "award", label: currentLang === "en" ? "Result" : (currentLang === "ar" ? "النتائج" : "রেজাল্ট") },
+        hasDepts
+          ? { id: "departments", icon: "layers", label: t("nav_departments") }
+          : { id: "calendar", icon: "calendar-days", label: t("srv_calendar") }
+      ];
+      if (hasQa) {
+        tabs.push({ id: "qa", icon: "message-circle-question", label: state.specialModules.qa.title || "দারুল ইফতা" });
+      } else if (hasLit) {
+        tabs.push({ id: "literature", icon: "book-open-text", label: t("nav_literature") });
+      } else {
+        tabs.push({ id: "notices", icon: "megaphone", label: t("nav_notices") });
+      }
+      tabs.push({ id: "menu", icon: "layout-grid", label: t("menu") });
+
+      if (!tabs.some((x) => x.id === _activePwaTab)) _activePwaTab = "home";
+      track.innerHTML = tabs.map((tb) => {
+        const act = tb.id === _activePwaTab;
+        return `
+          <button type="button" data-pwa-tab="${tb.id}" onclick="selectPwaNavTab('${tb.id}', this)" class="uz-pwa-tab ${act ? 'active' : ''}" aria-label="${_escAttr(tb.label)}">
+            <i data-lucide="${tb.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="uz-pwa-tab-lbl">${_escHtml(tb.label)}</span>
+          </button>
+        `;
+      }).join("");
+      checkAndNotifyIncomingUpdates();
+    }
+
+    function selectPwaNavTab(tabId, btnEl) {
+      _activePwaTab = tabId;
+      document.querySelectorAll("#pwa-bottom-pill-track .uz-pwa-tab").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-pwa-tab") === tabId);
+      });
+      if (btnEl && btnEl.scrollIntoView) {
+        try { btnEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+      }
+      if (tabId === "home") {
+        closeSubpageOverlay(); closeUniversalModal();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (tabId === "routine") {
+        closeSubpageOverlay(); closeUniversalModal();
+        const el = document.getElementById("routine-box") || document.getElementById("notices");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tabId === "result") {
+        openServiceModal("result");
+      } else if (tabId === "departments") {
+        closeSubpageOverlay(); closeUniversalModal();
+        document.getElementById("departments")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tabId === "calendar") {
+        openServiceModal("calendar");
+      } else if (tabId === "qa") {
+        openServiceModal("qa");
+      } else if (tabId === "literature") {
+        closeSubpageOverlay(); closeUniversalModal();
+        document.getElementById("literature")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tabId === "notices") {
+        closeSubpageOverlay(); closeUniversalModal();
+        document.getElementById("notices")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (tabId === "menu") {
+        toggleMobileMenu(true);
+      }
+    }
+
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPwaPrompt = e; const btn = document.getElementById("pwa-install-btn"); if (btn) { btn.classList.remove("hidden"); btn.classList.add("flex"); } });
     async function triggerPwaInstall() {
       if (!deferredPwaPrompt) { showToast("ব্রাউজার মেনু থেকে হোম স্ক্রিনে যুক্ত করুন"); return; }
@@ -4616,7 +5511,8 @@
         const raw = safeLSGet(ROOT_CFG_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          rootConfig = { ...createDefaultRootConfig(), ...parsed };
+          delete parsed.webhookSecret;
+          rootConfig = { ...createDefaultRootConfig(), ...parsed, webhookSecret: _privateWebhookSecret || "" };
           if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
           if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
           if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
@@ -4630,13 +5526,19 @@
       try {
         const snap = await fbDb.collection("campus_portals").doc("__root_site__").get();
         if (snap.exists && snap.data()?.payload) {
-          rootConfig = { ...createDefaultRootConfig(), ...snap.data().payload };
+          const remotePub = { ...snap.data().payload };
+          const legacySec = String(remotePub.webhookSecret || "").trim();
+          delete remotePub.webhookSecret;
+          rootConfig = { ...createDefaultRootConfig(), ...remotePub, webhookSecret: _privateWebhookSecret || legacySec || "" };
+          if (!_privateWebhookSecret && legacySec) _privateWebhookSecret = legacySec;
           if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
           if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
           if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
-          safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(rootConfig));
+          const lsCopy = { ...rootConfig }; delete lsCopy.webhookSecret;
+          safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(lsCopy));
           if (!URL_PORTAL_ID && !isSamplePreview && !window._rootShowingReg) renderRootWelcomeSite();
         }
+        if (fbUser) await loadPrivateSecretsFromCloud();
         if (!URL_PORTAL_ID && !isSamplePreview && rootConfig.showShowcase && Array.isArray(rootConfig.showcaseIds) && rootConfig.showcaseIds.length) {
           const list = [];
           await Promise.all(rootConfig.showcaseIds.slice(0, 8).map(async (pid) => {
@@ -4655,19 +5557,33 @@
     }
 
     async function saveRootConfig(silent = false) {
-      safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(rootConfig));
+      const secretVal = String(rootConfig.webhookSecret || _privateWebhookSecret || "").trim();
+      _privateWebhookSecret = secretVal;
+      const publicPayload = { ...rootConfig };
+      delete publicPayload.webhookSecret;
+      safeLSSet(ROOT_CFG_STORAGE_KEY, JSON.stringify(publicPayload));
       if (rootConfig.previewWorkerUrl) CAMPUS_CLOUD_DEFAULTS.previewWorkerUrl = rootConfig.previewWorkerUrl;
       if (rootConfig.supportWhatsApp) CAMPUS_CLOUD_DEFAULTS.supportWhatsApp = rootConfig.supportWhatsApp;
       if (rootConfig.driveWebhook) CAMPUS_CLOUD_DEFAULTS.driveWebhook = rootConfig.driveWebhook;
       if (fbDb && cloudConnected) {
         try {
           await fbDb.collection("campus_portals").doc("__root_site__").set({
-            payload: rootConfig,
+            payload: publicPayload,
             isRootConfig: true,
             updatedAt: Date.now(),
             updatedByClient: syncClientId
           });
-          if (!silent) showToast("মূল সাইটের তথ্য ক্লাউডে সেভ হয়েছে");
+          if (secretVal && fbUser) {
+            try {
+              await fbDb.collection("campus_private").doc("master_secrets").set({
+                webhookSecret: secretVal,
+                updatedAt: Date.now()
+              }, { merge: true });
+            } catch (secErr) {
+              if (!silent) showToast("সতর্কতা: প্রাইভেট টোকেন সেভ হয়নি — Firestore Rules আপডেট করুন", 4200);
+            }
+          }
+          if (!silent) showToast("মূল সাইটের তথ্য ও প্রাইভেট টোকেন ক্লাউডে সেভ হয়েছে");
         } catch (e) {
           if (!silent) showToast("লোকাল সেভ হয়েছে — ক্লাউডে সেভ করতে সমস্যা হয়েছে");
         }
@@ -5222,6 +6138,11 @@
         try {
           const payload = JSON.parse(JSON.stringify(state));
           delete payload.firebaseConfig; delete payload.driveWebhook;
+          payload.subCollectionMode = true;
+          payload.studentCountCache = 0;
+          payload.resultCountCache = 0;
+          payload.studentBatchIds = [];
+          payload.resultIndex = { years: [], exams: [], classes: [], batches: [] };
           await fbDb.collection("campus_portals").doc(targetSlug).set({
             payload,
             createdAt: state.createdAt,
@@ -5934,7 +6855,9 @@
       const dlbl = document.getElementById("drawer-lang-label");
       if (dlbl) dlbl.textContent = I18N[currentLang]?.langName || "বাংলা";
 
-      const logoHtml = state.logo ? `<img src="${state.logo}" alt="Logo" class="w-full h-full object-cover" />` : `<i data-lucide="book-open" class="w-3.5 h-3.5"></i>`;
+      const logoHtml = state.logo
+        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-[10px] object-contain" />`
+        : `<span class="w-full h-full rounded-[10px] brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
       document.getElementById("hdr-logo-box").innerHTML = logoHtml;
       const dLogo = document.getElementById("drawer-logo-box"), dName = document.getElementById("drawer-inst-name");
       if (dLogo) dLogo.innerHTML = logoHtml;
@@ -5975,6 +6898,8 @@
       updateDynamicSeoMeta();
       updateDynamicFavicon();
       setupDynamicPwa();
+      renderPwaAppChrome();
+      checkAndNotifyIncomingUpdates();
 
       if (window.lucide) lucide.createIcons();
       initFadeImages();
@@ -6249,7 +7174,7 @@
           icon: "award",
           tag: t("srv_result"),
           title: t("hero_result"),
-          sub: `${fmtNum((state.results || []).length)}${t("count_suffix")}`,
+          sub: `${fmtNum(Math.max((state.results || []).length, Number(state.resultCountCache || 0)))}${t("count_suffix")}`,
           onclick: `openServiceModal('result')`
         },
         {
@@ -6459,7 +7384,8 @@
       const socialsHtml = renderSocialLinksHtml("w-9 h-9", true, true);
 
       const stats = [];
-      const autoStCount = state.studentCountManual || ((state.students || []).length > 0 ? String(state.students.length) : "");
+      const _effStCnt = Math.max((state.students || []).length, Number(state.studentCountCache || 0));
+      const autoStCount = state.studentCountManual || (_effStCnt > 0 ? String(_effStCnt) : "");
       if (autoStCount) stats.push({ label: t("stat_students"), raw: String(autoStCount), href: state.admissionInfo?.enabled !== false ? "#admission-info" : "#departments" });
       if (state.teachers.length > 0) stats.push({ label: t("stat_teachers"), raw: String(state.teachers.length), href: "#teachers" });
       if (state.departments.length > 0) stats.push({ label: t("stat_depts"), raw: String(state.departments.length), href: "#departments" });
@@ -6486,7 +7412,7 @@
       ` : "";
 
       const hasNotices = getActiveScheduledNotices().length > 0;
-      const hasResults = (state.results || []).length > 0;
+      const hasResults = (state.results || []).length > 0 || Number(state.resultCountCache || 0) > 0;
       const ctaButtons = `
         <div class="flex flex-wrap items-center gap-3 pt-1 ${layout === 'center' ? 'justify-center' : ''}">
           ${hasNotices ? `<a href="#notices" class="inline-flex items-center gap-2 px-6 py-3 rounded-full brand-bg text-white text-sm font-semibold shadow-lg hover:opacity-95 transition-all"><i data-lucide="bell" class="w-4 h-4"></i><span>${t("hero_notices")}</span></a>` : ""}
@@ -8139,9 +9065,10 @@
     }
 
     function renderResultModal() {
-      const years = [...new Set(state.results.map((r) => String(r.year || "").trim()).filter(Boolean))].sort((a, b) => normalizeDigits(b).localeCompare(normalizeDigits(a)));
-      const exams = [...new Set(state.results.map((r) => r.examName).filter(Boolean))];
-      const classes = [...new Set(state.results.map((r) => r.className).filter(Boolean))];
+      const ri = state.resultIndex || {};
+      const years = [...new Set([...(ri.years || []), ...(state.results || []).map((r) => String(r.year || "").trim())].filter(Boolean))].sort((a, b) => normalizeDigits(b).localeCompare(normalizeDigits(a)));
+      const exams = [...new Set([...(ri.exams || []), ...(state.results || []).map((r) => r.examName)].filter(Boolean))];
+      const classes = [...new Set([...(ri.classes || []), ...(state.results || []).map((r) => r.className)].filter(Boolean))];
       openUniversalModal(`
         <div class="space-y-5">
           <div class="flex items-center justify-between">
@@ -8169,18 +9096,23 @@
       `);
     }
 
-    function searchStudentResult() {
+    async function searchStudentResult() {
       const yr = document.getElementById("res-year")?.value || "";
       const ex = document.getElementById("res-exam")?.value || "";
       const cls = document.getElementById("res-class")?.value || "";
       const qNorm = normalizeDigits(document.getElementById("res-roll").value);
-      const found = state.results.find((r) =>
+      const out = document.getElementById("res-output");
+      if (!qNorm) { out.innerHTML = `<div class="p-4 rounded-2xl edu-subtle text-center text-sm text-zinc-500">${t("lbl_roll")} / ${localizeStudentIdLabel()} লিখুন</div>`; return; }
+      if (state.subCollectionMode && !_cloudResultsLoaded && fbDb && cloudConnected && !isSamplePreview) {
+        out.innerHTML = `<div class="p-4 rounded-2xl edu-subtle text-center text-xs text-zinc-500 animate-pulse">ফলাফল খোঁজা হচ্ছে...</div>`;
+        try { await loadPublicResultBatchesForQuery(yr, ex, cls); } catch (e) {}
+      }
+      const found = (state.results || []).find((r) =>
         (normalizeDigits(r.roll) === qNorm || (r.studentId && normalizeDigits(r.studentId) === qNorm))
         && (!yr || normalizeDigits(r.year || "") === normalizeDigits(yr))
         && (!ex || r.examName === ex)
         && (!cls || r.className === cls)
       );
-      const out = document.getElementById("res-output");
       if (!found) { out.innerHTML = `<div class="p-4 rounded-2xl edu-subtle text-center text-sm text-red-500">${t("not_found_result")}</div>`; return; }
       const ev = evaluateResult(found), pos = getResultPosition(found);
       const isCompact = ev.subjects.length >= 8;
@@ -9135,7 +10067,10 @@
       if (wasHidden) _pushUiLayerHistory("admin");
       renderAdminTabs(); renderAdminBody();
       if (sessionRole === "master" && !URL_PORTAL_ID && !isSamplePreview) { loadAllInstitutionsDirectory(true); }
-      else if (cloudConnected && !isSamplePreview) syncCloudInboxToState(false);
+      else if (cloudConnected && !isSamplePreview) {
+        syncCloudInboxToState(false);
+        if (state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded)) loadAllSubcollectionsForAdmin(false);
+      }
     }
     function _closeAdminModalOnly() { hidePersonSuggest(); document.getElementById("admin-panel-modal").classList.add("hidden"); }
     function closeAdminPanel(fromPop = false) {
@@ -9284,7 +10219,7 @@
                 </div>
               ` : `
                 <div class="grid grid-cols-3 gap-2 text-center text-xs">
-                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits((state.students || []).length)}</p></div>
+                  <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষার্থী</p><p class="text-base font-extrabold brand-text">${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))}</p></div>
                   <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">শিক্ষক</p><p class="text-base font-extrabold">${toBnDigits(state.teachers.length)}</p></div>
                   <div class="edu-subtle rounded-2xl p-2.5"><p class="text-[11px] text-zinc-500">নোটিশ</p><p class="text-base font-extrabold">${toBnDigits(state.notices.length)}</p></div>
                 </div>
@@ -9340,7 +10275,7 @@
         const quickCards = [
           { show: hasModPerm("notices"), icon: "megaphone", title: "নোটিশ প্রকাশ", sub: `মোট ${toBnDigits(state.notices.length)}টি নোটিশ`, fn: "jumpAdminTo('academic','notices')" },
           { show: sessionRole !== "moderator", icon: "users", title: "শিক্ষক ও কমিটি", sub: `${toBnDigits(state.teachers.length)} শিক্ষক • ${toBnDigits(state.committee.length)} সদস্য`, fn: "jumpAdminTo('people','teachers')" },
-          { show: hasModPerm("results"), icon: "graduation-cap", title: "শিক্ষার্থী ও রেজাল্ট", sub: `${toBnDigits((state.students || []).length)} শিক্ষার্থী • ${toBnDigits(state.results.length)} ফলাফল`, fn: "jumpAdminTo('results','students')" },
+          { show: hasModPerm("results"), icon: "graduation-cap", title: "শিক্ষার্থী ও রেজাল্ট", sub: `${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))} শিক্ষার্থী • ${toBnDigits(Math.max((state.results || []).length, Number(state.resultCountCache || 0)))} ফলাফল`, fn: "jumpAdminTo('results','students')" },
           { show: hasModPerm("routine"), icon: "calendar-clock", title: "ক্লাস ও পরীক্ষার রুটিন", sub: `${toBnDigits(state.routine.length)} ক্লাস • ${toBnDigits(state.examRoutine.length)} পরীক্ষা`, fn: "jumpAdminTo('academic','routine')" },
           { show: sessionRole !== "moderator" || hasModPerm("notices"), icon: "book-open", title: "সাহিত্য ও দেয়ালিকা", sub: `মোট ${toBnDigits((state.literature || []).length)}টি লেখা`, fn: "jumpAdminTo('academic','literature')" },
           { show: sessionRole !== "moderator", icon: "inbox", title: "অভিযোগ ও পরামর্শ", sub: `মোট ${toBnDigits(fbCount)}টি বার্তা`, fn: "jumpAdminTo('special','feedback')" }
@@ -9364,7 +10299,7 @@
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">নিবন্ধিত শিক্ষার্থী</p><p class="text-lg font-extrabold brand-text mt-0.5">${toBnDigits((state.students || []).length)} জন</p></div>
+              <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">নিবন্ধিত শিক্ষার্থী</p><p class="text-lg font-extrabold brand-text mt-0.5">${toBnDigits(Math.max((state.students || []).length, Number(state.studentCountCache || 0)))} জন</p></div>
               <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">শিক্ষক-শিক্ষিকা</p><p class="text-lg font-extrabold mt-0.5">${toBnDigits(state.teachers.length)} জন</p></div>
               <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">বিভাগ ও নোটিশ</p><p class="text-lg font-extrabold mt-0.5">${toBnDigits(state.departments.length)} • ${toBnDigits(state.notices.length)}</p></div>
               <div class="edu-subtle rounded-2xl p-3.5"><p class="text-zinc-500">${isMad ? 'অপেক্ষমাণ ফতোয়া' : 'অভিযোগ ও পরামর্শ'}</p><p class="text-lg font-extrabold text-emerald-500 mt-0.5">${toBnDigits(isMad ? unansweredQa : fbCount)}টি</p></div>
@@ -9747,9 +10682,20 @@
                   </div>
                   <input id="nt-qual" dir="${editDir}" value="${et ? String(getEditItemField(et, 'qualification')).replace(/"/g, '&quot;') : ''}" placeholder="যোগ্যতা" class="edu-input px-3.5 py-2.5 rounded-xl" />
                   <input id="nt-phone" value="${et ? (et.phone || '') : ''}" placeholder="মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  <details class="sm:col-span-3 edu-card rounded-2xl p-3">
+                    <summary class="font-semibold text-zinc-500 hover:text-[var(--brand)] cursor-pointer select-none">+ অতিরিক্ত তথ্য (ঐচ্ছিক — শুধু অ্যাডমিনের জন্য)</summary>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+                      <input id="nt-email" type="email" value="${_escAttr(et?.email || '')}" placeholder="জিমেইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="nt-alma" value="${_escAttr(et?.almaMater || '')}" placeholder="কোথায় পড়াশোনা করেছেন" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="nt-joindate" type="date" value="${_escAttr(et?.joinDate || '')}" title="যোগদানের তারিখ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="nt-blood" value="${_escAttr(et?.bloodGroup || '')}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="nt-emphone" value="${_escAttr(et?.emergencyPhone || '')}" placeholder="জরুরি যোগাযোগ নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="nt-address" value="${_escAttr(et?.address || '')}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    </div>
+                  </details>
                   <div class="sm:col-span-3 flex flex-wrap items-center gap-2">
                     <img id="nt-photo-prev" src="${et?.photo || ''}" class="${et?.photo ? '' : 'hidden'} w-10 h-10 rounded-xl object-cover edu-card shrink-0" />
-                    <label class="px-4 py-2 rounded-full edu-card font-semibold cursor-pointer">ছবি আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 320, (u)=>{ window._tempTeacherPhoto=u; setLivePreviewImg('nt-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
+                    <label class="px-4 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি ও ক্রপ<input type="file" accept="image/*" class="hidden" onchange="openCroppedPhotoUpload(this, { mode:'portrait', folder:'teachers', outSize:450 }, (u)=>{ window._tempTeacherPhoto=u; setLivePreviewImg('nt-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
                     <button type="submit" class="px-6 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">${et ? 'আপডেট করুন' : 'যুক্ত করুন'}</button>
                     ${et ? `<button type="button" onclick="editingTeacherIdx=-1; renderAdminBody();" class="px-4 py-2 rounded-full edu-card cursor-pointer">বাতিল</button>` : ""}
                   </div>
@@ -10315,26 +11261,30 @@
 
         body.innerHTML = `
           <div class="space-y-5 text-sm">
+            ${_cloudSubLoading ? `<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-500 font-semibold animate-pulse">ক্লাউড থেকে শিক্ষার্থী ও রেজাল্ট ব্যাচ লোড হচ্ছে...</div>` : (state.subCollectionMode && !isSamplePreview ? `<div class="px-3.5 py-2 rounded-2xl edu-subtle border border-emerald-500/30 flex flex-wrap items-center justify-between gap-2 text-[11px]"><span class="text-emerald-500 font-bold">✓ Sub-collection সক্রিয় • ১,০০০+ শিক্ষার্থী ও বহু বছরের রেজাল্ট প্রস্তুত</span><span class="text-zinc-500">মূল সাইট: ${toBnDigits(getCoreStateSizeKB())} KB</span></div>` : '')}
             ${classDatalist}
             ${renderSubTabsRow(subTabs, activeResultInnerTab, "activeResultInnerTab")}
 
             ${activeResultInnerTab === "students" ? `
               <div class="space-y-4">
                 <!-- Academic Session Type & Year Manager (Hijri / English / Custom) -->
-                <div class="edu-subtle rounded-2xl p-4 space-y-2.5 text-xs">
+                <div class="edu-subtle rounded-2xl p-4 space-y-3 text-xs">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-bold brand-text">শিক্ষাবর্ষ ও সেশন সেটিংস</span>
+                    <div>
+                      <span class="font-bold brand-text text-sm">শিক্ষাবর্ষ ব্যবস্থাপনা</span>
+                      <p class="text-[11px] text-zinc-500 mt-0.5">চলতি বা পুরোনো যেকোনো বছরের তথ্য রাখতে বর্ষ যোগ করুন ও বেছে নিন</p>
+                    </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                      <select onchange="changeSessionType(this.value)" class="edu-input px-2.5 py-1 rounded-full text-[11px] font-semibold">
+                      <select onchange="changeSessionType(this.value)" class="edu-input px-3 py-1.5 rounded-full text-[11px] font-semibold">
                         <option value="english" ${state.sessionType === 'english' ? 'selected' : ''}>ইংরেজি বর্ষ</option>
-                        <option value="hijri" ${state.sessionType === 'hijri' ? 'selected' : ''}>হিজরি / কওমি বর্ষ</option>
+                        <option value="hijri" ${state.sessionType === 'hijri' ? 'selected' : ''}>হিজরি বর্ষ</option>
                         <option value="custom" ${state.sessionType === 'custom' ? 'selected' : ''}>কাস্টম সেশন</option>
                       </select>
-                      <button type="button" onclick="addNewAcademicYear()" class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">+ নতুন বর্ষ</button>
+                      <button type="button" onclick="addNewAcademicYear()" class="px-3.5 py-1.5 rounded-full brand-bg text-white font-semibold cursor-pointer">+ বর্ষ যোগ করুন</button>
                     </div>
                   </div>
                   <div class="flex flex-wrap gap-1.5">
-                    ${(state.academicYears || ["২০২৬"]).map((yr, idx) => `<span class="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full edu-card font-semibold"><span>${yr}</span>${(state.academicYears || []).length > 1 ? `<button type="button" onclick="state.academicYears.splice(${idx},1); saveState(); renderAdminBody();" class="text-zinc-400 hover:text-red-500 cursor-pointer">×</button>` : ''}</span>`).join("")}
+                    ${(state.academicYears || ["২০২৬"]).map((yr, idx) => `<span class="inline-flex items-center gap-1 pl-3 pr-2 py-1 rounded-full ${idx === 0 ? 'brand-soft brand-text border brand-border' : 'edu-card'} font-semibold"><span>${yr}</span>${(state.academicYears || []).length > 1 ? `<button type="button" onclick="state.academicYears.splice(${idx},1); saveState(); renderAdminBody();" class="text-zinc-400 hover:text-red-500 cursor-pointer">×</button>` : ''}</span>`).join("")}
                   </div>
                 </div>
 
@@ -10348,25 +11298,52 @@
                   </div>
                 </div>
 
-                <form onsubmit="saveStudentRecord(event)" class="edu-subtle rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                  <select id="st-year" onchange="prefillAutoStudentIds()" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">
-                    ${[...new Set([...(state.academicYears || ["২০২৬"]), ...(es?.sessionYear ? [es.sessionYear] : [])])].map((yr) => `<option value="${yr}" ${(es?.sessionYear || (state.academicYears || ["২০২৬"])[0]) === yr ? 'selected' : ''}>বর্ষ: ${yr}</option>`).join("")}
-                  </select>
-                  <select id="st-class" required onchange="prefillAutoStudentIds()" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">${classOptionsHtml(es ? es.className : '')}</select>
-                  <select id="st-gender" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">
-                    ${["ছাত্র", "ছাত্রী"].map((g) => `<option value="${g}" ${(es?.gender || (state.studentMode === 'শুধু ছাত্রী' ? 'ছাত্রী' : 'ছাত্র')) === g ? 'selected' : ''}>${g}</option>`).join("")}
-                  </select>
-                  <input id="st-name" value="${es ? es.name : ''}" required placeholder="শিক্ষার্থীর নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-father" value="${es ? (es.father || '') : ''}" placeholder="পিতার নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-roll" value="${es ? es.roll : ''}" placeholder="রোল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-sid" value="${es ? (es.studentId || '') : getNextAutoDakhilaId((state.academicYears || ['২০২৬'])[0])}" placeholder="${idLbl}" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-gphone" value="${es ? (es.guardianPhone || '') : ''}" placeholder="অভিভাবকের মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-blood" value="${es ? (es.bloodGroup || '') : ''}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-section" value="${es ? (es.section || '') : ''}" placeholder="শাখা বা শিফট" class="edu-input px-3.5 py-2.5 rounded-xl" />
-                  <input id="st-address" value="${es ? (es.address || '') : ''}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
-                  <div class="sm:col-span-3 flex flex-wrap items-center gap-2">
+                <form onsubmit="saveStudentRecord(event)" class="edu-subtle rounded-2xl p-4 space-y-3 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="font-bold text-sm brand-text">${es ? 'শিক্ষার্থীর তথ্য সম্পাদনা' : 'নতুন শিক্ষার্থী যুক্ত করুন'}</p>
+                    <span class="text-[11px] text-zinc-500">পুরোনো বর্ষের তথ্য দিতে নিচ থেকে বর্ষ বদলান</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <select id="st-year" onchange="prefillAutoStudentIds()" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold border brand-border">
+                      ${[...new Set([...(state.academicYears || ["২০২৬"]), ...(es?.sessionYear ? [es.sessionYear] : [])])].map((yr) => `<option value="${yr}" ${(es?.sessionYear || (state.academicYears || ["২০২৬"])[0]) === yr ? 'selected' : ''}>শিক্ষাবর্ষ: ${yr}</option>`).join("")}
+                    </select>
+                    <select id="st-class" required onchange="prefillAutoStudentIds()" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">${classOptionsHtml(es ? es.className : '')}</select>
+                    <select id="st-gender" class="edu-input px-3.5 py-2.5 rounded-xl font-semibold">
+                      ${["ছাত্র", "ছাত্রী"].map((g) => `<option value="${g}" ${(es?.gender || (state.studentMode === 'শুধু ছাত্রী' ? 'ছাত্রী' : 'ছাত্র')) === g ? 'selected' : ''}>${g}</option>`).join("")}
+                    </select>
+                    <input id="st-name" value="${_escAttr(es ? es.name : '')}" required placeholder="শিক্ষার্থীর নাম *" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <input id="st-father" value="${_escAttr(es ? (es.father || '') : '')}" placeholder="পিতার নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <input id="st-roll" value="${_escAttr(es ? es.roll : '')}" placeholder="রোল নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <input id="st-sid" value="${_escAttr(es ? (es.studentId || '') : getNextAutoDakhilaId((state.academicYears || ['২০২৬'])[0]))}" placeholder="${idLbl}" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <input id="st-gphone" value="${_escAttr(es ? (es.guardianPhone || '') : '')}" placeholder="অভিভাবকের মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                    <input id="st-section" value="${_escAttr(es ? (es.section || '') : '')}" placeholder="শাখা বা শিফট" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                  </div>
+
+                  <details class="edu-card rounded-2xl p-3">
+                    <summary class="font-semibold text-zinc-500 hover:text-[var(--brand)] cursor-pointer select-none">+ অতিরিক্ত তথ্য (ঐচ্ছিক — শুধু অ্যাডমিনের জন্য)</summary>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
+                      <input id="st-phone" value="${_escAttr(es?.studentPhone || '')}" placeholder="শিক্ষার্থীর মোবাইল (যদি থাকে)" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="st-gname" value="${_escAttr(es?.guardianName || '')}" placeholder="অভিভাবকের নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <select id="st-grel" class="edu-input px-3.5 py-2.5 rounded-xl">
+                        <option value="">অভিভাবকের সাথে সম্পর্ক</option>
+                        ${["পিতা", "মাতা", "ভাই", "চাচা", "মামা", "দাদা/নানা", "অন্যান্য"].map((rel) => `<option value="${rel}" ${es?.guardianRelation === rel ? 'selected' : ''}>${rel}</option>`).join("")}
+                      </select>
+                      <input id="st-gocc" value="${_escAttr(es?.guardianOccupation || '')}" placeholder="অভিভাবকের পেশা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="st-dob" type="date" value="${_escAttr(es?.dob || '')}" title="জন্ম তারিখ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="st-breg" value="${_escAttr(es?.birthRegNo || '')}" placeholder="জন্ম নিবন্ধন নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="st-blood" value="${_escAttr(es?.bloodGroup || '')}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <select id="st-residency" class="edu-input px-3.5 py-2.5 rounded-xl">
+                        <option value="">আবাসিক ধরন</option>
+                        ${["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"].map((rt) => `<option value="${rt}" ${es?.residencyType === rt ? 'selected' : ''}>${rt}</option>`).join("")}
+                      </select>
+                      <input id="st-address" value="${_escAttr(es?.address || '')}" placeholder="বর্তমান ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                      <input id="st-paddress" value="${_escAttr(es?.permanentAddress || '')}" placeholder="স্থায়ী ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-3" />
+                    </div>
+                  </details>
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
                     <img id="st-photo-prev" src="${es?.photo || ''}" class="${es?.photo ? '' : 'hidden'} w-10 h-10 rounded-xl object-cover edu-card shrink-0" />
-                    <label class="px-3.5 py-2 rounded-full edu-card font-semibold cursor-pointer">ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 260, (u)=>{ window._tempStudentPhoto=u; setLivePreviewImg('st-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
+                    <label class="px-3.5 py-2 rounded-full edu-card hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি ও ক্রপ<input type="file" accept="image/*" class="hidden" onchange="openCroppedPhotoUpload(this, { mode:'portrait', folder:'students', outSize:450 }, (u)=>{ window._tempStudentPhoto=u; setLivePreviewImg('st-photo-prev', u); showToast('ছবি প্রস্তুত'); })" /></label>
                     <button type="submit" class="px-6 py-2 rounded-full brand-bg text-white font-semibold cursor-pointer">${es ? 'আপডেট করুন' : '+ শিক্ষার্থী যুক্ত করুন'}</button>
                     ${es ? `<button type="button" onclick="editingStudentIdx=-1; renderAdminBody();" class="px-4 py-2 rounded-full edu-card cursor-pointer">বাতিল</button>` : ""}
                   </div>
@@ -10956,13 +11933,13 @@
                   <h4 class="font-bold text-sm brand-text">লোগো ও প্রিভিউ ছবি</h4>
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
                     <div class="edu-card rounded-2xl p-3 space-y-2.5 flex flex-col justify-between">
-                      <div class="h-24 rounded-xl edu-subtle overflow-hidden flex items-center justify-center">
-                        ${state.logo ? `<img src="${state.logo}" alt="Logo" class="h-18 w-18 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shadow-sm" />` : `<i data-lucide="image" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
+                      <div class="h-24 rounded-xl edu-subtle overflow-hidden flex items-center justify-center p-2">
+                        ${state.logo ? `<img src="${state.logo}" alt="Logo" class="max-h-20 max-w-full rounded-xl object-contain" />` : `<i data-lucide="image" class="w-7 h-7 text-zinc-500 opacity-50"></i>`}
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-xs truncate">লোগো</span>
                         <div class="flex gap-1 shrink-0">
-                          <label class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 300, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
+                          <label class="px-3 py-1 rounded-full brand-bg text-white font-semibold cursor-pointer">আপলোড<input type="file" accept="image/*" class="hidden" onchange="openCroppedPhotoUpload(this, { mode:'logo', folder:'logo', outSize:512 }, (u)=>{ state.logo=u; saveState(); renderAll(); renderAdminBody(); showToast('লোগো আপডেট হয়েছে'); })" /></label>
                           ${state.logo ? `<button type="button" onclick="state.logo=''; saveState(); renderAll(); renderAdminBody();" class="px-2 py-1 rounded-full edu-subtle text-red-500 cursor-pointer">মুছুন</button>` : ""}
                         </div>
                       </div>
@@ -11379,7 +12356,10 @@
                   <div class="edu-card rounded-xl p-3 flex items-center justify-between"><span>Google Auth</span><strong class="${fbUser ? 'text-emerald-500' : 'text-amber-500'}">${fbUser ? _escHtml(fbUser.email) : 'সক্রিয় নয়'}</strong></div>
                 </div>
                 <div>
-                  <label class="block text-zinc-500 mb-1">ওয়েবহুক সিক্রেট টোকেন</label>
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <label class="text-zinc-500">ওয়েবহুক সিক্রেট টোকেন</label>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold">প্রাইভেট ভল্ট (সুরক্ষিত)</span>
+                  </div>
                   <div class="relative">
                     <input id="master-wh-secret" type="password" value="${_escAttr(rc.webhookSecret || '')}" oninput="rootConfig.webhookSecret=this.value.trim();" placeholder="Code.gs-এর SECRET_TOKEN কোড" class="edu-input w-full px-3 pr-10 py-2 rounded-xl" />
                     <button type="button" onclick="togglePassVis('master-wh-secret', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[var(--brand)] p-1 cursor-pointer"><i data-lucide="eye" class="w-4 h-4"></i></button>
@@ -11621,7 +12601,7 @@
             <div class="flex items-center gap-3">
               <img id="pe-img-preview" src="${it.photo || getSmartAvatar(it.gender === 'শিক্ষিকা' ? 'female' : 'male')}" class="w-14 h-14 rounded-2xl object-cover edu-subtle shrink-0" />
               <div class="flex flex-wrap gap-2">
-                <label class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">নতুন ছবি<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 320, (u)=>{ _popupPhotos.main=u; const p=document.getElementById('pe-img-preview'); if(p) p.src=u; showToast('ছবি প্রস্তুত'); })" /></label>
+                <label class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি ও ক্রপ<input type="file" accept="image/*" class="hidden" onchange="openCroppedPhotoUpload(this, { mode:'portrait', folder:'teachers', outSize:450 }, (u)=>{ _popupPhotos.main=u; const p=document.getElementById('pe-img-preview'); if(p) p.src=u; showToast('ছবি প্রস্তুত'); })" /></label>
                 ${it.photo ? `<button type="button" onclick="_popupPhotos.main=''; const p=document.getElementById('pe-img-preview'); if(p) p.src=getSmartAvatar('male');" class="px-3 py-1.5 rounded-full edu-subtle text-red-500 cursor-pointer">ছবি সরান</button>` : ""}
               </div>
             </div>
@@ -11642,6 +12622,17 @@
               <input id="pe-qual" dir="${editDir}" value="${_escAttr(getEditItemField(it, 'qualification'))}" placeholder="যোগ্যতা" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-phone" value="${_escAttr(it.phone)}" placeholder="মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
             </div>
+            <details class="edu-subtle rounded-2xl p-3">
+              <summary class="font-semibold text-zinc-500 hover:text-[var(--brand)] cursor-pointer select-none">+ অতিরিক্ত তথ্য (ঐচ্ছিক — শুধু অ্যাডমিনের জন্য)</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                <input id="pe-email" type="email" value="${_escAttr(it.email)}" placeholder="জিমেইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-alma" value="${_escAttr(it.almaMater)}" placeholder="কোথায় পড়াশোনা করেছেন" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-joindate" type="date" value="${_escAttr(it.joinDate)}" title="যোগদানের তারিখ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-blood" value="${_escAttr(it.bloodGroup)}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-emphone" value="${_escAttr(it.emergencyPhone)}" placeholder="জরুরি যোগাযোগ নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-address" value="${_escAttr(it.address)}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+              </div>
+            </details>
           </div>`;
       } else if (kind === "committee") {
         const it = state.committee[idx]; if (!it) return;
@@ -11802,8 +12793,8 @@
         fieldsHtml = `
           <div class="space-y-3">
             <div class="flex items-center gap-3">
-              <img id="pe-img-preview" src="${it.photo || getSmartAvatar('male')}" class="w-12 h-12 rounded-2xl object-cover edu-subtle shrink-0" />
-              <label class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি পরিবর্তন<input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 260, (u)=>{ _popupPhotos.main=u; const p=document.getElementById('pe-img-preview'); if(p) p.src=u; showToast('ছবি প্রস্তুত'); })" /></label>
+              <img id="pe-img-preview" src="${it.photo || getSmartAvatar(it.gender === 'ছাত্রী' ? 'female' : 'male')}" class="w-14 h-14 rounded-2xl object-cover edu-subtle shrink-0" />
+              <label class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] font-semibold cursor-pointer">ছবি ও ক্রপ<input type="file" accept="image/*" class="hidden" onchange="openCroppedPhotoUpload(this, { mode:'portrait', folder:'students', outSize:450 }, (u)=>{ _popupPhotos.main=u; const p=document.getElementById('pe-img-preview'); if(p) p.src=u; showToast('ছবি প্রস্তুত'); })" /></label>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <select id="pe-year" class="edu-input px-3 py-2.5 rounded-xl">${[...new Set([...(state.academicYears || ["২০২৬"]), ...(it.sessionYear ? [it.sessionYear] : [])])].map((yr) => `<option value="${_escAttr(yr)}" ${it.sessionYear === yr ? 'selected' : ''}>${_escHtml(yr)}</option>`).join("")}</select>
@@ -11814,10 +12805,29 @@
               <input id="pe-roll" value="${_escAttr(it.roll)}" required placeholder="রোল নম্বর *" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-sid" value="${_escAttr(it.studentId)}" placeholder="${idLbl}" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-gphone" value="${_escAttr(it.guardianPhone)}" placeholder="অভিভাবকের মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
-              <input id="pe-blood" value="${_escAttr(it.bloodGroup)}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
               <input id="pe-section" value="${_escAttr(it.section)}" placeholder="শাখা বা শিফট" class="edu-input px-3.5 py-2.5 rounded-xl" />
-              <input id="pe-address" value="${_escAttr(it.address)}" placeholder="ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl" />
             </div>
+            <details class="edu-subtle rounded-2xl p-3">
+              <summary class="font-semibold text-zinc-500 hover:text-[var(--brand)] cursor-pointer select-none">+ অতিরিক্ত তথ্য (ঐচ্ছিক — শুধু অ্যাডমিনের জন্য)</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+                <input id="pe-sphone" value="${_escAttr(it.studentPhone)}" placeholder="শিক্ষার্থীর মোবাইল" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-gname" value="${_escAttr(it.guardianName)}" placeholder="অভিভাবকের নাম" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <select id="pe-grel" class="edu-input px-3.5 py-2.5 rounded-xl">
+                  <option value="">অভিভাবকের সাথে সম্পর্ক</option>
+                  ${["পিতা", "মাতা", "ভাই", "চাচা", "মামা", "দাদা/নানা", "অন্যান্য"].map((rel) => `<option value="${rel}" ${it.guardianRelation === rel ? 'selected' : ''}>${rel}</option>`).join("")}
+                </select>
+                <input id="pe-gocc" value="${_escAttr(it.guardianOccupation)}" placeholder="অভিভাবকের পেশা" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-dob" type="date" value="${_escAttr(it.dob)}" title="জন্ম তারিখ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-breg" value="${_escAttr(it.birthRegNo)}" placeholder="জন্ম নিবন্ধন নম্বর" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <input id="pe-blood" value="${_escAttr(it.bloodGroup)}" placeholder="রক্তের গ্রুপ" class="edu-input px-3.5 py-2.5 rounded-xl" />
+                <select id="pe-residency" class="edu-input px-3.5 py-2.5 rounded-xl">
+                  <option value="">আবাসিক ধরন</option>
+                  ${["আবাসিক", "অনাবাসিক", "ডে-কেয়ার"].map((rt) => `<option value="${rt}" ${it.residencyType === rt ? 'selected' : ''}>${rt}</option>`).join("")}
+                </select>
+                <input id="pe-address" value="${_escAttr(it.address)}" placeholder="বর্তমান ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
+                <input id="pe-paddress" value="${_escAttr(it.permanentAddress)}" placeholder="স্থায়ী ঠিকানা" class="edu-input px-3.5 py-2.5 rounded-xl sm:col-span-2" />
+              </div>
+            </details>
           </div>`;
       } else if (kind === "result") {
         const it = state.results[idx]; if (!it) return;
@@ -11985,6 +12995,12 @@
         const n = document.getElementById("pe-name").value.trim(), des = document.getElementById("pe-desig").value.trim(), ql = document.getElementById("pe-qual").value.trim();
         obj.gender = document.getElementById("pe-gender").value;
         obj.phone = document.getElementById("pe-phone").value.trim();
+        obj.email = document.getElementById("pe-email")?.value.trim() || "";
+        obj.almaMater = document.getElementById("pe-alma")?.value.trim() || "";
+        obj.joinDate = document.getElementById("pe-joindate")?.value.trim() || "";
+        obj.bloodGroup = document.getElementById("pe-blood")?.value.trim() || "";
+        obj.emergencyPhone = document.getElementById("pe-emphone")?.value.trim() || "";
+        obj.address = document.getElementById("pe-address")?.value.trim() || "";
         if ("main" in _popupPhotos) obj.photo = _popupPhotos.main;
         setEditItemField(obj, "name", n); setEditItemField(obj, "designation", des); setEditItemField(obj, "dept", dept); setEditItemField(obj, "qualification", ql);
         if (!obj.name) obj.name = n; if (!obj.designation) obj.designation = des;
@@ -12079,10 +13095,18 @@
         obj.father = document.getElementById("pe-father").value.trim();
         obj.roll = document.getElementById("pe-roll").value.trim();
         obj.studentId = document.getElementById("pe-sid").value.trim();
-        obj.guardianPhone = document.getElementById("pe-gphone").value.trim();
-        obj.bloodGroup = document.getElementById("pe-blood").value.trim();
-        obj.section = document.getElementById("pe-section").value.trim();
-        obj.address = document.getElementById("pe-address").value.trim();
+        obj.guardianPhone = document.getElementById("pe-gphone")?.value.trim() || "";
+        obj.studentPhone = document.getElementById("pe-sphone")?.value.trim() || "";
+        obj.guardianName = document.getElementById("pe-gname")?.value.trim() || "";
+        obj.guardianRelation = document.getElementById("pe-grel")?.value.trim() || "";
+        obj.guardianOccupation = document.getElementById("pe-gocc")?.value.trim() || "";
+        obj.dob = document.getElementById("pe-dob")?.value.trim() || "";
+        obj.birthRegNo = document.getElementById("pe-breg")?.value.trim() || "";
+        obj.bloodGroup = document.getElementById("pe-blood")?.value.trim() || "";
+        obj.residencyType = document.getElementById("pe-residency")?.value.trim() || "";
+        obj.section = document.getElementById("pe-section")?.value.trim() || "";
+        obj.address = document.getElementById("pe-address")?.value.trim() || "";
+        obj.permanentAddress = document.getElementById("pe-paddress")?.value.trim() || "";
         if ("main" in _popupPhotos) obj.photo = _popupPhotos.main;
       } else if (kind === "result") {
         const obj = state.results[idx]; if (!obj) return;
@@ -12371,9 +13395,17 @@
         studentId,
         sessionYear: yr,
         guardianPhone: document.getElementById("st-gphone")?.value.trim() || "",
+        studentPhone: document.getElementById("st-phone")?.value.trim() || "",
+        guardianName: document.getElementById("st-gname")?.value.trim() || "",
+        guardianRelation: document.getElementById("st-grel")?.value.trim() || "",
+        guardianOccupation: document.getElementById("st-gocc")?.value.trim() || "",
+        dob: document.getElementById("st-dob")?.value.trim() || "",
+        birthRegNo: document.getElementById("st-breg")?.value.trim() || "",
         bloodGroup: document.getElementById("st-blood")?.value.trim() || "",
+        residencyType: document.getElementById("st-residency")?.value.trim() || "",
         section: document.getElementById("st-section")?.value.trim() || "",
         address: document.getElementById("st-address")?.value.trim() || "",
+        permanentAddress: document.getElementById("st-paddress")?.value.trim() || "",
         photo: window._tempStudentPhoto || ""
       };
       if (editingStudentIdx >= 0) { state.students[editingStudentIdx] = obj; editingStudentIdx = -1; } else state.students.unshift(obj);
@@ -12593,9 +13625,22 @@
               <p class="font-extrabold text-base truncate">${_escHtml(st.name)}</p>
               <p class="font-semibold brand-text">${_escHtml(st.className)} • রোল ${fmtNum(st.roll)}${st.gender ? ` • ${st.gender}` : ''}</p>
               <p class="text-zinc-500">${[st.sessionYear ? `শিক্ষাবর্ষ: ${st.sessionYear}` : '', st.studentId ? `${meta.studentIdLabel}: ${st.studentId}` : '', st.father ? `পিতা: ${st.father}` : ''].filter(Boolean).join(' • ')}</p>
-              ${st.guardianPhone ? `<p class="text-zinc-500">অভিভাবক: ${fmtNum(st.guardianPhone)}</p>` : ''}
+              ${st.guardianPhone ? `<p class="text-zinc-500">অভিভাবকের মোবাইল: ${fmtNum(st.guardianPhone)}</p>` : ''}
             </div>
           </div>
+          ${(st.guardianName || st.guardianOccupation || st.guardianRelation || st.studentPhone || st.dob || st.birthRegNo || st.bloodGroup || st.residencyType || st.address || st.permanentAddress) ? `
+            <div class="edu-card rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-zinc-500">
+              ${st.guardianName ? `<p><strong>অভিভাবক:</strong> ${_escHtml(st.guardianName)}${st.guardianRelation ? ` (${_escHtml(st.guardianRelation)})` : ''}</p>` : ''}
+              ${st.guardianOccupation ? `<p><strong>পেশা:</strong> ${_escHtml(st.guardianOccupation)}</p>` : ''}
+              ${st.studentPhone ? `<p><strong>নিজস্ব মোবাইল:</strong> ${fmtNum(st.studentPhone)}</p>` : ''}
+              ${st.dob ? `<p><strong>জন্ম তারিখ:</strong> ${fmtNum(st.dob)}</p>` : ''}
+              ${st.birthRegNo ? `<p><strong>জন্ম নিবন্ধন:</strong> ${fmtNum(st.birthRegNo)}</p>` : ''}
+              ${st.bloodGroup ? `<p><strong>রক্তের গ্রুপ:</strong> ${_escHtml(st.bloodGroup)}</p>` : ''}
+              ${st.residencyType ? `<p><strong>ধরন:</strong> ${_escHtml(st.residencyType)}</p>` : ''}
+              ${st.address ? `<p class="sm:col-span-2"><strong>বর্তমান ঠিকানা:</strong> ${_escHtml(st.address)}</p>` : ''}
+              ${st.permanentAddress ? `<p class="sm:col-span-2"><strong>স্থায়ী ঠিকানা:</strong> ${_escHtml(st.permanentAddress)}</p>` : ''}
+            </div>
+          ` : ''}
           <div class="space-y-2">
             <p class="font-bold text-zinc-500">পরীক্ষার ফলাফল • ${toBnDigits(stResults.length)}টি</p>
             ${stResults.map((r) => {
@@ -13960,12 +15005,28 @@
         const obj = state.teachers[editingTeacherIdx];
         obj.gender = document.getElementById("nt-gender").value;
         obj.phone = document.getElementById("nt-phone").value.trim();
+        obj.email = document.getElementById("nt-email")?.value.trim() || "";
+        obj.almaMater = document.getElementById("nt-alma")?.value.trim() || "";
+        obj.joinDate = document.getElementById("nt-joindate")?.value.trim() || "";
+        obj.bloodGroup = document.getElementById("nt-blood")?.value.trim() || "";
+        obj.emergencyPhone = document.getElementById("nt-emphone")?.value.trim() || "";
+        obj.address = document.getElementById("nt-address")?.value.trim() || "";
         obj.photo = window._tempTeacherPhoto || obj.photo || "";
         setEditItemField(obj, "name", n); setEditItemField(obj, "designation", des); setEditItemField(obj, "dept", dept); setEditItemField(obj, "qualification", ql);
         if (!obj.name) obj.name = n; if (!obj.designation) obj.designation = des;
         editingTeacherIdx = -1;
       } else {
-        const obj = { name: n, gender: document.getElementById("nt-gender").value, designation: des, dept, qualification: ql, phone: document.getElementById("nt-phone").value.trim(), photo: window._tempTeacherPhoto || "" };
+        const obj = {
+          name: n, gender: document.getElementById("nt-gender").value, designation: des, dept, qualification: ql,
+          phone: document.getElementById("nt-phone").value.trim(),
+          email: document.getElementById("nt-email")?.value.trim() || "",
+          almaMater: document.getElementById("nt-alma")?.value.trim() || "",
+          joinDate: document.getElementById("nt-joindate")?.value.trim() || "",
+          bloodGroup: document.getElementById("nt-blood")?.value.trim() || "",
+          emergencyPhone: document.getElementById("nt-emphone")?.value.trim() || "",
+          address: document.getElementById("nt-address")?.value.trim() || "",
+          photo: window._tempTeacherPhoto || ""
+        };
         if (adminEditLang !== "bn") { setEditItemField(obj, "name", n); setEditItemField(obj, "designation", des); setEditItemField(obj, "dept", dept); setEditItemField(obj, "qualification", ql); }
         state.teachers.push(obj);
       }
@@ -14081,6 +15142,7 @@
         };
         if (adminEditLang !== "bn") { setEditItemField(obj, "title", titleVal); setEditItemField(obj, "body", bodyVal); }
         state.notices.unshift(obj);
+        pushPortalNotificationRecord("notice", obj.title, obj.body, obj.id);
       }
       window._tempNoticeAttachment = null;
       logActivity(`নোটিশ প্রকাশ • ${titleVal.slice(0, 28)}`);
@@ -14274,6 +15336,7 @@
         const exIdx = state.results.findIndex((r) => normalizeDigits(r.roll) === normalizeDigits(entry.roll) && r.className === entry.className && r.examName === entry.examName && normalizeDigits(r.year || "") === normalizeDigits(entry.year || ""));
         if (exIdx >= 0) state.results[exIdx] = entry; else state.results.unshift(entry);
       }
+      pushPortalNotificationRecord("result", `${entry.examName} ফলাফল প্রকাশিত • ${entry.className}`, `${entry.year || ''} শিক্ষাবর্ষের ফলাফল এখন পোর্টালে দেখা যাচ্ছে।`, `${entry.examName}_${entry.className}`);
       logActivity(`ফলাফল সংরক্ষণ • ${entry.name}`); saveState(); renderAll(); renderAdminBody(); showToast("ফলাফল সংরক্ষিত হয়েছে");
     }
     function addClassSubjectBox(val = "", idxOverride = null) {
@@ -14447,12 +15510,43 @@
     }
 
     function addNewAcademicYear() {
-      const v = window.prompt("নতুন শিক্ষাবর্ষ বা সাল লিখুন (যেমন ২০২৭ বা ১৪৪৮ হিজরি):");
-      if (v && v.trim()) {
-        if (!Array.isArray(state.academicYears)) state.academicYears = [];
-        if (!state.academicYears.includes(v.trim())) state.academicYears.unshift(v.trim());
-        saveState(); renderAdminBody(); showToast("নতুন শিক্ষাবর্ষ যুক্ত হয়েছে");
-      }
+      const isHij = state.sessionType === "hijri";
+      const presets = isHij
+        ? ["১৪৪৮–৪৯ হিজরি", "১৪৪৭–৪৮ হিজরি", "১৪৪৬–৪৭ হিজরি", "১৪৪৫–৪৬ হিজরি", "১৪৪৪–৪৫ হিজরি"]
+        : ["২০২৭", "২০২৬", "২০২৫", "২০২৪", "২০২৩"];
+      const existing = state.academicYears || [];
+      openUniversalModal(`
+        <form onsubmit="submitNewAcademicYear(event)" class="space-y-4 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-base brand-text">নতুন বা পুরোনো শিক্ষাবর্ষ যোগ করুন</h3>
+            <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full edu-subtle flex items-center justify-center cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-zinc-500">চলতি অথবা বিগত বছরের শিক্ষার্থী ও ফলাফল সংরক্ষণ করতে নিচের তালিকা থেকে বেছে নিন অথবা নিজে লিখুন:</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${presets.map((p) => {
+              const has = existing.includes(p);
+              return `<button type="button" onclick="document.getElementById('ay-custom-in').value='${p}';" class="px-3 py-1.5 rounded-full font-semibold cursor-pointer ${has ? 'edu-subtle text-zinc-400' : 'edu-card hover:border-[var(--brand)]'}">${p}${has ? ' ✓' : ''}</button>`;
+            }).join("")}
+          </div>
+          <input id="ay-custom-in" required placeholder="${isHij ? 'যেমন: ১৪৪৬–৪৭ হিজরি' : 'যেমন: ২০২৪ বা ২০২৬-২৭'}" class="edu-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeUniversalModal()" class="px-4 py-2 rounded-full edu-subtle font-semibold cursor-pointer">বাতিল</button>
+            <button type="submit" class="px-5 py-2 rounded-full brand-bg text-white font-bold cursor-pointer">যুক্ত করুন</button>
+          </div>
+        </form>
+      `);
+      setTimeout(() => document.getElementById("ay-custom-in")?.focus(), 80);
+    }
+
+    function submitNewAcademicYear(e) {
+      e.preventDefault();
+      const v = (document.getElementById("ay-custom-in")?.value || "").trim();
+      if (!v) return;
+      if (!Array.isArray(state.academicYears)) state.academicYears = [];
+      if (!state.academicYears.includes(v)) state.academicYears.unshift(v);
+      closeUniversalModal();
+      saveState(); renderAdminBody();
+      showToast(`শিক্ষাবর্ষ "${v}" যুক্ত হয়েছে`);
     }
 
     function addSportsEntry(e) {
@@ -14695,7 +15789,16 @@
         return;
       }
       try {
-        await fbDb.collection("campus_portals").doc(portalId).delete();
+        const pRef = fbDb.collection("campus_portals").doc(portalId);
+        for (const subCol of ["student_batches", "result_batches", "inbox", "reactions"]) {
+          try {
+            const sSnap = await pRef.collection(subCol).get();
+            const dOps = [];
+            sSnap.forEach((d) => dOps.push({ type: "delete", ref: d.ref }));
+            if (dOps.length) await _commitFirestoreOps(dOps);
+          } catch (e) {}
+        }
+        await pRef.delete();
         safeLSRemove("uz_master_edu_clean_v4_" + portalId);
         showToast(`${portalName} সফলভাবে মুছে ফেলা হয়েছে`);
         if (portalId === getActivePortalId() && URL_PORTAL_ID) {
@@ -15007,15 +16110,27 @@
       } catch (e) { if (box && !silent) box.innerHTML = `<p class="text-red-500">তালিকা লোড করা যায়নি</p>`; }
     }
 
-    function exportBackupJson() {
+    async function exportBackupJson() {
+      if (state?.subCollectionMode && (!_cloudStudentsLoaded || !_cloudResultsLoaded) && fbDb && cloudConnected && !isSamplePreview) {
+        showToast("সম্পূর্ণ শিক্ষার্থী ও রেজাল্ট সংগ্রহ করা হচ্ছে...", 2500);
+        await loadAllSubcollectionsForAdmin(false);
+      }
       const copy = JSON.parse(JSON.stringify(state)); delete copy.firebaseConfig; delete copy.driveWebhook;
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" }));
-      a.download = `campus-${getActivePortalId()}-backup.json`; a.click(); showToast("ব্যাকআপ ডাউনলোড হয়েছে");
+      a.download = `campus-${getActivePortalId()}-backup.json`; a.click(); showToast("সম্পূর্ণ ব্যাকআপ ডাউনলোড হয়েছে");
     }
     function importBackupJson(input) {
       const file = input.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => { try { state = normalizeState(JSON.parse(e.target.result)); saveState(); bootApp(); renderAdminBody(); showToast("ব্যাকআপ রিস্টোর হয়েছে"); } catch (err) { showToast("সঠিক ফাইল নয়"); } };
+      reader.onload = (e) => {
+        try {
+          state = normalizeState(JSON.parse(e.target.result));
+          _cloudStudentsLoaded = true;
+          _cloudResultsLoaded = true;
+          saveState(); bootApp(); renderAdminBody();
+          showToast("ব্যাকআপ রিস্টোর হয়েছে");
+        } catch (err) { showToast("সঠিক ফাইল নয়"); }
+      };
       reader.readAsText(file);
     }
     function factoryResetPortal() { safeLSRemove(STORAGE_KEY); sessionRole = null; sessionUser = null; state = createEmptyState(""); closeAdminPanel(); bootApp(); }
