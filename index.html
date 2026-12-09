@@ -745,6 +745,8 @@
     html.uz-pwa-mode #portal-shell footer { padding-bottom: 5.5rem !important; }
     html.uz-pwa-mode #floating-contact-bar { bottom: 5.4rem !important; }
     html.uz-pwa-mode #portal-main { padding-top: 0.9rem !important; }
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > section:not(#pwa-tab-screen),
+    html.uz-pwa-mode.uz-pwa-screen-active #portal-main > div:not(#pwa-tab-screen):not(#dynamic-notice-wrap) { display: none !important; }
 
     .uz-pwa-top-bar {
       background: rgba(255, 255, 255, 0.92);
@@ -1085,13 +1087,13 @@
 
     <!-- PWA INSTALLED APP TOP BAR (GOOGLE MESSAGES STYLE — SHOWN IN STANDALONE APP MODE) -->
     <div id="pwa-top-bar" class="hidden uz-pwa-top-bar sticky top-0 z-40 px-4 py-2.5 min-h-[56px] items-center justify-between gap-3">
-      <a href="#home" id="pwa-top-title" onclick="selectPwaNavTab('home')" class="text-lg font-extrabold tracking-tight truncate flex-1 min-w-0 hover:text-[var(--brand)] transition-colors"></a>
+      <a href="#home" id="pwa-top-title" onclick="selectPwaNavTab('home')" class="text-sm sm:text-[15px] font-bold tracking-tight truncate flex-1 min-w-0 hover:text-[var(--brand)] transition-colors"></a>
       <div class="flex items-center gap-2 shrink-0">
         <button id="pwa-bell-btn" type="button" onclick="openNotificationCenterModal()" aria-label="নোটিফিকেশন" class="relative w-9 h-9 rounded-full edu-subtle hover:border-[var(--brand)] flex items-center justify-center cursor-pointer transition-colors">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="pwa-bell-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow"></span>
         </button>
-        <button id="pwa-top-logo" type="button" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center overflow-hidden p-0.5 cursor-pointer hover:scale-105 transition-transform shrink-0">
+        <button id="pwa-top-logo" type="button" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800 flex items-center justify-center overflow-hidden p-0.5 cursor-pointer hover:scale-105 transition-transform shrink-0">
           <i data-lucide="book-open" class="w-4 h-4 brand-text"></i>
         </button>
       </div>
@@ -1101,7 +1103,7 @@
     <header id="portal-web-header" class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
       <div id="uz-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[48px] lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
+          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           </button>
           <a href="#home" id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight hover:text-[var(--brand)] transition-colors"></a>
@@ -1212,6 +1214,9 @@
 
       <!-- 1. HERO SECTION -->
       <section id="home" class="edu-card uz-dot-grid rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden"></section>
+
+      <!-- DEDICATED PWA SCREEN VIEWPORT (SEPARATE SCREEN PER TAB IN APP MODE) -->
+      <section id="pwa-tab-screen" class="hidden space-y-5 min-h-[58vh]"></section>
 
       <!-- SCHEDULED SMART DYNAMIC NOTICE PILL (RIGHT BELOW HERO) -->
       <div id="dynamic-notice-wrap" class="hidden !mt-5 sm:!mt-6 max-w-5xl mx-auto">
@@ -5126,7 +5131,7 @@
           theme_color: state.brandColor || "#EA580C",
           icons: [
             { src: iconSrc, sizes: "192x192", type: iconType, purpose: "any" },
-            { src: CAMPUS_DEFAULT_FAVICON, sizes: "512x512", type: "image/png", purpose: "maskable" }
+            { src: iconSrc, sizes: "512x512", type: iconType, purpose: "maskable" }
           ]
         };
         const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
@@ -5288,9 +5293,153 @@
       `);
     }
 
+    function _syncPwaScreenView() {
+      const isApp = syncPwaStandaloneClass();
+      const screenEl = document.getElementById("pwa-tab-screen");
+      const rootEl = document.documentElement;
+      if (!isApp) {
+        rootEl.classList.remove("uz-pwa-screen-active");
+        if (screenEl) { screenEl.classList.add("hidden"); screenEl.innerHTML = ""; }
+        return;
+      }
+      const screenTabs = ["notices", "routine", "departments", "literature", "qa"];
+      if (!screenTabs.includes(_activePwaTab)) {
+        rootEl.classList.remove("uz-pwa-screen-active");
+        if (screenEl) { screenEl.classList.add("hidden"); screenEl.innerHTML = ""; }
+        return;
+      }
+      rootEl.classList.add("uz-pwa-screen-active");
+      if (!screenEl) return;
+
+      const backHeader = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-200 dark:border-[#1F1F24]">
+          <button type="button" onclick="selectPwaNavTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-bold cursor-pointer">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5 brand-text"></i>
+            <span>${t("nav_home")}</span>
+          </button>
+          <span class="text-xs text-zinc-500 font-semibold">${_escHtml(getDisplayInstName())}</span>
+        </div>
+      `;
+
+      if (_activePwaTab === "notices") {
+        const list = getActiveScheduledNotices();
+        screenEl.innerHTML = `
+          ${backHeader}
+          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("notices")}</h2>
+          <div class="space-y-3">
+            ${list.map((n) => `
+              <div onclick="openNoticePreview('${n.id}')" class="edu-card rounded-2xl p-4 cursor-pointer hover:border-[var(--brand)] transition-all space-y-1.5">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${localizeNoticeCategory(n.category)}</span>
+                  <span class="text-zinc-500">${fmtNum(n.date || "")}</span>
+                </div>
+                <p class="font-bold text-sm leading-snug">${_escHtml(getItemText(n, "title"))}</p>
+                ${getItemText(n, "body") ? `<p class="text-xs text-zinc-500 line-clamp-2">${_escHtml(getItemText(n, "body"))}</p>` : ""}
+              </div>
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো নোটিশ নেই</p>`}
+          </div>
+        `;
+      } else if (_activePwaTab === "routine") {
+        const rList = state.routine || [];
+        const eList = state.examRoutine || [];
+        const hList = state.holidays || [];
+        screenEl.innerHTML = `
+          ${backHeader}
+          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${t("srv_routine")}</h2>
+          <div class="edu-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <p class="font-bold text-sm brand-text">${t("class_routine")}</p>
+            <div class="space-y-2 text-xs">
+              ${rList.map((r) => `
+                <div class="edu-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold">${_escHtml(getItemText(r, "subject"))} <span class="text-zinc-500 font-normal">• ${_escHtml(r.className || "")} (${fmtNum(r.day || "")})</span></p>
+                    ${getItemText(r, "teacher") ? `<p class="text-zinc-500 mt-0.5">${_escHtml(getItemText(r, "teacher"))}</p>` : ""}
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full brand-soft brand-text font-bold shrink-0">${fmtNum(r.time || "")}</span>
+                </div>
+              `).join("") || `<p class="text-zinc-500 text-center py-4">ক্লাস রুটিন যুক্ত করা হয়নি</p>`}
+            </div>
+            ${eList.length ? `
+              <div class="pt-3 border-t border-zinc-200 dark:border-[#1F1F24] space-y-2 text-xs">
+                <p class="font-bold brand-text">${t("exam_routine")}</p>
+                ${eList.map((ex) => `
+                  <div class="edu-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div><p class="font-bold">${_escHtml(getItemText(ex, "subject"))}</p><p class="text-zinc-500">${_escHtml(ex.examName || "")} • ${_escHtml(ex.className || "")}</p></div>
+                    <div class="text-end shrink-0"><p class="font-bold brand-text">${fmtNum(ex.date || "")}</p><p class="text-zinc-500">${fmtNum(ex.time || "")}</p></div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            ${hList.length ? `
+              <div class="pt-3 border-t border-zinc-200 dark:border-[#1F1F24] space-y-2 text-xs">
+                <p class="font-bold brand-text">${t("holidays")}</p>
+                ${hList.map((hl) => `
+                  <div class="edu-subtle rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <span class="font-bold">${_escHtml(getItemText(hl, "title"))}</span>
+                    <span class="text-zinc-500">${fmtNum(hl.date || "")} (${fmtNum(hl.days || "")})</span>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      } else if (_activePwaTab === "departments") {
+        const depts = state.departments || [];
+        screenEl.innerHTML = `
+          ${backHeader}
+          <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("departments")}</h2>
+          <div class="grid grid-cols-1 gap-4">
+            ${depts.map((d, idx) => `
+              <div onclick="openDepartmentSubpage(${idx})" class="edu-card rounded-3xl p-4 cursor-pointer hover:border-[var(--brand)] transition-all flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <h3 class="font-bold text-base truncate">${_escHtml(getItemText(d, "name"))}</h3>
+                  ${getItemText(d, "classes") ? `<p class="text-xs font-semibold brand-text truncate">${_escHtml(getItemText(d, "classes"))}</p>` : ""}
+                  ${getItemText(d, "desc") ? `<p class="text-xs text-zinc-500 line-clamp-2">${_escHtml(getItemText(d, "desc"))}</p>` : ""}
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-zinc-400 shrink-0"></i>
+              </div>
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো বিভাগ নেই</p>`}
+          </div>
+        `;
+      } else if (_activePwaTab === "literature") {
+        const lits = state.literature || [];
+        screenEl.innerHTML = `
+          ${backHeader}
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="uz-sec-heading text-xl sm:text-2xl font-bold">${getSectionTitle("literature")}</h2>
+            <button type="button" onclick="openAllLiteratureModal()" class="px-3.5 py-1.5 rounded-full edu-card text-xs font-bold cursor-pointer">${t("see_all_lit")}</button>
+          </div>
+          <div class="space-y-3">
+            ${lits.map((it) => `
+              <div onclick="openLiteratureReader('${it.id}')" class="edu-card rounded-3xl p-4 cursor-pointer hover:border-[var(--brand)] space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] text-zinc-500">
+                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(it.category || "সাহিত্য")}</span>
+                  <span>${fmtNum(it.date || "")}</span>
+                </div>
+                <h3 class="font-bold text-sm">${_escHtml(it.title)}</h3>
+                <p class="text-xs text-zinc-500 line-clamp-2">${_escHtml(it.body)}</p>
+                <p class="text-[11px] font-semibold brand-text">${_escHtml(getItemText(it, "author") || it.author || "")}</p>
+              </div>
+            `).join("") || `<p class="text-center text-zinc-500 py-10 edu-card rounded-3xl text-sm">কোনো লেখা নেই</p>`}
+          </div>
+        `;
+      } else if (_activePwaTab === "qa") {
+        openServiceModal("qa");
+        _activePwaTab = "home";
+        rootEl.classList.remove("uz-pwa-screen-active");
+        screenEl.classList.add("hidden");
+      }
+      screenEl.classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+      initFadeImages();
+    }
+
     function renderPwaAppChrome() {
       const isApp = syncPwaStandaloneClass();
-      if (!isApp) return;
+      if (!isApp) {
+        document.documentElement.classList.remove("uz-pwa-screen-active");
+        return;
+      }
       const instDisp = getDisplayInstName();
       const shortDisp = (currentLang === "bn" && state.shortName && state.shortName.trim()) ? state.shortName.trim() : instDisp;
       const topTitle = document.getElementById("pwa-top-title");
@@ -5298,7 +5447,7 @@
       if (topTitle) topTitle.textContent = shortDisp;
       if (topLogo) {
         topLogo.innerHTML = state.logo
-          ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-[10px] object-contain" />`
+          ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-contain" />`
           : `<i data-lucide="book-open" class="w-4 h-4 brand-text"></i>`;
       }
 
@@ -5310,18 +5459,17 @@
 
       const tabs = [
         { id: "home", icon: "home", label: t("nav_home") },
+        { id: "notices", icon: "megaphone", label: t("nav_notices") },
         { id: "routine", icon: "calendar-clock", label: currentLang === "en" ? "Routine" : (currentLang === "ar" ? "الجدول" : "রুটিন") },
         { id: "result", icon: "award", label: currentLang === "en" ? "Result" : (currentLang === "ar" ? "النتائج" : "রেজাল্ট") },
         hasDepts
           ? { id: "departments", icon: "layers", label: t("nav_departments") }
-          : { id: "calendar", icon: "calendar-days", label: t("srv_calendar") }
+          : (hasLit ? { id: "literature", icon: "book-open-text", label: t("nav_literature") } : { id: "calendar", icon: "calendar-days", label: t("srv_calendar") })
       ];
-      if (hasQa) {
-        tabs.push({ id: "qa", icon: "message-circle-question", label: state.specialModules.qa.title || "দারুল ইফতা" });
-      } else if (hasLit) {
+      if (hasQa && hasDepts) {
+        tabs.push({ id: "qa", icon: "message-circle-question", label: getTVal("qaTitle", state.specialModules.qa.title || "দারুল ইফতা") });
+      } else if (hasLit && hasDepts) {
         tabs.push({ id: "literature", icon: "book-open-text", label: t("nav_literature") });
-      } else {
-        tabs.push({ id: "notices", icon: "megaphone", label: t("nav_notices") });
       }
       tabs.push({ id: "menu", icon: "layout-grid", label: t("menu") });
 
@@ -5335,10 +5483,23 @@
           </button>
         `;
       }).join("");
+      _syncPwaScreenView();
       checkAndNotifyIncomingUpdates();
     }
 
     function selectPwaNavTab(tabId, btnEl) {
+      if (tabId === "menu") {
+        toggleMobileMenu(true);
+        return;
+      }
+      if (tabId === "result") {
+        openServiceModal("result");
+        return;
+      }
+      if (tabId === "calendar") {
+        openServiceModal("calendar");
+        return;
+      }
       _activePwaTab = tabId;
       document.querySelectorAll("#pwa-bottom-pill-track .uz-pwa-tab").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-pwa-tab") === tabId);
@@ -5346,31 +5507,10 @@
       if (btnEl && btnEl.scrollIntoView) {
         try { btnEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
       }
-      if (tabId === "home") {
-        closeSubpageOverlay(); closeUniversalModal();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else if (tabId === "routine") {
-        closeSubpageOverlay(); closeUniversalModal();
-        const el = document.getElementById("routine-box") || document.getElementById("notices");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tabId === "result") {
-        openServiceModal("result");
-      } else if (tabId === "departments") {
-        closeSubpageOverlay(); closeUniversalModal();
-        document.getElementById("departments")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tabId === "calendar") {
-        openServiceModal("calendar");
-      } else if (tabId === "qa") {
-        openServiceModal("qa");
-      } else if (tabId === "literature") {
-        closeSubpageOverlay(); closeUniversalModal();
-        document.getElementById("literature")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tabId === "notices") {
-        closeSubpageOverlay(); closeUniversalModal();
-        document.getElementById("notices")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      } else if (tabId === "menu") {
-        toggleMobileMenu(true);
-      }
+      closeSubpageOverlay();
+      closeUniversalModal();
+      _syncPwaScreenView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPwaPrompt = e; const btn = document.getElementById("pwa-install-btn"); if (btn) { btn.classList.remove("hidden"); btn.classList.add("flex"); } });
@@ -6856,8 +6996,8 @@
       if (dlbl) dlbl.textContent = I18N[currentLang]?.langName || "বাংলা";
 
       const logoHtml = state.logo
-        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-[10px] object-contain" />`
-        : `<span class="w-full h-full rounded-[10px] brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
+        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-contain" />`
+        : `<span class="w-full h-full rounded-full brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
       document.getElementById("hdr-logo-box").innerHTML = logoHtml;
       const dLogo = document.getElementById("drawer-logo-box"), dName = document.getElementById("drawer-inst-name");
       if (dLogo) dLogo.innerHTML = logoHtml;
@@ -7653,7 +7793,7 @@
               ${getItemText(d, "desc") ? `<p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">${getItemText(d, "desc")}</p>` : ""}
             </div>
             <div class="pt-2 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2 text-xs">
-              <span class="text-zinc-500 truncate">${d.headName ? `${t("lbl_dept_head")}: <strong class="text-zinc-900 dark:text-zinc-100">${d.headName}</strong>` : t("details_btn")}</span>
+              <span class="text-zinc-500 truncate">${d.headName ? `${t("lbl_dept_head")}: <strong class="text-zinc-900 dark:text-zinc-100">${_escHtml(getItemText(d, "headName") || d.headName)}</strong>` : t("details_btn")}</span>
               <span class="inline-flex items-center gap-1 font-bold brand-text shrink-0"><span>${t("details_btn")}</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
             </div>
           </div>
@@ -8101,7 +8241,7 @@
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${item.category || "প্রবন্ধ"}</span>
+                <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(item, "category") || item.category || "প্রবন্ধ")}</span>
                 <span class="px-2 py-0.5 rounded-full edu-subtle text-zinc-500 font-semibold">${getLitLangBadge(item.lang || "bn")}</span>
               </div>
               <span class="text-zinc-500">${fmtNum(item.date || "")}</span>
@@ -8111,8 +8251,8 @@
           </div>
           <div class="pt-3 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="font-bold text-xs truncate">${item.author}</p>
-              ${item.authorRole ? `<p class="text-[11px] text-zinc-500 truncate">${item.authorRole}</p>` : ""}
+              <p class="font-bold text-xs truncate">${_escHtml(getItemText(item, "author") || item.author || "")}</p>
+              ${(getItemText(item, "authorRole") || item.authorRole) ? `<p class="text-[11px] text-zinc-500 truncate">${_escHtml(getItemText(item, "authorRole") || item.authorRole)}</p>` : ""}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${renderLoveButtonHtml("lit_" + item.id)}
@@ -8251,7 +8391,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between text-[11px] gap-2">
                 <div class="flex items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${item.category}</span>
+                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(item, "category") || item.category || "")}</span>
                   <span class="px-2 py-0.5 rounded-full edu-subtle text-zinc-500 font-semibold">${getLitLangBadge(item.lang || "bn")}</span>
                 </div>
                 <span class="text-zinc-500">${fmtNum(item.date || "")}</span>
@@ -8260,7 +8400,7 @@
               <p class="text-xs text-zinc-500 line-clamp-3 leading-relaxed">${item.body}</p>
             </div>
             <div class="pt-3 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2">
-              <p class="text-xs font-semibold truncate">${item.author}${item.authorRole ? ` • <span class="text-zinc-500 font-normal">${item.authorRole}</span>` : ""}</p>
+              <p class="text-xs font-semibold truncate">${_escHtml(getItemText(item, "author") || item.author || "")}${(getItemText(item, "authorRole") || item.authorRole) ? ` • <span class="text-zinc-500 font-normal">${_escHtml(getItemText(item, "authorRole") || item.authorRole)}</span>` : ""}</p>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${renderLoveButtonHtml("lit_" + item.id)}
                 <button type="button" onclick="openLiteratureReader('${item.id}')" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">${t("read_btn")}</button>
@@ -13978,7 +14118,29 @@
       "খাবার তালিকা ও আবাসিক": { en: "Meal Schedule & Residential Boarding", ar: "جدول الطعام والسكن الداخلي", ur: "طعام کا جدول اور دارالاقامہ", hi: "भोजन तालिका व छात्रावास" },
       "খাবার তালিকা ও ছাত্রাবাস": { en: "Meal Schedule & Hostel", ar: "جدول الطعام والسكن الطلابي", ur: "طعام کا جدول اور ہاسٹل", hi: "भोजन तालिका व छात्रावास" },
       "অনুদান ও ব্যাংক তথ্য": { en: "Donation & Bank Information", ar: "التبرعات والبيانات البنكية", ur: "عطیات اور بینک تفصیلات", hi: "दान एवं बैंक विवरण" },
-      "দারুল ইফতা": { en: "Darul Ifta", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" }
+      "দারুল ইফতা": { en: "Darul Ifta", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" },
+      "সভাপতি": { en: "President", ar: "الرئيس", ur: "صدر", hi: "अध्यक्ष" },
+      "সহ-সভাপতি": { en: "Vice President", ar: "نائب الرئيس", ur: "نائب صدر", hi: "उपाध्यक्ष" },
+      "সাধারণ সম্পাদক": { en: "General Secretary", ar: "الأمين العام", ur: "جنرل سیکرٹری", hi: "महासचिव" },
+      "কোষাধ্যক্ষ": { en: "Treasurer", ar: "أمين الصندوق", ur: "خزانچی", hi: "कोषाध्यक्ष" },
+      "সদস্য • মজলিসে শূরা": { en: "Member • Majlis-e-Shura", ar: "عضو • مجلس الشورى", ur: "رکن • مجلسِ شوریٰ", hi: "सदस्य • मजलिस-ए-शूरा" },
+      "দেয়ালিকা": { en: "Wall Magazine", ar: "المجلة الحائطية", ur: "دیواری پرچہ", hi: "भित्ति पत्रिका" },
+      "প্রবন্ধ": { en: "Essay", ar: "مقال", ur: "مضمون", hi: "निबंध" },
+      "কবিতা": { en: "Poem", ar: "قصيدة", ur: "نظم", hi: "कविता" },
+      "সীরাত": { en: "Seerah", ar: "السيرة النبوية", ur: "سیرت", hi: "सीरत" },
+      "সম্পাদকীয় পরিষদ": { en: "Editorial Board", ar: "هيئة التحرير", ur: "ادارتی بورڈ", hi: "संपादक मंडल" },
+      "সাহিত্য ও দেয়ালিকা পরিষদ": { en: "Literature & Wall Magazine Council", ar: "مجلس الأدب والمجلة الحائطية", ur: "مجلسِ ادب و دیواری پرچہ", hi: "साहित्य व भित्ति पत्रिका परिषद" },
+      "বেফাকুল মাদারিস": { en: "Befaqul Madaris", ar: "وفاق المدارس", ur: "وفاق المدارس", hi: "बेफ़ाक़ुल मदारिस" },
+      "আল-হাইআতুল উলয়া": { en: "Al-Haiatul Ulya", ar: "الهيئة العليا", ur: "الہائیۃ العلیا", hi: "अल-हईअतुल उल्या" },
+      "মাদ্রাসা বোর্ড": { en: "Madrasah Board", ar: "مجلس المدارس", ur: "مدرسہ بورڈ", hi: "मदरसा बोर्ड" },
+      "আরবি বিশ্ববিদ্যালয়": { en: "Arabic University", ar: "الجامعة العربية", ur: "عربی یونیورسٹی", hi: "अरबी विश्वविद्यालय" },
+      "মাদ্রাসা শিক্ষা অধিদপ্তর": { en: "Madrasah Education Dept.", ar: "مديرية التعليم الديني", ur: "مدرسہ تعلیم ڈائریکٹوریٹ", hi: "मदरसा शिक्षा निदेशालय" },
+      "মাউশি অধিদপ্তর": { en: "DSHE Bangladesh", ar: "مديرية التعليم الثانوي", ur: "محکمہ تعلیم", hi: "माध्यमिक शिक्षा निदेशालय" },
+      "বোর্ড ফলাফল": { en: "Board Results", ar: "نتائج المجلس", ur: "بورڈ نتائج", hi: "बोर्ड परिणाम" },
+      "এনসিটিবি": { en: "NCTB", ar: "مجلس المناهج", ur: "نصاب کونسل", hi: "पाठ्यक्रम बोर्ड" },
+      "জাতীয় বিশ্ববিদ্যালয়": { en: "National University", ar: "الجامعة الوطنية", ur: "قومی یونیورسٹی", hi: "राष्ट्रीय विश्वविद्यालय" },
+      "ইউজিসি বাংলাদেশ": { en: "UGC Bangladesh", ar: "هيئة المنح الجامعية", ur: "یو جی سی بنگلہ دیش", hi: "यूजीसी बांग्लादेश" },
+      "শিক্ষা মন্ত্রণালয়": { en: "Ministry of Education", ar: "وزارة التربية والتعليم", ur: "وزارتِ تعلیم", hi: "शिक्षा मंत्रालय" }
     };
 
     let _isAutoTranslating = false;
@@ -14107,6 +14269,9 @@
       // Arrays
       (state.features || []).forEach((it) => { addObjField(it, "title"); addObjField(it, "desc"); });
       (state.extraLeaders || []).forEach((it) => { addObjField(it, "name"); addObjField(it, "message"); });
+      (state.literature || []).forEach((it) => {
+        ["category", "author", "authorRole"].forEach((f) => addObjField(it, f));
+      });
       (state.departments || []).forEach((d) => {
         ["name", "classes", "desc", "headName", "headMessage", "assistantName", "assistantMessage", "admissionInfo"].forEach((f) => addObjField(d, f));
         if (Array.isArray(d.features) && d.features.length) {
@@ -14850,17 +15015,18 @@
       const isMad = isMadrasahType(state.type);
       const cls0 = (state.classList || [isMad ? "মিজান" : "১০ম শ্রেণি"])[0] || (isMad ? "মিজান" : "১০ম শ্রেণি");
       const idCol = (INSTITUTION_META[state.type] || INSTITUTION_META.school).studentIdLabel;
-      const rows = isMad ? [
-        ["শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "ঠিকানা"],
-        [cls0, "১", "আব্দুল্লাহ আল মামুন", "মোঃ কামাল উদ্দিন", "১০০/২৬", "ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "আংগারিয়া, শরীয়তপুর"],
-        [cls0, "২", "তানভীর আহমদ", "মোঃ আবুল কালাম", "১০১/২৬", "ক", "A+", "০১৭১১-১১১১১১", "২০২৬", "শরীয়তপুর"]
-      ] : [
-        ["শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "ঠিকানা"],
-        [cls0, "১০১", "রাফিউল ইসলাম", "মোঃ নাসির উদ্দিন", "১০০/২৬", "বিজ্ঞান - ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "শরীয়তপুর"],
-        [cls0, "১০২", "নুসরাত জাহান", "মোঃ শফিকুল ইসলাম", "১০১/২৬", "বিজ্ঞান - ক", "A+", "০১৭১১-১১১১১১", "২০২৬", "শরীয়তপুর"]
+      const headers = [
+        "শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "বর্তমান ঠিকানা",
+        "শিক্ষার্থীর মোবাইল", "অভিভাবকের নাম", "সম্পর্ক", "অভিভাবকের পেশা", "জন্ম তারিখ", "জন্ম নিবন্ধন", "আবাসিক ধরন", "স্থায়ী ঠিকানা"
+      ];
+      const rows = [
+        headers,
+        isMad
+          ? [cls0, "১", "আব্দুল্লাহ আল মামুন", "মোঃ কামাল উদ্দিন", "১০০/২৬", "ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "আংগারিয়া, শরীয়তপুর", "", "মোঃ কামাল উদ্দিন", "পিতা", "কৃষি/ব্যবসা", "", "", "আবাসিক", "আংগারিয়া, শরীয়তপুর"]
+          : [cls0, "১০১", "রাফিউল ইসলাম", "মোঃ নাসির উদ্দিন", "১০০/২৬", "বিজ্ঞান - ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "শরীয়তপুর", "", "মোঃ নাসির উদ্দিন", "পিতা", "চাকরি", "", "", "অনাবাসিক", "শরীয়তপুর"]
       ];
       downloadReadableCsvFile("campus-students-template.csv", rows);
-      showToast("শিক্ষার্থী নমুনা CSV ডাউনলোড হয়েছে");
+      showToast("সব ঐচ্ছিক কলামসহ শিক্ষার্থী নমুনা CSV ডাউনলোড হয়েছে");
     }
 
     function handleBulkStudentFileUpload(inputEl) {
@@ -14881,9 +15047,17 @@
         const iSid = findCol(["আইডি", "দাখিলা", "id"], 4 + off);
         const iSec = findCol(["শাখা", "শিফট", "section"], 5 + off);
         const iBlood = findCol(["রক্ত", "blood"], 6 + off);
-        const iPhone = findCol(["মোবাইল", "অভিভাবক", "phone"], 7 + off);
-        const iYear = findCol(["সাল", "বর্ষ", "year"], 8 + off);
-        const iAddr = findCol(["ঠিকানা", "address"], 9 + off);
+        const iPhone = findCol(["অভিভাবকের মোবাইল", "মোবাইল", "অভিভাবক", "phone"], 7 + off);
+        const iYear = findCol(["শিক্ষাবর্ষ", "সাল", "বর্ষ", "year"], 8 + off);
+        const iAddr = findCol(["বর্তমান ঠিকানা", "ঠিকানা", "address"], 9 + off);
+        const iStPhone = findCol(["শিক্ষার্থীর মোবাইল", "student phone"], -1);
+        const iGName = findCol(["অভিভাবকের নাম", "guardian"], -1);
+        const iGRel = findCol(["সম্পর্ক", "relation"], -1);
+        const iGOcc = findCol(["পেশা", "occupation"], -1);
+        const iDob = findCol(["জন্ম তারিখ", "dob", "birth date"], -1);
+        const iBReg = findCol(["জন্ম নিবন্ধন", "birth reg"], -1);
+        const iRes = findCol(["আবাসিক", "residency"], -1);
+        const iPAddr = findCol(["স্থায়ী ঠিকানা", "permanent"], -1);
 
         let added = 0;
         for (let r = 1; r < rows.length; r++) {
@@ -14908,6 +15082,14 @@
             guardianPhone: String(row[iPhone] || "").trim(),
             sessionYear: sessYr,
             address: String(row[iAddr] || "").trim(),
+            studentPhone: iStPhone >= 0 ? String(row[iStPhone] || "").trim() : "",
+            guardianName: iGName >= 0 ? String(row[iGName] || "").trim() : "",
+            guardianRelation: iGRel >= 0 ? String(row[iGRel] || "").trim() : "",
+            guardianOccupation: iGOcc >= 0 ? String(row[iGOcc] || "").trim() : "",
+            dob: iDob >= 0 ? String(row[iDob] || "").trim() : "",
+            birthRegNo: iBReg >= 0 ? String(row[iBReg] || "").trim() : "",
+            residencyType: iRes >= 0 ? String(row[iRes] || "").trim() : "",
+            permanentAddress: iPAddr >= 0 ? String(row[iPAddr] || "").trim() : "",
             photo: ""
           };
           const ex = state.students.findIndex((s) => normalizeDigits(s.roll) === normalizeDigits(roll) && s.className === cls);
@@ -15628,17 +15810,18 @@
       const isMad = isMadrasahType(state.type);
       const d1 = state.departments?.[0]?.name || (isMad ? "কিতাব বিভাগ" : "বিজ্ঞান বিভাগ");
       const d2 = state.departments?.[1]?.name || (isMad ? "হিফজুল কুরআন বিভাগ" : "মানবিক বিভাগ");
-      const rows = isMad ? [
-        ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল"],
-        ["মাওলানা আব্দুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক", d1, "দাওরায়ে হাদিস", "০১৭১১-০০০০০০"],
-        ["মুফতি সাদিকুর রহমান", "শিক্ষক", "মুহাদ্দিস", d2, "দাওরায়ে হাদিস ও ইফতা", "০১৭১২-০০০০০০"]
-      ] : [
-        ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল"],
-        ["মোঃ সাইদুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক (গণিত)", d1, "এম.এসসি, বি.এড", "০১৭১১-০০০০০০"],
-        ["সাবিনা ইয়াসমিন", "শিক্ষিকা", "সহকারী শিক্ষক (ইংরেজি)", d2, "এম.এ ইংরেজি", "০১৭১২-০০০০০০"]
+      const headers = ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল", "জিমেইল", "পড়াশোনা", "যোগদানের তারিখ", "রক্তের গ্রুপ", "জরুরি নম্বর", "ঠিকানা"];
+      const rows = [
+        headers,
+        isMad
+          ? ["মাওলানা আব্দুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক", d1, "দাওরায়ে হাদিস", "০১৭১১-০০০০০০", "", "দারুল উলুম হাটহাজারী", "", "", "", "শরীয়তপুর"]
+          : ["মোঃ সাইদুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক (গণিত)", d1, "এম.এসসি, বি.এড", "০১৭১১-০০০০০০", "", "ঢাকা বিশ্ববিদ্যালয়", "", "", "", "শরীয়তপুর"],
+        isMad
+          ? ["মুফতি সাদিকুর রহমান", "শিক্ষক", "মুহাদ্দিস", d2, "দাওরায়ে হাদিস ও ইফতা", "০১৭১২-০০০০০০", "", "", "", "", "", ""]
+          : ["সাবিনা ইয়াসমিন", "শিক্ষিকা", "সহকারী শিক্ষক (ইংরেজি)", d2, "এম.এ ইংরেজি", "০১৭১২-০০০০০০", "", "", "", "", "", ""]
       ];
       downloadReadableCsvFile("campus-teachers-template.csv", rows);
-      showToast("শিক্ষক নমুনা CSV ডাউনলোড হয়েছে");
+      showToast("সব ঐচ্ছিক কলামসহ শিক্ষক নমুনা CSV ডাউনলোড হয়েছে");
     }
 
     function handleBulkTeacherFileUpload(inputEl) {
@@ -15658,6 +15841,12 @@
         const iDept = findCol(["বিভাগ", "dept", "department"], iGender >= 0 ? 3 + off : 2 + off);
         const iQual = findCol(["যোগ্যতা", "শিক্ষা", "qualification"], iGender >= 0 ? 4 + off : 3 + off);
         const iPhone = findCol(["মোবাইল", "ফোন", "phone", "contact"], iGender >= 0 ? 5 + off : 4 + off);
+        const iEmail = findCol(["জিমেইল", "ইমেইল", "email"], -1);
+        const iAlma = findCol(["পড়াশোনা", "study", "alma", "প্রতিষ্ঠান"], -1);
+        const iJoin = findCol(["যোগদান", "join"], -1);
+        const iBlood = findCol(["রক্ত", "blood"], -1);
+        const iEmPhone = findCol(["জরুরি", "emergency"], -1);
+        const iAddr = findCol(["ঠিকানা", "address"], -1);
 
         let added = 0;
         for (let r = 1; r < rows.length; r++) {
@@ -15676,6 +15865,12 @@
             dept: deptVal,
             qualification: iQual >= 0 ? String(row[iQual] || "").trim() : "",
             phone: iPhone >= 0 ? String(row[iPhone] || "").trim() : "",
+            email: iEmail >= 0 ? String(row[iEmail] || "").trim() : "",
+            almaMater: iAlma >= 0 ? String(row[iAlma] || "").trim() : "",
+            joinDate: iJoin >= 0 ? String(row[iJoin] || "").trim() : "",
+            bloodGroup: iBlood >= 0 ? String(row[iBlood] || "").trim() : "",
+            emergencyPhone: iEmPhone >= 0 ? String(row[iEmPhone] || "").trim() : "",
+            address: iAddr >= 0 ? String(row[iAddr] || "").trim() : "",
             photo: ""
           });
           added++;
