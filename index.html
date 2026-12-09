@@ -1103,7 +1103,7 @@
     <header id="portal-web-header" class="sticky top-4 z-40 px-3 sm:px-6 pointer-events-none">
       <div id="uz-header-pill" class="uz-header-pill pointer-events-auto max-w-5xl mx-auto rounded-full px-2.5 sm:px-3.5 py-1.5 min-h-[48px] lg:h-[54px] flex items-center justify-between gap-2 sm:gap-3">
         <div class="flex items-center gap-2 min-w-0 flex-1 lg:flex-initial">
-          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-full bg-white dark:bg-zinc-950 border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
+          <button type="button" id="hdr-logo-box" onclick="openLogoPreviewModal()" aria-label="লোগো দেখুন" class="w-9 h-9 rounded-xl edu-subtle border border-zinc-200/70 dark:border-zinc-800 text-white flex items-center justify-center shrink-0 overflow-hidden p-0.5 shadow-sm cursor-pointer hover:scale-105 transition-transform">
             <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
           </button>
           <a href="#home" id="hdr-inst-name" class="text-sm lg:text-[15px] font-bold tracking-tight hover:text-[var(--brand)] transition-colors"></a>
@@ -6996,8 +6996,8 @@
       if (dlbl) dlbl.textContent = I18N[currentLang]?.langName || "বাংলা";
 
       const logoHtml = state.logo
-        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-full object-contain" />`
-        : `<span class="w-full h-full rounded-full brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
+        ? `<img src="${state.logo}" alt="Logo" class="w-full h-full rounded-[10px] object-contain" />`
+        : `<span class="w-full h-full rounded-[10px] brand-bg text-white flex items-center justify-center"><i data-lucide="book-open" class="w-3.5 h-3.5"></i></span>`;
       document.getElementById("hdr-logo-box").innerHTML = logoHtml;
       const dLogo = document.getElementById("drawer-logo-box"), dName = document.getElementById("drawer-inst-name");
       if (dLogo) dLogo.innerHTML = logoHtml;
@@ -7793,7 +7793,7 @@
               ${getItemText(d, "desc") ? `<p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed line-clamp-2">${getItemText(d, "desc")}</p>` : ""}
             </div>
             <div class="pt-2 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2 text-xs">
-              <span class="text-zinc-500 truncate">${d.headName ? `${t("lbl_dept_head")}: <strong class="text-zinc-900 dark:text-zinc-100">${_escHtml(getItemText(d, "headName") || d.headName)}</strong>` : t("details_btn")}</span>
+              <span class="text-zinc-500 truncate">${d.headName ? `${t("lbl_dept_head")}: <strong class="text-zinc-900 dark:text-zinc-100">${d.headName}</strong>` : t("details_btn")}</span>
               <span class="inline-flex items-center gap-1 font-bold brand-text shrink-0"><span>${t("details_btn")}</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
             </div>
           </div>
@@ -8241,7 +8241,7 @@
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <div class="flex items-center gap-1.5">
-                <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(item, "category") || item.category || "প্রবন্ধ")}</span>
+                <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${item.category || "প্রবন্ধ"}</span>
                 <span class="px-2 py-0.5 rounded-full edu-subtle text-zinc-500 font-semibold">${getLitLangBadge(item.lang || "bn")}</span>
               </div>
               <span class="text-zinc-500">${fmtNum(item.date || "")}</span>
@@ -8251,8 +8251,8 @@
           </div>
           <div class="pt-3 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="font-bold text-xs truncate">${_escHtml(getItemText(item, "author") || item.author || "")}</p>
-              ${(getItemText(item, "authorRole") || item.authorRole) ? `<p class="text-[11px] text-zinc-500 truncate">${_escHtml(getItemText(item, "authorRole") || item.authorRole)}</p>` : ""}
+              <p class="font-bold text-xs truncate">${item.author}</p>
+              ${item.authorRole ? `<p class="text-[11px] text-zinc-500 truncate">${item.authorRole}</p>` : ""}
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${renderLoveButtonHtml("lit_" + item.id)}
@@ -8391,7 +8391,7 @@
             <div class="space-y-2">
               <div class="flex items-center justify-between text-[11px] gap-2">
                 <div class="flex items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${_escHtml(getItemText(item, "category") || item.category || "")}</span>
+                  <span class="px-2.5 py-0.5 rounded-full brand-soft brand-text font-semibold">${item.category}</span>
                   <span class="px-2 py-0.5 rounded-full edu-subtle text-zinc-500 font-semibold">${getLitLangBadge(item.lang || "bn")}</span>
                 </div>
                 <span class="text-zinc-500">${fmtNum(item.date || "")}</span>
@@ -8400,7 +8400,7 @@
               <p class="text-xs text-zinc-500 line-clamp-3 leading-relaxed">${item.body}</p>
             </div>
             <div class="pt-3 border-t border-zinc-200/70 dark:border-[#1F1F24] flex items-center justify-between gap-2">
-              <p class="text-xs font-semibold truncate">${_escHtml(getItemText(item, "author") || item.author || "")}${(getItemText(item, "authorRole") || item.authorRole) ? ` • <span class="text-zinc-500 font-normal">${_escHtml(getItemText(item, "authorRole") || item.authorRole)}</span>` : ""}</p>
+              <p class="text-xs font-semibold truncate">${item.author}${item.authorRole ? ` • <span class="text-zinc-500 font-normal">${item.authorRole}</span>` : ""}</p>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${renderLoveButtonHtml("lit_" + item.id)}
                 <button type="button" onclick="openLiteratureReader('${item.id}')" class="px-3.5 py-1.5 rounded-full edu-subtle hover:border-[var(--brand)] text-xs font-semibold cursor-pointer">${t("read_btn")}</button>
@@ -14118,29 +14118,7 @@
       "খাবার তালিকা ও আবাসিক": { en: "Meal Schedule & Residential Boarding", ar: "جدول الطعام والسكن الداخلي", ur: "طعام کا جدول اور دارالاقامہ", hi: "भोजन तालिका व छात्रावास" },
       "খাবার তালিকা ও ছাত্রাবাস": { en: "Meal Schedule & Hostel", ar: "جدول الطعام والسكن الطلابي", ur: "طعام کا جدول اور ہاسٹل", hi: "भोजन तालिका व छात्रावास" },
       "অনুদান ও ব্যাংক তথ্য": { en: "Donation & Bank Information", ar: "التبرعات والبيانات البنكية", ur: "عطیات اور بینک تفصیلات", hi: "दान एवं बैंक विवरण" },
-      "দারুল ইফতা": { en: "Darul Ifta", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" },
-      "সভাপতি": { en: "President", ar: "الرئيس", ur: "صدر", hi: "अध्यक्ष" },
-      "সহ-সভাপতি": { en: "Vice President", ar: "نائب الرئيس", ur: "نائب صدر", hi: "उपाध्यक्ष" },
-      "সাধারণ সম্পাদক": { en: "General Secretary", ar: "الأمين العام", ur: "جنرل سیکرٹری", hi: "महासचिव" },
-      "কোষাধ্যক্ষ": { en: "Treasurer", ar: "أمين الصندوق", ur: "خزانچی", hi: "कोषाध्यक्ष" },
-      "সদস্য • মজলিসে শূরা": { en: "Member • Majlis-e-Shura", ar: "عضو • مجلس الشورى", ur: "رکن • مجلسِ شوریٰ", hi: "सदस्य • मजलिस-ए-शूरा" },
-      "দেয়ালিকা": { en: "Wall Magazine", ar: "المجلة الحائطية", ur: "دیواری پرچہ", hi: "भित्ति पत्रिका" },
-      "প্রবন্ধ": { en: "Essay", ar: "مقال", ur: "مضمون", hi: "निबंध" },
-      "কবিতা": { en: "Poem", ar: "قصيدة", ur: "نظم", hi: "कविता" },
-      "সীরাত": { en: "Seerah", ar: "السيرة النبوية", ur: "سیرت", hi: "सीरत" },
-      "সম্পাদকীয় পরিষদ": { en: "Editorial Board", ar: "هيئة التحرير", ur: "ادارتی بورڈ", hi: "संपादक मंडल" },
-      "সাহিত্য ও দেয়ালিকা পরিষদ": { en: "Literature & Wall Magazine Council", ar: "مجلس الأدب والمجلة الحائطية", ur: "مجلسِ ادب و دیواری پرچہ", hi: "साहित्य व भित्ति पत्रिका परिषद" },
-      "বেফাকুল মাদারিস": { en: "Befaqul Madaris", ar: "وفاق المدارس", ur: "وفاق المدارس", hi: "बेफ़ाक़ुल मदारिस" },
-      "আল-হাইআতুল উলয়া": { en: "Al-Haiatul Ulya", ar: "الهيئة العليا", ur: "الہائیۃ العلیا", hi: "अल-हईअतुल उल्या" },
-      "মাদ্রাসা বোর্ড": { en: "Madrasah Board", ar: "مجلس المدارس", ur: "مدرسہ بورڈ", hi: "मदरसा बोर्ड" },
-      "আরবি বিশ্ববিদ্যালয়": { en: "Arabic University", ar: "الجامعة العربية", ur: "عربی یونیورسٹی", hi: "अरबी विश्वविद्यालय" },
-      "মাদ্রাসা শিক্ষা অধিদপ্তর": { en: "Madrasah Education Dept.", ar: "مديرية التعليم الديني", ur: "مدرسہ تعلیم ڈائریکٹوریٹ", hi: "मदरसा शिक्षा निदेशालय" },
-      "মাউশি অধিদপ্তর": { en: "DSHE Bangladesh", ar: "مديرية التعليم الثانوي", ur: "محکمہ تعلیم", hi: "माध्यमिक शिक्षा निदेशालय" },
-      "বোর্ড ফলাফল": { en: "Board Results", ar: "نتائج المجلس", ur: "بورڈ نتائج", hi: "बोर्ड परिणाम" },
-      "এনসিটিবি": { en: "NCTB", ar: "مجلس المناهج", ur: "نصاب کونسل", hi: "पाठ्यक्रम बोर्ड" },
-      "জাতীয় বিশ্ববিদ্যালয়": { en: "National University", ar: "الجامعة الوطنية", ur: "قومی یونیورسٹی", hi: "राष्ट्रीय विश्वविद्यालय" },
-      "ইউজিসি বাংলাদেশ": { en: "UGC Bangladesh", ar: "هيئة المنح الجامعية", ur: "یو جی سی بنگلہ دیش", hi: "यूजीसी बांग्लादेश" },
-      "শিক্ষা মন্ত্রণালয়": { en: "Ministry of Education", ar: "وزارة التربية والتعليم", ur: "وزارتِ تعلیم", hi: "शिक्षा मंत्रालय" }
+      "দারুল ইফতা": { en: "Darul Ifta", ar: "دار الإفتاء", ur: "دارالافتاء", hi: "दारुल इफ़्ता" }
     };
 
     let _isAutoTranslating = false;
@@ -14269,9 +14247,6 @@
       // Arrays
       (state.features || []).forEach((it) => { addObjField(it, "title"); addObjField(it, "desc"); });
       (state.extraLeaders || []).forEach((it) => { addObjField(it, "name"); addObjField(it, "message"); });
-      (state.literature || []).forEach((it) => {
-        ["category", "author", "authorRole"].forEach((f) => addObjField(it, f));
-      });
       (state.departments || []).forEach((d) => {
         ["name", "classes", "desc", "headName", "headMessage", "assistantName", "assistantMessage", "admissionInfo"].forEach((f) => addObjField(d, f));
         if (Array.isArray(d.features) && d.features.length) {
@@ -15015,18 +14990,17 @@
       const isMad = isMadrasahType(state.type);
       const cls0 = (state.classList || [isMad ? "মিজান" : "১০ম শ্রেণি"])[0] || (isMad ? "মিজান" : "১০ম শ্রেণি");
       const idCol = (INSTITUTION_META[state.type] || INSTITUTION_META.school).studentIdLabel;
-      const headers = [
-        "শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "বর্তমান ঠিকানা",
-        "শিক্ষার্থীর মোবাইল", "অভিভাবকের নাম", "সম্পর্ক", "অভিভাবকের পেশা", "জন্ম তারিখ", "জন্ম নিবন্ধন", "আবাসিক ধরন", "স্থায়ী ঠিকানা"
-      ];
-      const rows = [
-        headers,
-        isMad
-          ? [cls0, "১", "আব্দুল্লাহ আল মামুন", "মোঃ কামাল উদ্দিন", "১০০/২৬", "ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "আংগারিয়া, শরীয়তপুর", "", "মোঃ কামাল উদ্দিন", "পিতা", "কৃষি/ব্যবসা", "", "", "আবাসিক", "আংগারিয়া, শরীয়তপুর"]
-          : [cls0, "১০১", "রাফিউল ইসলাম", "মোঃ নাসির উদ্দিন", "১০০/২৬", "বিজ্ঞান - ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "শরীয়তপুর", "", "মোঃ নাসির উদ্দিন", "পিতা", "চাকরি", "", "", "অনাবাসিক", "শরীয়তপুর"]
+      const rows = isMad ? [
+        ["শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "ঠিকানা"],
+        [cls0, "১", "আব্দুল্লাহ আল মামুন", "মোঃ কামাল উদ্দিন", "১০০/২৬", "ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "আংগারিয়া, শরীয়তপুর"],
+        [cls0, "২", "তানভীর আহমদ", "মোঃ আবুল কালাম", "১০১/২৬", "ক", "A+", "০১৭১১-১১১১১১", "২০২৬", "শরীয়তপুর"]
+      ] : [
+        ["শ্রেণি", "রোল", "নাম", "পিতার নাম", idCol, "শাখা", "রক্তের গ্রুপ", "অভিভাবকের মোবাইল", "শিক্ষাবর্ষ", "ঠিকানা"],
+        [cls0, "১০১", "রাফিউল ইসলাম", "মোঃ নাসির উদ্দিন", "১০০/২৬", "বিজ্ঞান - ক", "O+", "০১৭০০-০০০০০০", "২০২৬", "শরীয়তপুর"],
+        [cls0, "১০২", "নুসরাত জাহান", "মোঃ শফিকুল ইসলাম", "১০১/২৬", "বিজ্ঞান - ক", "A+", "০১৭১১-১১১১১১", "২০২৬", "শরীয়তপুর"]
       ];
       downloadReadableCsvFile("campus-students-template.csv", rows);
-      showToast("সব ঐচ্ছিক কলামসহ শিক্ষার্থী নমুনা CSV ডাউনলোড হয়েছে");
+      showToast("শিক্ষার্থী নমুনা CSV ডাউনলোড হয়েছে");
     }
 
     function handleBulkStudentFileUpload(inputEl) {
@@ -15047,17 +15021,9 @@
         const iSid = findCol(["আইডি", "দাখিলা", "id"], 4 + off);
         const iSec = findCol(["শাখা", "শিফট", "section"], 5 + off);
         const iBlood = findCol(["রক্ত", "blood"], 6 + off);
-        const iPhone = findCol(["অভিভাবকের মোবাইল", "মোবাইল", "অভিভাবক", "phone"], 7 + off);
-        const iYear = findCol(["শিক্ষাবর্ষ", "সাল", "বর্ষ", "year"], 8 + off);
-        const iAddr = findCol(["বর্তমান ঠিকানা", "ঠিকানা", "address"], 9 + off);
-        const iStPhone = findCol(["শিক্ষার্থীর মোবাইল", "student phone"], -1);
-        const iGName = findCol(["অভিভাবকের নাম", "guardian"], -1);
-        const iGRel = findCol(["সম্পর্ক", "relation"], -1);
-        const iGOcc = findCol(["পেশা", "occupation"], -1);
-        const iDob = findCol(["জন্ম তারিখ", "dob", "birth date"], -1);
-        const iBReg = findCol(["জন্ম নিবন্ধন", "birth reg"], -1);
-        const iRes = findCol(["আবাসিক", "residency"], -1);
-        const iPAddr = findCol(["স্থায়ী ঠিকানা", "permanent"], -1);
+        const iPhone = findCol(["মোবাইল", "অভিভাবক", "phone"], 7 + off);
+        const iYear = findCol(["সাল", "বর্ষ", "year"], 8 + off);
+        const iAddr = findCol(["ঠিকানা", "address"], 9 + off);
 
         let added = 0;
         for (let r = 1; r < rows.length; r++) {
@@ -15082,14 +15048,6 @@
             guardianPhone: String(row[iPhone] || "").trim(),
             sessionYear: sessYr,
             address: String(row[iAddr] || "").trim(),
-            studentPhone: iStPhone >= 0 ? String(row[iStPhone] || "").trim() : "",
-            guardianName: iGName >= 0 ? String(row[iGName] || "").trim() : "",
-            guardianRelation: iGRel >= 0 ? String(row[iGRel] || "").trim() : "",
-            guardianOccupation: iGOcc >= 0 ? String(row[iGOcc] || "").trim() : "",
-            dob: iDob >= 0 ? String(row[iDob] || "").trim() : "",
-            birthRegNo: iBReg >= 0 ? String(row[iBReg] || "").trim() : "",
-            residencyType: iRes >= 0 ? String(row[iRes] || "").trim() : "",
-            permanentAddress: iPAddr >= 0 ? String(row[iPAddr] || "").trim() : "",
             photo: ""
           };
           const ex = state.students.findIndex((s) => normalizeDigits(s.roll) === normalizeDigits(roll) && s.className === cls);
@@ -15810,18 +15768,17 @@
       const isMad = isMadrasahType(state.type);
       const d1 = state.departments?.[0]?.name || (isMad ? "কিতাব বিভাগ" : "বিজ্ঞান বিভাগ");
       const d2 = state.departments?.[1]?.name || (isMad ? "হিফজুল কুরআন বিভাগ" : "মানবিক বিভাগ");
-      const headers = ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল", "জিমেইল", "পড়াশোনা", "যোগদানের তারিখ", "রক্তের গ্রুপ", "জরুরি নম্বর", "ঠিকানা"];
-      const rows = [
-        headers,
-        isMad
-          ? ["মাওলানা আব্দুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক", d1, "দাওরায়ে হাদিস", "০১৭১১-০০০০০০", "", "দারুল উলুম হাটহাজারী", "", "", "", "শরীয়তপুর"]
-          : ["মোঃ সাইদুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক (গণিত)", d1, "এম.এসসি, বি.এড", "০১৭১১-০০০০০০", "", "ঢাকা বিশ্ববিদ্যালয়", "", "", "", "শরীয়তপুর"],
-        isMad
-          ? ["মুফতি সাদিকুর রহমান", "শিক্ষক", "মুহাদ্দিস", d2, "দাওরায়ে হাদিস ও ইফতা", "০১৭১২-০০০০০০", "", "", "", "", "", ""]
-          : ["সাবিনা ইয়াসমিন", "শিক্ষিকা", "সহকারী শিক্ষক (ইংরেজি)", d2, "এম.এ ইংরেজি", "০১৭১২-০০০০০০", "", "", "", "", "", ""]
+      const rows = isMad ? [
+        ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল"],
+        ["মাওলানা আব্দুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক", d1, "দাওরায়ে হাদিস", "০১৭১১-০০০০০০"],
+        ["মুফতি সাদিকুর রহমান", "শিক্ষক", "মুহাদ্দিস", d2, "দাওরায়ে হাদিস ও ইফতা", "০১৭১২-০০০০০০"]
+      ] : [
+        ["নাম", "লিঙ্গ", "পদবি", "বিভাগ", "যোগ্যতা", "মোবাইল"],
+        ["মোঃ সাইদুর রহমান", "শিক্ষক", "সিনিয়র শিক্ষক (গণিত)", d1, "এম.এসসি, বি.এড", "০১৭১১-০০০০০০"],
+        ["সাবিনা ইয়াসমিন", "শিক্ষিকা", "সহকারী শিক্ষক (ইংরেজি)", d2, "এম.এ ইংরেজি", "০১৭১২-০০০০০০"]
       ];
       downloadReadableCsvFile("campus-teachers-template.csv", rows);
-      showToast("সব ঐচ্ছিক কলামসহ শিক্ষক নমুনা CSV ডাউনলোড হয়েছে");
+      showToast("শিক্ষক নমুনা CSV ডাউনলোড হয়েছে");
     }
 
     function handleBulkTeacherFileUpload(inputEl) {
@@ -15841,12 +15798,6 @@
         const iDept = findCol(["বিভাগ", "dept", "department"], iGender >= 0 ? 3 + off : 2 + off);
         const iQual = findCol(["যোগ্যতা", "শিক্ষা", "qualification"], iGender >= 0 ? 4 + off : 3 + off);
         const iPhone = findCol(["মোবাইল", "ফোন", "phone", "contact"], iGender >= 0 ? 5 + off : 4 + off);
-        const iEmail = findCol(["জিমেইল", "ইমেইল", "email"], -1);
-        const iAlma = findCol(["পড়াশোনা", "study", "alma", "প্রতিষ্ঠান"], -1);
-        const iJoin = findCol(["যোগদান", "join"], -1);
-        const iBlood = findCol(["রক্ত", "blood"], -1);
-        const iEmPhone = findCol(["জরুরি", "emergency"], -1);
-        const iAddr = findCol(["ঠিকানা", "address"], -1);
 
         let added = 0;
         for (let r = 1; r < rows.length; r++) {
@@ -15865,12 +15816,6 @@
             dept: deptVal,
             qualification: iQual >= 0 ? String(row[iQual] || "").trim() : "",
             phone: iPhone >= 0 ? String(row[iPhone] || "").trim() : "",
-            email: iEmail >= 0 ? String(row[iEmail] || "").trim() : "",
-            almaMater: iAlma >= 0 ? String(row[iAlma] || "").trim() : "",
-            joinDate: iJoin >= 0 ? String(row[iJoin] || "").trim() : "",
-            bloodGroup: iBlood >= 0 ? String(row[iBlood] || "").trim() : "",
-            emergencyPhone: iEmPhone >= 0 ? String(row[iEmPhone] || "").trim() : "",
-            address: iAddr >= 0 ? String(row[iAddr] || "").trim() : "",
             photo: ""
           });
           added++;
